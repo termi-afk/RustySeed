@@ -1154,9 +1154,12 @@ class Parser:
         t = self.tok
         if t.kind == "op" and t.value in ("-", "+", "~", "!"):
             self.advance()
+            # A trailing '_' marks an explicit bigInteger literal; the
+            # i64::MIN special case only applies to plain integer literals.
+            nxt_text = self.tok.text if self.tok.kind == "bigint" else ""
             operand = self.parse_binary(5)
             if (t.value == "-" and isinstance(operand, Literal) and operand.kind == "bigint"
-                    and operand.value == 1 << 63):
+                    and operand.value == 1 << 63 and not nxt_text.endswith("_")):
                 return Literal(value=_BIGNUM_MIN, kind="int", line=t.line, col=t.col)
             return Unary(op=t.value, expr=operand, line=t.line, col=t.col)
         if t.kind == "id":

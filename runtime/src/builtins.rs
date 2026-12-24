@@ -4530,6 +4530,16 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         | "skipTomlSpaceTabNlAndComments" => builtin_toml(name, &args),
         "getJsonString" | "getJsonNumber" | "getJsonSymbol" => builtin_json(name, &args),
         "jsonValue" => builtin_json_value(&args),
+        "quotRem" => {
+            need_args(name, &args, 2)?;
+            Ok(make_struct(
+                "quotRem",
+                vec![
+                    ("quotient", cell_new(val(&args, 0)?)),
+                    ("remainder", cell_new(val(&args, 1)?)),
+                ],
+            ))
+        }
         "jsonNumber" => {
             need_args(name, &args, 1)?;
             Ok(json_make_number(as_str(&val(&args, 0)?)?))
@@ -5830,6 +5840,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         // -------------------------------------------------- misc/stubs
         "bytes" => builtin_bytes(&args),
         "bytes2Int" => builtin_bytes2int(&args),
+        "bytes2BigInt" => builtin_bytes2bigint(&args),
         "parseStri" => {
             need_args(name, &args, 1)?;
             let text = as_str(&val(&args, 0)?)?;
@@ -7378,14 +7389,27 @@ fn builtin_math1(name: &str, args: &[Arg]) -> RtResult<Value> {
                 if b.is_zero() {
                     return Ok(Value::Int(-1));
                 }
-                let base = BigInt::from(if name == "log10" { 10 } else { 2 });
-                let mut x = b.clone();
-                let mut r = 0i64;
-                while x >= base {
-                    x /= &base;
-                    r += 1;
+                if name == "log2" {
+                    // floor(log2(b)) is the bit length minus one.
+                    return Ok(Value::Int(b.bits() as i64 - 1));
                 }
-                return Ok(Value::Int(r));
+                // log10 via a bit-length estimate plus local correction
+                // (repeated division by 10 is quadratic for huge inputs).
+                let bits = b.bits() as f64;
+                let mut e = (bits * std::f64::consts::LOG10_2).floor() as i64;
+                if e < 0 {
+                    e = 0;
+                }
+                let pow10 = |exp: i64| -> BigInt {
+                    crate::ops::bigint_pow(&BigInt::from(10), exp).unwrap_or_else(|_| BigInt::from(0))
+                };
+                while pow10(e + 1) <= *b {
+                    e += 1;
+                }
+                while e > 0 && pow10(e) > *b {
+                    e -= 1;
+                }
+                return Ok(Value::Int(e));
             }
             _ => {}
         }
@@ -8752,6 +8776,75 @@ fn base64_decode(s: &str) -> RtResult<Vec<u8>> {
         i += 4;
     }
     Ok(out)
+}
+
+fn builtin_bytes2bigint(args: &[Arg]) -> RtResult<Value> {
+    need_args("bytes2BigInt", args, 1)?;
+    let s = as_str(&val(args, 0)?)?;
+    let a1 = if args.len() >= 2 {
+        Some(val(args, 1)?)
+    } else {
+        None
+    };
+    let a1_is_endian = match &a1 {
+        Some(Value::Enum(t, _)) => t == "endianness",
+        Some(v) => matches!(as_str(v).as_deref(), Ok("BE") | Ok("LE")),
+        None => false,
+    };
+    let signed = if a1_is_endian {
+        false
+    } else {
+        match &a1 {
+            Some(v) => {
+                is_flag(v, "signedness", 1)
+                    || as_str(v).map(|x| x == "SIGNED").unwrap_or(false)
+            }
+            None => false,
+        }
+    };
+    let be = if a1_is_endian {
+        match &a1 {
+            Some(v) => {
+                is_flag(v, "endianness", 1)
+                    || as_str(v).map(|x| x == "BE").unwrap_or(false)
+            }
+            None => false,
+        }
+    } else if args.len() >= 3 {
+        let a2 = val(args, 2)?;
+        is_flag(&a2, "endianness", 1)
+            || as_str(&a2).map(|x| x == "BE").unwrap_or(false)
+    } else {
+        false
+    };
+    let mut bytes: Vec<u8> = Vec::new();
+    for c in s.chars() {
+        let code = c as u32;
+        if code > 255 {
+            return Err(range_error());
+        }
+        bytes.push(code as u8);
+    }
+    if bytes.is_empty() {
+        return Err(range_error());
+    }
+    let mut value = BigInt::from(0);
+    if be {
+        for b in &bytes {
+            value = (value << 8) + BigInt::from(*b as u32);
+        }
+    } else {
+        for (i, b) in bytes.iter().enumerate() {
+            value += BigInt::from(*b as u32) << (8 * i);
+        }
+    }
+    if signed && !bytes.is_empty() {
+        let top = if be { bytes[0] } else { bytes[bytes.len() - 1] };
+        if top & 0x80 != 0 {
+            value -= BigInt::from(1) << (8 * bytes.len());
+        }
+    }
+    Ok(Value::BigInt(value))
 }
 
 fn builtin_bytes2int(args: &[Arg]) -> RtResult<Value> {

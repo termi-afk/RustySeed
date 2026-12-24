@@ -314,10 +314,12 @@ pub fn bigint_sci_str(n: &BigInt, precision: i64) -> RtResult<String> {
         digits.push_str(&"0".repeat((precision - exponent) as usize));
         digits
     } else {
-        // Round using bigint arithmetic.
+        // Reference formula (bigint.s7i): mantissa =
+        // (abs div 10^(exponent-precision-1) + 5) div 10, truncated
+        // back to precision+1 digits if rounding grew it.
         let keep = (precision + 1) as usize;
-        let drop = digits.len() - keep;
-        let pow = BigInt::from(10u32).pow(drop as u32);
+        let drop = (exponent - precision - 1) as u32;
+        let pow = BigInt::from(10u32).pow(drop);
         let n_abs = n.abs();
         let mant = (n_abs / &pow + BigInt::from(5)) / BigInt::from(10);
         let mut ms = mant.to_string();
@@ -328,15 +330,7 @@ pub fn bigint_sci_str(n: &BigInt, precision: i64) -> RtResult<String> {
         ms
     };
     if precision != 0 {
-        if stri.len() < 2 {
-            stri = "0".repeat(2 - stri.len()) + &stri;
-        }
-        let split = stri.len().saturating_sub(precision as usize);
-        if split == 0 {
-            stri = format!("0.{}", stri);
-        } else {
-            stri = format!("{}.{}", &stri[..split], &stri[split..]);
-        }
+        stri = format!("{}.{}", &stri[..1], &stri[1..]);
     }
     let sign = if n.is_negative() { "-" } else { "" };
     Ok(format!("{}{}e+{}", sign, stri, exponent))
@@ -1638,6 +1632,20 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             };
             Ok(Value::Int(r))
         }
+        "divRem" => {
+            let x = to_bigint(&a).ok_or_else(|| type_error())?;
+            let y = to_bigint(&b).ok_or_else(|| type_error())?;
+            if y.is_zero() {
+                return Err(numeric_error());
+            }
+            Ok(crate::cells::make_struct(
+                "quotRem",
+                vec![
+                    ("quotient", cell_new(Value::BigInt(&x / &y))),
+                    ("remainder", cell_new(Value::BigInt(&x % &y))),
+                ],
+            ))
+        }
         "**" => numeric_pow(&a, &b),
         "<<" | ">>" => {
             let shift = match b {
@@ -1660,13 +1668,17 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
                     }
                 }
                 Value::BigInt(n) => {
-                    if shift < 0 {
-                        return Err(overflow());
-                    }
-                    if op == "<<" {
-                        Ok(Value::BigInt(n << (shift as usize)))
+                    // Negative shift counts reverse the direction
+                    // (bigint.s7i BIG_LSHIFT/BIG_RSHIFT semantics).
+                    let (left, amount) = if shift < 0 {
+                        (op == ">>", shift.unsigned_abs() as usize)
                     } else {
-                        Ok(Value::BigInt(n >> (shift as usize)))
+                        (op == "<<", shift as usize)
+                    };
+                    if left {
+                        Ok(Value::BigInt(n << amount))
+                    } else {
+                        Ok(Value::BigInt(n >> amount))
                     }
                 }
                 Value::Bin64(n) => {
@@ -1914,6 +1926,11 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
         }
         "!" => {
             // Binomial coefficient n ! k.
+            if matches!(a, Value::BigInt(_)) || matches!(b, Value::BigInt(_)) {
+                let n = to_bigint(&a).ok_or_else(|| type_error())?;
+                let k = to_bigint(&b).ok_or_else(|| type_error())?;
+                return Ok(Value::BigInt(binom_bigint(&n, &k)));
+            }
             let n = match &a {
                 Value::Int(n) => *n,
                 _ => return Err(type_error()),
@@ -1930,6 +1947,36 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             Ok(Value::Str(sa + &sb))
         }
         _ => Err(Signal::exn(&format!("UNKNOWN_OPERATOR:{}", op))),
+    }
+}
+
+fn binom_bigint(n: &BigInt, k: &BigInt) -> BigInt {
+    if k.is_negative() {
+        return BigInt::from(0);
+    }
+    fn choose_pos(nn: &BigInt, kk_in: &BigInt) -> BigInt {
+        if kk_in.is_negative() || kk_in > nn {
+            return BigInt::from(0);
+        }
+        let kk = std::cmp::min(kk_in.clone(), nn - kk_in);
+        let mut acc = BigInt::from(1);
+        let mut i = BigInt::from(1);
+        while i <= kk {
+            acc = acc * (nn - &kk + &i);
+            acc /= &i;
+            i += 1;
+        }
+        acc
+    }
+    if !n.is_negative() {
+        choose_pos(n, k)
+    } else {
+        let pos = choose_pos(&(-n + k - BigInt::from(1)), k);
+        if k % 2 == BigInt::from(0) {
+            pos
+        } else {
+            -pos
+        }
     }
 }
 
