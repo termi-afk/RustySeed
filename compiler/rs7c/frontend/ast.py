@@ -80,6 +80,7 @@ class FuncDecl(Node):
     dynamic: bool = False
     is_operator: bool = False
     operator: "str | None" = None
+    nested: list = _field(default_factory=list)
 
 
 @dataclass
@@ -242,6 +243,7 @@ class Field(Expr):
 class ArrayLit(Expr):
     elements: "list[Expr]"
     start: "Expr | None" = None
+    type_name: str = ""
 
 
 @dataclass
@@ -251,6 +253,7 @@ class ArrayGen(Expr):
     length: "Expr | None" = None
     value: "Expr | None" = None
     mode: str = "range"
+    type_name: str = ""
 
 
 @dataclass

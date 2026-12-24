@@ -208,7 +208,7 @@ fn typed_attr(prefix: &str, attr: &str) -> RtResult<Value> {
         ("char", "value") => Ok(Value::Char(' ')),
         ("char", "first") => Ok(Value::Char('\0')),
         ("char", "last") => Ok(Value::Char('\u{10FFFF}')),
-        ("string", "value") => Ok(Value::Str(String::new())),
+        ("string", "value") | ("bstring", "value") => Ok(Value::Str(String::new())),
         ("float", "value") => Ok(Value::Float(0.0)),
         ("float", "first") => Ok(Value::Float(-f64::MAX)),
         ("float", "last") => Ok(Value::Float(f64::MAX)),

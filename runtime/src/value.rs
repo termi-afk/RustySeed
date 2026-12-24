@@ -89,6 +89,8 @@ impl ArrayVal {
             (Value::Char(c), Some(_)) => *c as i64,
             (Value::Char(c), None) => *c as i64,
             (Value::Int(n), Some(_)) => *n,
+            (Value::Bool(b), _) => *b as i64,
+            (Value::Enum(_, o), _) => *o,
             _ => return None,
         };
         let off = pos - self.start;

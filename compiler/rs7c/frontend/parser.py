@@ -1,6 +1,8 @@
 """Recursive descent + precedence-climbing parser for Seed7."""
 from __future__ import annotations
 
+import copy as _copy
+import dataclasses as _dataclasses
 import os
 from typing import Optional
 
@@ -54,6 +56,50 @@ def _default_stdlib() -> set:
             d = parent
     _STDLIB_CACHE = set(_FALLBACK_STDLIB)
     return _STDLIB_CACHE
+
+
+def _type_text(tr) -> str:
+    kind = getattr(tr, "kind", "named")
+    if kind == "named":
+        return str(getattr(tr, "name", "") or getattr(tr, "raw", "") or "")
+    if kind == "array":
+        inner = _type_text(getattr(tr, "elem", None)) if getattr(tr, "elem", None) is not None else "?"
+        idx = getattr(tr, "index", None)
+        if idx is not None and getattr(idx, "kind", "") != "unknown":
+            return f"array [{_type_text(idx)}] {inner}"
+        return f"array {inner}"
+    if kind == "set":
+        inner = _type_text(getattr(tr, "elem", None)) if getattr(tr, "elem", None) is not None else "?"
+        return f"set of {inner}"
+    if kind == "hash":
+        k = _type_text(getattr(tr, "key", None)) if getattr(tr, "key", None) is not None else "?"
+        v = _type_text(getattr(tr, "elem", None)) if getattr(tr, "elem", None) is not None else "?"
+        return f"hash [{k}] {v}"
+    return str(getattr(tr, "raw", "") or kind)
+
+
+def _substitute_type_param(node, param: str, actual, actual_text: str):
+    if isinstance(node, TypeRef) and node.kind == "named" and node.name == param:
+        return _copy.deepcopy(actual)
+    if isinstance(node, Name) and node.name == param:
+        return Name(name=actual_text, line=node.line, col=node.col)
+    if isinstance(node, list):
+        return [_substitute_type_param(x, param, actual, actual_text) for x in node]
+    if isinstance(node, tuple):
+        return tuple(_substitute_type_param(x, param, actual, actual_text) for x in node)
+    if _dataclasses.is_dataclass(node) and not isinstance(node, type):
+        for f in _dataclasses.fields(node):
+            try:
+                setattr(node, f.name, _substitute_type_param(getattr(node, f.name), param, actual, actual_text))
+            except Exception:
+                pass
+        return node
+    return node
+
+
+def _instantiate_decl(decl, param: str, actual):
+    cloned = _copy.deepcopy(decl)
+    return _substitute_type_param(cloned, param, actual, _type_text(actual))
 
 
 # ---------------------------------------------------------------- operator tables
@@ -181,6 +227,11 @@ class Parser:
         self.i = 0
         self.path = path
         self.ctx = ctx
+        if not hasattr(ctx, "templates"):
+            ctx.templates = {}
+        self.templates = ctx.templates
+        self._nested_stack: list[list] = []
+        self._local_stack: list[list] = []
 
     # ---- token helpers
     @property
@@ -290,7 +341,28 @@ class Parser:
                     and str(self.peek_n(3).value).startswith("DECLARE_")):
                 self.skip_template_decl()
                 return
+            # Generic template declaration with a single type parameter:
+            # `const proc: NAME (in type: T) is func begin <nested decls> end func;`
+            # Register it for instantiation by NAME(actualType) invocations.
+            if v == "const" and self._at_template_decl():
+                decls: list = []
+                self.parse_decl(decls)
+                self.end_item()
+                fd = decls[0]
+                if fd.params:
+                    self.templates[fd.name] = (fd.params[0].name, list(fd.nested or []))
+                return
             self.parse_decl(items)
+            self.end_item()
+        elif v in self.templates and self.peek().kind == "op" and self.peek().value == "(":
+            # Template instantiation: NAME(actualType);
+            self.advance()
+            self.expect_op("(")
+            actual = self.parse_type()
+            self.expect_op(")")
+            param, nested = self.templates[v]
+            for decl in nested:
+                items.append(_instantiate_decl(decl, param, actual))
             self.end_item()
         elif v in ("func", "proc"):
             items.append(self.parse_func(t))
@@ -314,6 +386,18 @@ class Parser:
 
     def peek_n(self, k: int):
         return self.peek(k)
+
+    def _at_template_decl(self) -> bool:
+        # At `const`: matches `const proc : NAME ( in type :`
+        return (
+            self.peek().kind == "id" and self.peek().value == "proc"
+            and self.peek(2).kind == "op" and self.peek(2).value == ":"
+            and self.peek(3).kind == "id"
+            and self.peek(4).kind == "op" and self.peek(4).value == "("
+            and self.peek(5).kind == "id" and self.peek(5).value == "in"
+            and self.peek(6).kind == "id" and self.peek(6).value == "type"
+            and self.peek(7).kind == "op" and self.peek(7).value == ":"
+        )
 
     def skip_template_decl(self):
         # Scan from `const` to the matching outer `end func;`, tracking nested funcs.
@@ -602,7 +686,13 @@ class Parser:
         d = FuncDecl(name=name, is_proc=is_proc, ret_type=ret_type, params=params,
                      is_operator=is_op, operator=op, line=kw.line, col=kw.col)
         self.expect_id("is")
-        self.parse_func_body(d)
+        self._nested_stack.append([])
+        self._local_stack.append([])
+        try:
+            self.parse_func_body(d)
+        finally:
+            d.nested = self._nested_stack.pop()
+            d.locals.extend(self._local_stack.pop())
         return d
 
     def _interpret_signature(self, elements):
@@ -656,7 +746,14 @@ class Parser:
                 self.advance()
                 while not self.at_id("begin"):
                     if self.at_id("var", "const"):
-                        self.parse_local_decl(d.locals)
+                        if (self.at_id("const") and self.peek().kind == "id"
+                                and self.peek().value in ("func", "proc")) or (
+                                self.at_id("const") and self.peek().kind == "id"
+                                and self.peek().value == "type"
+                                and self.peek(2).kind == "op" and self.peek(2).value == ":"):
+                            self.parse_decl(self._nested_stack[-1])
+                        else:
+                            self.parse_local_decl(d.locals)
                         self.end_item()
                     elif self.at_op(";"):
                         self.advance()
@@ -710,6 +807,18 @@ class Parser:
         line, col = t.line, t.col
         if t.kind == "id":
             v = t.value
+            if v in ("const", "var") and self._nested_stack:
+                # Nested declaration inside a function body: function/type
+                # declarations are hoisted onto the enclosing FuncDecl,
+                # variable declarations become additional locals.
+                tmp: list = []
+                self.parse_decl(tmp)
+                for node in tmp:
+                    if isinstance(node, (FuncDecl, TypeDecl)):
+                        self._nested_stack[-1].append(node)
+                    else:
+                        self._local_stack[-1].append(node)
+                return NoopStmt(line=line, col=col)
             if v == "if":
                 self.advance()
                 branches = []
@@ -898,6 +1007,13 @@ class Parser:
         """Expression optionally followed by an assignment operator (Seed7 allows
         assignments inside parentheses/call arguments, e.g. succeeds(x := f()))."""
         e = self.parse_expr()
+        if self.tok.kind == "op" and self.tok.value == "@:=":
+            self.advance()
+            self.expect_op("[")
+            idx = self.parse_expr()
+            self.expect_op("]")
+            val = self.parse_expr()
+            return AtAssignStmt(target=e, index=idx, value=val, line=e.line, col=e.col)
         if self.tok.kind == "op" and self.tok.value in _ASSIGN_OPS:
             op = self.advance()
             val = self.parse_expr()
@@ -980,7 +1096,52 @@ class Parser:
                 nm = self.ident("field name")
                 e = Field(base=e, name=nm.value, line=e.line, col=e.col)
             elif v == "[":
-                e = self.parse_index(e)
+                # Typed array generator: TypeName [.. stop] times val /
+                # TypeName [len n] times val (falls back to a slice).
+                if isinstance(e, Name) and (
+                        (self.peek().kind == "op" and self.peek().value == "..")
+                        or (self.peek().kind == "id" and self.peek().value == "len")):
+                    base_name = e.name
+                    line0, col0 = e.line, e.col
+                    self.advance()  # [
+                    if self.at_id("len"):
+                        self.advance()
+                        length = self.parse_expr()
+                        self.expect_op("]")
+                        if self.at_id("times"):
+                            self.advance()
+                            val = self.parse_binary(8)
+                            e = ArrayGen(start=None, length=length, value=val, mode="len",
+                                         type_name=base_name, line=line0, col=col0)
+                        else:
+                            e = Slice(base=e, kind="len", start=None, end=None, length=length,
+                                      line=line0, col=col0)
+                    elif self.at_op(".."):
+                        self.advance()
+                        stop = None
+                        if not self.at_op("]"):
+                            stop = self.parse_expr()
+                        self.expect_op("]")
+                        if self.at_id("times"):
+                            self.advance()
+                            val = self.parse_binary(8)
+                            e = ArrayGen(start=None, stop=stop, value=val, mode="range",
+                                         type_name=base_name, line=line0, col=col0)
+                        else:
+                            e = Slice(base=e, kind="..", start=None, end=stop,
+                                      line=line0, col=col0)
+                    else:
+                        e = self.parse_index(e)
+                # Typed array literal: TypeName [] (elems)
+                elif (isinstance(e, Name) and self.peek().kind == "op" and self.peek().value == "]"
+                        and self.peek(2).kind == "op" and self.peek(2).value == "("):
+                    self.advance()
+                    self.advance()
+                    elems = self._paren_elems()
+                    e = ArrayLit(elements=elems, start=None, type_name=e.name,
+                                 line=e.line, col=e.col)
+                else:
+                    e = self.parse_index(e)
             elif v == "!":
                 # Both postfix factorial (`n!`) and infix binomial (`n ! k`) exist.
                 nxt = self.peek()

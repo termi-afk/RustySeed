@@ -817,11 +817,33 @@ pub fn matches_type(v: &Value, type_name: &str) -> bool {
                 // Extract the final base type word(s) from the type spelling.
                 let base = t.rsplit("] ").next().unwrap_or(&t);
                 let base = base.trim_start_matches("array").trim();
-                base == hint
-                    || base.ends_with(hint)
-                    || hint == "integer" && (base == "integer" || base == "int")
-                    || hint == "string" && base == "string"
-                    || base.is_empty()
+                if base == hint || base.ends_with(hint) {
+                    return true;
+                }
+                if hint == "integer" && (base == "integer" || base == "int") {
+                    return true;
+                }
+                if hint == "string" && base == "string" {
+                    return true;
+                }
+                if base.is_empty() {
+                    return true;
+                }
+                // Bitset arrays: elements are bit sets even when the array
+                // hint was derived from a set literal ("set of integer").
+                if base == "bitset" {
+                    let arr = a.borrow();
+                    if let Some(first) = arr.elems.first() {
+                        if let Value::Set(s) = &*first.borrow() {
+                            return s.borrow().bit;
+                        }
+                    }
+                    return hint == "set of integer" || hint == "set of char";
+                }
+                if hint == "bitset" && (base == "set of integer" || base == "set of char") {
+                    return true;
+                }
+                false
             } else {
                 false
             }

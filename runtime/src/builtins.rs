@@ -6484,7 +6484,7 @@ fn builtin_insert(args: &[Arg]) -> RtResult<Value> {
     let off = (k - min) as usize;
     let hint_is_array = hint.trim_start().to_lowercase().starts_with("array");
     if let Value::Array(ins) = &elem {
-        if !hint_is_array && !ins.borrow().hint.is_empty() {
+        if !hint_is_array {
             let vals: Vec<Value> = ins.borrow().elems.iter().map(|x| deep_clone(&x.borrow())).collect();
             let cells: Vec<Cell> = vals.into_iter().map(|v| Rc::new(RefCell::new(v))).collect();
             arr.borrow_mut().elems.splice(off..off, cells);
@@ -6526,7 +6526,7 @@ fn builtin_remove(args: &[Arg]) -> RtResult<Value> {
     if args.len() >= 3 {
         let count = as_int(&val(args, 2)?)?;
         if count < 0 {
-            return Err(index_error());
+            return Err(range_error());
         }
         let count = count.min(len - off as i64) as usize;
         let mut b = arr.borrow_mut();

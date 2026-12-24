@@ -38,6 +38,8 @@ pub fn make_array(start: Value, elems: Vec<Value>, elem_hint: &str) -> RtResult<
     let (start_i, start_char) = match &start {
         Value::Int(n) => (*n, None),
         Value::Char(c) => (*c as i64, Some(*c)),
+        Value::Bool(b) => (*b as i64, None),
+        Value::Enum(_, o) => (*o, None),
         _ => return Err(range_error()),
     };
     let cells = elems
@@ -109,6 +111,26 @@ pub fn array_gen_range(
             }
             Ok(build_array_from_values(*a as i64, Some(*a), elems, elem_hint))
         }
+        (Value::Bool(a), Value::Bool(b)) => {
+            let (ai, bi) = (*a as i64, *b as i64);
+            let diff = bi - ai + 1;
+            if diff < 0 {
+                return Err(range_error());
+            }
+            let elems = (0..diff).map(|_| deep_clone(&val)).collect();
+            Ok(build_array_from_values(ai, None, elems, elem_hint))
+        }
+        (Value::Enum(_, a), Value::Enum(_, b)) => {
+            let diff = (*b as i128) - (*a as i128) + 1;
+            if diff < 0 {
+                return Err(range_error());
+            }
+            if diff > 100_000_000 {
+                return Err(Signal::exn("MEMORY_ERROR"));
+            }
+            let elems = (0..diff).map(|_| deep_clone(&val)).collect();
+            Ok(build_array_from_values(*a, None, elems, elem_hint))
+        }
         _ => Err(range_error()),
     }
 }
@@ -127,6 +149,8 @@ pub fn array_gen_len(start: Value, n: Value, val: Value, elem_hint: &str) -> RtR
     let (start_i, start_char) = match &start {
         Value::Int(x) => (*x, None),
         Value::Char(c) => (*c as i64, Some(*c)),
+        Value::Bool(b) => (*b as i64, None),
+        Value::Enum(_, o) => (*o, None),
         _ => return Err(range_error()),
     };
     let mut elems = Vec::with_capacity(count as usize);
@@ -348,7 +372,7 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
         "integer" | "int" => Ok(Value::Int(0)),
         "float" => Ok(Value::Float(0.0)),
         "char" => Ok(Value::Char(' ')),
-        "string" => Ok(Value::Str(String::new())),
+        "string" | "bstring" => Ok(Value::Str(String::new())),
         "bigInteger" | "bigint" | "big" => Ok(Value::BigInt(BigInt::from(0))),
         "rational" | "bigRational" | "bigrat" => {
             Ok(Value::Rational(BigRational::from_integer(BigInt::from(0))))
@@ -681,13 +705,13 @@ pub fn slice_get(
                     if st > n || ln == 0 {
                         return Ok(Value::Str(String::new()));
                     }
-                    let stop = (st - 1 + ln).min(n);
+                    let stop = ((st as i128 - 1 + ln as i128).min(n as i128)) as i64;
                     Ok(Value::Str(sub(st - 1, stop)))
                 }
                 "fixLen" => {
                     let st = opt_index(&start, false)?.ok_or_else(index_error)?;
                     let ln = opt_index(&length, false)?.ok_or_else(index_error)?;
-                    if st < 1 || st > n || ln < 0 || st - 1 + ln > n {
+                    if st < 1 || st > n || ln < 0 || st as i128 - 1 + ln as i128 > n as i128 {
                         return Err(index_error());
                     }
                     Ok(Value::Str(sub(st - 1, st - 1 + ln)))
@@ -766,13 +790,13 @@ pub fn slice_get(
                         return Ok(mk(0, 0));
                     }
                     let lo = st - min;
-                    let hi = (st - min + ln).min(n);
+                    let hi = ((st as i128 - min as i128 + ln as i128).min(n as i128)) as i64;
                     Ok(mk(lo, hi))
                 }
                 "fixLen" => {
                     let st = opt_index(&start, char_mode)?.ok_or_else(index_error)?;
                     let ln = opt_index(&length, char_mode)?.ok_or_else(index_error)?;
-                    if st < min || st > max || ln < 0 || st + ln - 1 > max {
+                    if st < min || st > max || ln < 0 || st as i128 + ln as i128 - 1 > max as i128 {
                         return Err(index_error());
                     }
                     let lo = st - min;

@@ -160,10 +160,18 @@ class GlobalInfo:
 def _norm_type_key(tr: Any) -> str:
     if tr is None:
         return ""
+    kind = _g(tr, "kind", "named")
+    # Composite kinds are computed structurally first: template
+    # instantiation substitutes children but leaves `raw` stale.
+    if kind in ("array", "hash", "set"):
+        if kind == "array":
+            return "array " + _norm_type_key(_g(tr, "elem"))
+        if kind == "hash":
+            return "hash [%s] %s" % (_norm_type_key(_g(tr, "key")), _norm_type_key(_g(tr, "elem")))
+        return "set of " + _norm_type_key(_g(tr, "elem"))
     raw = _g(tr, "raw", "") or ""
     if raw:
         return " ".join(str(raw).split())
-    kind = _g(tr, "kind", "named")
     if kind == "array":
         return "array " + _norm_type_key(_g(tr, "elem"))
     if kind == "hash":
@@ -235,6 +243,17 @@ class Codegen:
     # ------------------------------------------------------------ collection
     def _collect(self) -> None:
         items = list(_g(self.program, "items", []) or [])
+        # Hoist nested declarations (from nested funcs and template
+        # instantiations) to the top-level item pool.
+        def _expand(pool):
+            out = []
+            for it in pool:
+                out.append(it)
+                for nd in _g(it, "nested", []) or []:
+                    out.extend(_expand([nd]))
+            return out
+
+        items = _expand(items)
         # 0. top-level statements (initialization assignments, macro calls)
         for item in items:
             if _cls(item).endswith("Stmt"):
@@ -1262,6 +1281,13 @@ class Codegen:
         cls = _cls(expr)
         if cls == "Literal":
             return self._compile_literal(expr)
+        if cls == "AtAssignStmt":
+            cell = self.compile_cell(_g(expr, "target"))
+            key = self.compile_expr(_g(expr, "index"))
+            val = self.compile_expr(_g(expr, "value"))
+            return ("(|| -> RtResult<Value> { let rs7_tgt: Cell = " + cell +
+                    "; at_assign(&(rs7_tgt.clone()), " + key + ", " + val +
+                    ")?; Ok(read(&rs7_tgt)) })()?")
         if cls == "Name":
             return self._compile_name(expr)
         if cls == "Unary":
@@ -1381,6 +1407,23 @@ class Codegen:
         op = _g(expr, "op", "")
         left = _g(expr, "left")
         right = _g(expr, "right")
+        if op == "times" and _cls(left) == "Name":
+            # Typed array generator: ArrayType times value
+            tname = _g(left, "name", "")
+            decl = self.types.decls.get(tname)
+            tref = _g(decl, "type") if decl is not None else None
+            if tref is not None and _g(tref, "kind") == "array":
+                idx = _g(tref, "index")
+                lo = hi = None
+                if idx is not None and _g(idx, "kind") == "subrange":
+                    lo = self._const_int_expr(_g(idx, "low"))
+                    hi = self._const_int_expr(_g(idx, "high"))
+                if lo is not None and hi is not None:
+                    rc = self.compile_expr(right)
+                    elem_tr = _g(tref, "elem")
+                    hint = self.elem_hint(self.resolve_tr(elem_tr)) if elem_tr is not None else ""
+                    return (f"array_gen_range(v_int({lo}), v_int({hi}), {rc}, "
+                            f"{names.rs_str(hint)})?")
         if op == "conv":
             if _cls(left) == "Name":
                 tname = _g(left, "name", "")
@@ -1531,6 +1574,19 @@ class Codegen:
         start = _g(expr, "start")
         start_code = "v_int(1)" if start is None else self.compile_expr(start)
         hint = ""
+        tname = _g(expr, "type_name", "") or ""
+        if start is None and tname:
+            decl = self.types.decls.get(tname)
+            tref = _g(decl, "type") if decl is not None else None
+            if tref is not None and _g(tref, "kind") == "array":
+                idx = _g(tref, "index")
+                if idx is not None and _g(idx, "kind") == "subrange":
+                    lo = self._const_int_expr(_g(idx, "low"))
+                    if lo is not None:
+                        start_code = f"v_int({lo})"
+                elem_tr = _g(tref, "elem")
+                if elem_tr is not None:
+                    hint = self.elem_hint(self.resolve_tr(elem_tr)) or hint
         if elems:
             hint = self.elem_hint(self.infer_type(elems[0]))
         if len(elems) <= 6:
@@ -1547,7 +1603,20 @@ class Codegen:
         return _block(lines)
 
     def _compile_array_gen(self, expr: Any) -> str:
-        start_code = self.compile_expr(_g(expr, "start"))
+        start = _g(expr, "start")
+        start_code = None
+        tname = _g(expr, "type_name", "") or ""
+        if tname:
+            decl = self.types.decls.get(tname)
+            tref = _g(decl, "type") if decl is not None else None
+            if tref is not None and _g(tref, "kind") == "array":
+                idx = _g(tref, "index")
+                if idx is not None and _g(idx, "kind") == "subrange":
+                    lo = self._const_int_expr(_g(idx, "low"))
+                    if lo is not None:
+                        start_code = f"v_int({lo})"
+        if start_code is None:
+            start_code = "v_int(1)" if start is None else self.compile_expr(start)
         val = _g(expr, "value")
         val_code = self.compile_expr(val) if val is not None else "v_void()"
         hint = self.elem_hint(self.infer_type(val)) if val is not None else ""
@@ -1625,6 +1694,10 @@ class Codegen:
             ac = self.compile_expr(args[0])
             return ('({ let rs7_av: Value = ' + ac +
                     '; call_builtin(vm, "float16b", vec![Arg::Val(rs7_av)])? })')
+        if name == "arrExpr" and len(args) == 1:
+            # DECLARE_ARR_EXPR template helper: identity with deep copy.
+            ac = self.compile_expr(args[0])
+            return ("({ let rs7_av: Value = " + ac + "; deep_clone(&rs7_av) })")
         if name in self._RAISES_INTRINSICS and len(args) == 1:
             ac = self.compile_expr(args[0])
             exc = self._RAISES_INTRINSICS[name]
@@ -2103,8 +2176,9 @@ class Codegen:
             "    })();\n"
             "    match rs7_result {\n"
             "        Ok(()) => {}\n"
-            "        Err(Signal::Exit(rs7_code)) => std::process::exit(rs7_code),\n"
+            "        Err(Signal::Exit(rs7_code)) => { let _ = std::io::Write::flush(&mut std::io::stdout()); std::process::exit(rs7_code) },\n"
             "        Err(Signal::Exn(rs7_name)) => {\n"
+            "            let _ = std::io::Write::flush(&mut std::io::stdout());\n"
             '            eprintln!("*** Uncaught exception {}", rs7_name);\n'
             "            std::process::exit(1);\n"
             "        }\n"

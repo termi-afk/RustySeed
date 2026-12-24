@@ -10,11 +10,10 @@ if RS7C not in sys.path:
 
 from frontend import parse_file
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(RS7C)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(RS7C))
 CORPUS = (
     os.environ.get("RS7C_ALGORITHMS_CORPUS")
     or os.path.join(_REPO_ROOT, "references", "TheAlgorithms-Seed7")
-    or "/work/references/TheAlgorithms-Seed7"
 )
 
 
