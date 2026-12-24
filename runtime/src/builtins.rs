@@ -1853,6 +1853,162 @@ fn builtin_toml(name: &str, args: &[Arg]) -> RtResult<Value> {
     }
 }
 
+fn utf8_from_bytes_permissive(bytes: &[u8]) -> RtResult<String> {
+    // Mirrors Seed7 stri8_to_stri: accepts overlong encodings and
+    // unpaired surrogate halves; invalid sequences raise RANGE_ERROR.
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let b = bytes[i];
+        let (cp, extra): (u32, usize) = if b < 0x80 {
+            (b as u32, 0)
+        } else if b & 0xE0 == 0xC0 {
+            (b as u32 & 0x1F, 1)
+        } else if b & 0xF0 == 0xE0 {
+            (b as u32 & 0x0F, 2)
+        } else if b & 0xF8 == 0xF0 {
+            (b as u32 & 0x07, 3)
+        } else {
+            return Err(range_error());
+        };
+        let mut cp = cp;
+        for k in 1..=extra {
+            let cb = *bytes.get(i + k).ok_or_else(range_error)?;
+            if cb & 0xC0 != 0x80 {
+                return Err(range_error());
+            }
+            cp = (cp << 6) | (cb as u32 & 0x3F);
+        }
+        let ch = char::from_u32(cp).unwrap_or('\u{FFFD}');
+        out.push(ch);
+        i += 1 + extra;
+    }
+    Ok(out)
+}
+
+fn utf16_units_from_str(s: &str, be: bool) -> RtResult<Vec<u16>> {
+    let _ = be;
+    let mut units = Vec::new();
+    for c in s.chars() {
+        let cp = c as u32;
+        if (0xD800..=0xDFFF).contains(&cp) {
+            return Err(range_error());
+        }
+        if cp <= 0xFFFF {
+            units.push(cp as u16);
+        } else if cp <= 0x10FFFF {
+            let v = cp - 0x10000;
+            units.push((0xD800 + (v >> 10)) as u16);
+            units.push((0xDC00 + (v & 0x3FF)) as u16);
+        } else {
+            return Err(range_error());
+        }
+    }
+    Ok(units)
+}
+
+fn utf16_string_from_units(units: &[u16]) -> RtResult<String> {
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < units.len() {
+        let u = units[i] as u32;
+        if (0xD800..=0xDBFF).contains(&u) {
+            let u2 = *units.get(i + 1).ok_or_else(range_error)? as u32;
+            if !(0xDC00..=0xDFFF).contains(&u2) {
+                return Err(range_error());
+            }
+            let cp = (((u - 0xD800) << 10) + (u2 - 0xDC00)) + 0x10000;
+            out.push(char::from_u32(cp).ok_or_else(range_error)?);
+            i += 2;
+        } else if (0xDC00..=0xDFFF).contains(&u) {
+            return Err(range_error());
+        } else {
+            out.push(char::from_u32(u).ok_or_else(range_error)?);
+            i += 1;
+        }
+    }
+    Ok(out)
+}
+
+fn utf16_bytes_to_units(s: &str, be: bool) -> RtResult<Vec<u16>> {
+    let chars: Vec<char> = s.chars().collect();
+    if chars.len() % 2 != 0 {
+        return Err(range_error());
+    }
+    let mut units = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let b1 = chars[i] as u32;
+        let b2 = chars[i + 1] as u32;
+        if b1 > 255 || b2 > 255 {
+            return Err(range_error());
+        }
+        units.push(if be { ((b1 << 8) | b2) as u16 } else { ((b2 << 8) | b1) as u16 });
+        i += 2;
+    }
+    Ok(units)
+}
+
+fn utf16_units_to_bytes(units: &[u16], be: bool) -> String {
+    let mut out = String::new();
+    for u in units {
+        let hi = char::from_u32((u >> 8) as u32).unwrap_or('\0');
+        let lo = char::from_u32((u & 0xFF) as u32).unwrap_or('\0');
+        if be {
+            out.push(hi);
+            out.push(lo);
+        } else {
+            out.push(lo);
+            out.push(hi);
+        }
+    }
+    out
+}
+
+fn utf16_get_nullterm_file(f: &Rc<RefCell<io::FileVal>>, be: bool) -> RtResult<Value> {
+    let mut units: Vec<u16> = Vec::new();
+    loop {
+        let b1 = f.borrow_mut().getc().unwrap_or(io::EOF_CHAR);
+        let b2 = f.borrow_mut().getc().unwrap_or(io::EOF_CHAR);
+        let (n1, n2) = (b1 as u32, b2 as u32);
+        if n1 > 255 || n2 > 255 {
+            return Err(range_error());
+        }
+        let u = if be { ((n1 << 8) | n2) as u16 } else { ((n2 << 8) | n1) as u16 };
+        if u == 0 {
+            break;
+        }
+        units.push(u);
+    }
+    Ok(Value::Str(utf16_string_from_units(&units)?))
+}
+
+fn utf16_nullterm_slice(s: &str, start1: i64, be: bool, curr_pos_out: Option<&Cell>) -> RtResult<Value> {
+    let chars: Vec<char> = s.chars().collect();
+    let len = chars.len() as i64;
+    let mut pos = start1;
+    while pos < len {
+        let c1 = chars[(pos - 1) as usize];
+        let c2 = chars[pos as usize];
+        if c1 == '\0' && c2 == '\0' {
+            break;
+        }
+        pos += 2;
+    }
+    let (slice, new_pos): (Vec<char>, i64) = if pos >= len {
+        (chars[(start1 - 1).max(0) as usize..].to_vec(), len + 1)
+    } else {
+        (chars[(start1 - 1).max(0) as usize..(pos - 1).max(0) as usize].to_vec(), pos + 2)
+    };
+    let slice_str: String = slice.iter().collect();
+    let units = utf16_bytes_to_units(&slice_str, be)?;
+    let text = utf16_string_from_units(&units)?;
+    if let Some(cell) = curr_pos_out {
+        set(cell, Value::Int(new_pos));
+    }
+    Ok(Value::Str(text))
+}
+
 fn flag_arg_is(v: &Value, name: &str) -> bool {
     match v {
         Value::Str(s) => s == name,
@@ -2579,6 +2735,9 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         "c_literal" => {
             need_args(name, &args, 1)?;
             let v = val(&args, 0)?;
+            if let Value::Str(s) = &v {
+                return Ok(Value::Str(c_literal_string(s)?));
+            }
             if let Value::Char(c) = &v {
                 if *c != io::EOF_CHAR {
                     return Ok(Value::Str(c_literal_char(*c)));
@@ -2975,7 +3134,14 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                     let out: String = if name == "upper" {
                         s.chars().flat_map(|c| c.to_uppercase()).collect()
                     } else {
-                        s.chars().flat_map(|c| c.to_lowercase()).collect()
+                        s.chars().map(|c| {
+                            if c == '\u{130}' {
+                                // Seed7 simple case mapping: İ -> i
+                                "i".to_string()
+                            } else {
+                                c.to_lowercase().collect()
+                            }
+                        }).collect()
                     };
                     Ok(Value::Str(out))
                 }
@@ -3017,7 +3183,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                 Value::Char(c) => s.split(c).map(|x| x.to_string()).collect(),
                 Value::Str(p) => {
                     if p.is_empty() {
-                        s.chars().map(|c| c.to_string()).collect()
+                        vec![s.clone()]
                     } else {
                         s.split(p.as_str()).map(|x| x.to_string()).collect()
                     }
@@ -3264,6 +3430,113 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             let w = as_int(&val(&args, 2)?)?;
             bs_put_bits(&st, bits, w);
             Ok(Value::Void)
+        }
+        "toUtf8" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let mut out = String::new();
+            let mut buf = [0u8; 4];
+            for c in s.chars() {
+                let enc = c.encode_utf8(&mut buf);
+                for b in enc.as_bytes() {
+                    out.push(*b as char);
+                }
+            }
+            Ok(Value::Str(out))
+        }
+        "fromUtf8" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let mut bytes: Vec<u8> = Vec::new();
+            for c in s.chars() {
+                let n = c as u32;
+                if n > 255 {
+                    return Err(range_error());
+                }
+                bytes.push(n as u8);
+            }
+            Ok(Value::Str(utf8_from_bytes_permissive(&bytes)?))
+        }
+        "toUtf16Be" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let units = utf16_units_from_str(&s, true)?;
+            Ok(Value::Str(utf16_units_to_bytes(&units, true)))
+        }
+        "toUtf16Le" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let units = utf16_units_from_str(&s, false)?;
+            Ok(Value::Str(utf16_units_to_bytes(&units, false)))
+        }
+        "fromUtf16Be" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let units = utf16_bytes_to_units(&s, true)?;
+            Ok(Value::Str(utf16_string_from_units(&units)?))
+        }
+        "fromUtf16Le" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let units = utf16_bytes_to_units(&s, false)?;
+            Ok(Value::Str(utf16_string_from_units(&units)?))
+        }
+        "replaceUtf16SurrogatePairs" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let chars: Vec<char> = s.chars().collect();
+            let mut out = String::new();
+            let mut i = 0usize;
+            while i < chars.len() {
+                let cp = chars[i] as u32;
+                if (0xD800..=0xDFFF).contains(&cp) {
+                    if cp <= 0xDBFF && i + 1 < chars.len() {
+                        let cp2 = chars[i + 1] as u32;
+                        if (0xDC00..=0xDFFF).contains(&cp2) {
+                            let combined = (((cp - 0xD800) << 10) + (cp2 - 0xDC00)) + 0x10000;
+                            out.push(char::from_u32(combined).ok_or_else(range_error)?);
+                            i += 2;
+                            continue;
+                        }
+                    }
+                    return Err(range_error());
+                }
+                out.push(chars[i]);
+                i += 1;
+            }
+            Ok(Value::Str(out))
+        }
+        "fromNullTerminatedUtf16Be" => {
+            need_args(name, &args, 2)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let start = as_int(&val(&args, 1)?)?;
+            utf16_nullterm_slice(&s, start, true, None)
+        }
+        "fromNullTerminatedUtf16Le" => {
+            need_args(name, &args, 2)?;
+            let s = as_str(&val(&args, 0)?)?;
+            let start = as_int(&val(&args, 1)?)?;
+            utf16_nullterm_slice(&s, start, false, None)
+        }
+        "getNullTerminatedUtf16Be" => {
+            if args.len() >= 2 {
+                let s = as_str(&val(&args, 0)?)?;
+                let cell = cell_arg(&args, 1)?;
+                let start = as_int(&cell.borrow())?;
+                return utf16_nullterm_slice(&s, start, true, Some(cell));
+            }
+            let f = get_file(&val(&args, 0)?)?;
+            utf16_get_nullterm_file(&f, true)
+        }
+        "getNullTerminatedUtf16Le" => {
+            if args.len() >= 2 {
+                let s = as_str(&val(&args, 0)?)?;
+                let cell = cell_arg(&args, 1)?;
+                let start = as_int(&cell.borrow())?;
+                return utf16_nullterm_slice(&s, start, false, Some(cell));
+            }
+            let f = get_file(&val(&args, 0)?)?;
+            utf16_get_nullterm_file(&f, false)
         }
         "getBytes" => {
             need_args(name, &args, 1)?;
@@ -6347,21 +6620,63 @@ fn builtin_width(args: &[Arg]) -> RtResult<Value> {
 }
 
 fn literal_escape_char(c: char) -> String {
+    // Seed7 strLiteral rules (lib/str_rtl.c).
+    let n = c as u32;
     match c {
         '\\' => "\\\\".to_string(),
-        '\'' => "\\'".to_string(),
         '"' => "\\\"".to_string(),
-        '\n' => "\\n".to_string(),
-        '\r' => "\\r".to_string(),
-        '\t' => "\\t".to_string(),
-        '\x08' => "\\b".to_string(),
-        '\x0c' => "\\f".to_string(),
-        '\x0b' => "\\v".to_string(),
         '\x07' => "\\a".to_string(),
+        '\x08' => "\\b".to_string(),
+        '\t' => "\\t".to_string(),
+        '\n' => "\\n".to_string(),
+        '\x0b' => "\\v".to_string(),
+        '\x0c' => "\\f".to_string(),
+        '\r' => "\\r".to_string(),
         '\x1b' => "\\e".to_string(),
-        c if (c as u32) < 32 || (c as u32) == 127 => format!("\\{};", c as u32),
+        _ if n < 32 => format!("\\{};", n),
+        _ if (127..=160).contains(&n) => format!("\\{};", n),
+        _ if n >= 256 => format!("\\{};", n),
         c => c.to_string(),
     }
+}
+
+fn c_literal_string(s: &str) -> RtResult<String> {
+    // Seed7 strCLiteral rules (lib/str_rtl.c).
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::from("\"");
+    for (i, c) in chars.iter().enumerate() {
+        let n = *c as u32;
+        if n < 127 {
+            if n < 32 {
+                match c {
+                    '\x08' => out.push_str("\\b"),
+                    '\t' => out.push_str("\\t"),
+                    '\n' => out.push_str("\\n"),
+                    '\x0c' => out.push_str("\\f"),
+                    '\r' => out.push_str("\\r"),
+                    _ => {
+                        let next_is_digit = chars.get(i + 1).map(|nc| nc.is_ascii_digit()).unwrap_or(false);
+                        if next_is_digit {
+                            out.push_str(&format!("\\{:03o}", n));
+                        } else {
+                            out.push_str(&format!("\\{:o}", n));
+                        }
+                    }
+                }
+            } else if *c == '\\' || *c == '"' {
+                out.push('\\');
+                out.push(*c);
+            } else {
+                out.push(*c);
+            }
+        } else if n < 256 {
+            out.push_str(&format!("\\{:03o}", n));
+        } else {
+            return Err(range_error());
+        }
+    }
+    out.push('"');
+    Ok(out)
 }
 
 fn literal_of(v: &Value) -> RtResult<String> {
@@ -6883,7 +7198,26 @@ fn builtin_bytes(args: &[Arg]) -> RtResult<Value> {
                         || as_str(&a.read()).map(|x| x == "BE").unwrap_or(false)
                 })
                 .unwrap_or(false);
-            let len = if args.len() >= 4 { as_int(&val(args, 3)?)? } else { 8 };
+            let len = if args.len() >= 4 {
+                as_int(&val(args, 3)?)?
+            } else if signed {
+                // Minimal signed length that fits the value.
+                let mut l: i64 = 1;
+                while l < 8 {
+                    let bits = 8 * l;
+                    if n >= -(1i64 << (bits - 1)) && n < (1i64 << (bits - 1)) {
+                        break;
+                    }
+                    l += 1;
+                }
+                l
+            } else if n < 0 {
+                return Err(range_error());
+            } else if n == 0 {
+                1
+            } else {
+                ((64 - (n as u64).leading_zeros() as i64) + 7) / 8
+            };
             if len < 0 {
                 return Err(range_error());
             }

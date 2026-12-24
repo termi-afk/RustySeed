@@ -261,7 +261,7 @@ class Codegen:
                 for f in dataclasses.fields(node):
                     collect_names(getattr(node, f.name), acc)
 
-        def rename_names(node, mapping):
+        def rename_names(node, mapping, is_root=True):
             if node is None or isinstance(node, (str, int, float, bool)):
                 return
             if _cls(node) == "Name":
@@ -271,15 +271,30 @@ class Codegen:
                 return
             if isinstance(node, list):
                 for x in node:
-                    rename_names(x, mapping)
+                    rename_names(x, mapping, False)
                 return
             if isinstance(node, tuple):
                 for x in node:
-                    rename_names(x, mapping)
+                    rename_names(x, mapping, False)
                 return
             if dataclasses.is_dataclass(node) and not isinstance(node, type):
+                sub_mapping = mapping
+                if not is_root and _cls(node) == "FuncDecl":
+                    # Names declared by this nested function shadow the
+                    # enclosing scope: do not rename them here.
+                    shadow = set()
+                    for prm in _g(node, "params", []) or []:
+                        if _g(prm, "name", ""):
+                            shadow.add(_g(prm, "name", ""))
+                    for loc in _g(node, "locals", []) or []:
+                        if _g(loc, "name", ""):
+                            shadow.add(_g(loc, "name", ""))
+                    rn = _g(node, "result_name", None)
+                    if rn:
+                        shadow.add(rn)
+                    sub_mapping = {k: v for k, v in mapping.items() if k not in shadow}
                 for f in dataclasses.fields(node):
-                    rename_names(getattr(node, f.name), mapping)
+                    rename_names(getattr(node, f.name), sub_mapping, False)
 
         def parent_vars(decl):
             out = []
@@ -334,8 +349,7 @@ class Codegen:
                     if parent is not None:
                         for (vname, vtref) in parent_vars(parent):
                             if vname in used and vname not in own and vname not in nested_names:
-                                if vname not in self.global_by_name:
-                                    caps.append(("__cap_" + vname, vname, vtref))
+                                caps.append(("__cap_" + vname, vname, vtref))
                     self._captures[id(decl)] = caps
                     fi.captures = caps
                     if caps:
@@ -1740,7 +1754,7 @@ class Codegen:
                 if _cls(ent) == "HashEntry":
                     kc = self.compile_expr(_g(ent, "key"))
                     vc = self.compile_expr(_g(ent, "value"))
-                    lines.append(f"at_assign(&rs7_h, {kc}, {vc})?;")
+                    lines.append(f"hash_insert_unique(&rs7_h, {kc}, {vc})?;")
             lines.append("read(&rs7_h)")
             return _block(lines)
         start = _g(expr, "start")
@@ -1861,6 +1875,32 @@ class Codegen:
         "raisesIllegalAction": "ILLEGAL_ACTION", "raisesOverflowError2": "OVERFLOW_ERROR",
     }
 
+    def _thunk_call_code(self, name: str):
+        vi = self.lookup(name)
+        if vi is not None and vi.mode == "thunk":
+            return f"{vi.cell}(vm, g)?"
+        return None
+
+    def _named_func_thunk_closure(self, arg, node):
+        # A Name referring to a 0-parameter proc/func passed as a thunk:
+        # build a closure that calls it.
+        if _cls(arg) != "Name":
+            return None
+        nm = _g(arg, "name", "")
+        if self.lookup(nm) is not None:
+            return None
+        cands = [fi for fi in self.funcs_by_name.get(nm, [])
+                 if self._arity_fits(fi, 0)]
+        if not cands:
+            return None
+        fi = cands[0]
+        if fi.is_proc:
+            call = self._emit_direct_user_call_stmt(fi, [], node)
+            return ("&(|vm: &mut Vm, g: &mut Globals| -> RtResult<Value> { "
+                    + call + " Ok(v_void()) })")
+        body = self._compile_call_value(nm, [], node)
+        return "&(|vm: &mut Vm, g: &mut Globals| -> RtResult<Value> { Ok(" + body + ") })"
+
     def _compile_call_value(self, name: str, args: list[Any], node: Any) -> str:
         if name == "float" and len(args) == 1 and self.infer_type(args[0]).canon == "bin16":
             ac = self.compile_expr(args[0])
@@ -1878,6 +1918,9 @@ class Codegen:
                     'Ok(_) => Ok(v_bool(false)), '
                     'Err(Signal::Exn(ref e)) if e == ' + names.rs_str(exc) + ' => Ok(v_bool(true)), '
                     'Err(rs7_e) => Err(rs7_e) } })()?')
+        _tc = self._thunk_call_code(name)
+        if _tc is not None:
+            return _tc
         viable = self._select_call(name, args, True)
         if viable:
             yes = [v for v in viable if v[1]]
@@ -1890,6 +1933,9 @@ class Codegen:
         return self._emit_builtin_value(name, args)
 
     def _compile_call_stmt(self, name: str, args: list[Any], node: Any) -> str:
+        _tc = self._thunk_call_code(name)
+        if _tc is not None:
+            return _tc
         viable = self._select_call(name, args, False)
         if viable:
             yes = [v for v in viable if v[1]]
@@ -1942,6 +1988,10 @@ class Codegen:
                     vi = self.lookup(_g(arg, "name", ""))
                     if vi is not None and vi.mode == "thunk":
                         param_exprs.append(vi.cell)
+                        continue
+                    named_closure = self._named_func_thunk_closure(arg, node)
+                    if named_closure is not None:
+                        param_exprs.append(named_closure)
                         continue
                 body = self.compile_expr(arg) if arg is not None else "v_void()"
                 cvar = f"rs7_fn{j}"
@@ -2022,6 +2072,10 @@ class Codegen:
                     vi = self.lookup(_g(arg, "name", ""))
                     if vi is not None and vi.mode == "thunk":
                         out.append(vi.cell)
+                        continue
+                    named_closure = self._named_func_thunk_closure(arg, node)
+                    if named_closure is not None:
+                        out.append(named_closure)
                         continue
                 body = self.compile_expr(arg) if arg is not None else "v_void()"
                 out.append("&(|vm: &mut Vm, g: &mut Globals| -> RtResult<Value> { Ok(" + body + ") })")

@@ -1,0 +1,15 @@
+runtime/frontend: hash literals, closures, UTF-8/16 conversions, slice and lpad0 fixes
+
+Hash literals with grouped entries and duplicate-key RANGE_ERROR.
+Nested-function closures via synthetic capture params with scope-aware
+renaming; proc-thunk parameters callable and passable by name.
+String at-assign bounds per RHS kind; slice len/fixLen overflow-safe
+(i128); remove() negative count raises RANGE_ERROR; insert splices
+subarray elements; literal()/c_literal(string) rewritten to reference
+rules; toUtf8/fromUtf8 (permissive overlong/surrogate decoding) and
+the UTF-16 conversion family; split with empty separator returns the
+whole string; lpad0 sign-aware; bytes() minimal length; bstring
+defaults; boolean/enum array indices.
+
+chkstr (5 diagnostic lines left, 32-bit char family), chkdecl and
+chkhsh now pass.

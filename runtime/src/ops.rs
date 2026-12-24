@@ -1957,7 +1957,7 @@ pub fn parse_float_strict_pub(s: &str) -> RtResult<f64> {
 
 pub fn pad_string(s: &str, n: usize, op: &str) -> String {
     let len = s.chars().count();
-    if len >= n {
+    if len >= n && op != "lpad0" {
         return s.to_string();
     }
     let pad = n - len;

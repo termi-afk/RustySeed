@@ -245,6 +245,7 @@ pub fn make_set(elems: Vec<Value>) -> RtResult<Value> {
     Ok(Value::Set(Rc::new(RefCell::new(SetVal { elems: out, bit: false }))))
 }
 pub fn set_buffer_char(_cell: &Cell, _v: &Value) -> RtResult<()> { Ok(()) }
+pub fn hash_insert_unique(_c: &Cell, _k: Value, _v: Value) -> RtResult<()> { Ok(()) }
 pub fn make_set_flags(elems: Vec<Value>, flags: Vec<bool>) -> RtResult<Value> {
     let mut out: Vec<Value> = Vec::new();
     for (idx, e) in elems.into_iter().enumerate() {

@@ -164,6 +164,22 @@ pub fn make_hash(key_hint: &str, val_hint: &str) -> Value {
     new_hash_val(key_hint, val_hint)
 }
 
+/// Insert into a hash literal; duplicate keys raise RANGE_ERROR
+/// (Seed7 hash literal semantics).
+pub fn hash_insert_unique(cell: &Cell, key: Value, val: Value) -> RtResult<()> {
+    match &*cell.borrow() {
+        Value::Hash(h) => {
+            let mut b = h.borrow_mut();
+            if b.map.contains_key(&HKey(key.clone())) {
+                return Err(Signal::exn("RANGE_ERROR"));
+            }
+            b.map.insert(HKey(deep_clone(&key)), Rc::new(RefCell::new(deep_clone(&val))));
+            Ok(())
+        }
+        _ => Err(type_error()),
+    }
+}
+
 pub fn make_struct(name: &str, fields: Vec<(&str, Cell)>) -> Value {
     let fs = fields
         .into_iter()
@@ -996,16 +1012,16 @@ pub fn at_assign(cell: &Cell, key: Value, rhs: Value) -> RtResult<()> {
                 _ => return Err(type_error()),
             };
             let len = chars.len() as i64;
-            if pos < 1 || pos > len {
-                return Err(index_error());
-            }
             match rhs {
                 Value::Char(c) => {
+                    if pos < 1 || pos > len {
+                        return Err(index_error());
+                    }
                     chars[(pos - 1) as usize] = c;
                 }
                 Value::Str(src) => {
                     let src_chars: Vec<char> = src.chars().collect();
-                    if pos + src_chars.len() as i64 - 1 > len {
+                    if pos < 1 || pos as i128 + src_chars.len() as i128 - 1 > len as i128 {
                         return Err(index_error());
                     }
                     for (i, c) in src_chars.into_iter().enumerate() {
