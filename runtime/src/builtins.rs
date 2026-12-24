@@ -4545,9 +4545,17 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         "getName" => {
             need_args(name, &args, 1)?;
             let v = val(&args, 0)?;
-            match field_get(&v, "name") {
-                Ok(Value::Str(s)) if !s.is_empty() => Ok(Value::Str(s)),
-                _ => Err(range_error()),
+            let is_struct_elem = match &v {
+                Value::Struct(st) => st.borrow().type_name == "structElement",
+                _ => false,
+            };
+            if is_struct_elem {
+                match field_get(&v, "name") {
+                    Ok(Value::Str(s)) if !s.is_empty() => Ok(Value::Str(s)),
+                    _ => Err(range_error()),
+                }
+            } else {
+                builtin_scan(name, &args)
             }
         }
         "getType" => {

@@ -491,6 +491,21 @@ class Codegen:
                             init_code="v_void()")
             self.globals.append(gi)
             self.global_by_name["osFiles"] = gi
+        # Skipped-library globals assigned by user programs (stdio.s7i /
+        # draw.s7i): PROT_OUTFILE (file, init STD_OUT) and curr_win
+        # (PRIMITIVE_WINDOW, init its default value).
+        if "PROT_OUTFILE" not in self.global_by_name:
+            gi = GlobalInfo(None, "PROT_OUTFILE", Ty("named", "file"),
+                            "g_" + names.enc("PROT_OUTFILE"),
+                            init_code=f"const_value({names.rs_str('STD_OUT')})?")
+            self.globals.append(gi)
+            self.global_by_name["PROT_OUTFILE"] = gi
+        if "curr_win" not in self.global_by_name:
+            gi = GlobalInfo(None, "curr_win", Ty("named", "PRIMITIVE_WINDOW"),
+                            "g_" + names.enc("curr_win"),
+                            init_code=f"make_struct({names.rs_str('PRIMITIVE_WINDOW')}, Vec::new())")
+            self.globals.append(gi)
+            self.global_by_name["curr_win"] = gi
         # 4. user main
         for fi in self.funcs_by_name.get("main", []):
             if len(fi.params) == 0:
@@ -1785,6 +1800,19 @@ class Codegen:
                 out.append(e)
         return out
 
+    def _array_start_code(self, start: Any) -> str:
+        if start is None:
+            return "v_int(1)"
+        if _cls(start) == "Name":
+            sname = _g(start, "name", "")
+            if self.is_type_name(sname) and self.lookup(sname) is None:
+                # Bare type name as index type: start at its default
+                # (boolean -> FALSE, char -> ' ', integer -> 0).
+                dflt = self.default_expr_for_type_name(sname)
+                if dflt is not None:
+                    return dflt
+        return self.compile_expr(start)
+
     def _compile_array_lit(self, expr: Any) -> str:
         elems = self._flatten_lit_elems(list(_g(expr, "elements", []) or []))
         if elems and _cls(elems[0]) == "HashEntry":
@@ -1799,7 +1827,7 @@ class Codegen:
             lines.append("read(&rs7_h)")
             return _block(lines)
         start = _g(expr, "start")
-        start_code = "v_int(1)" if start is None else self.compile_expr(start)
+        start_code = self._array_start_code(start)
         hint = ""
         tname = _g(expr, "type_name", "") or ""
         if start is None and tname:
@@ -1843,7 +1871,7 @@ class Codegen:
                     if lo is not None:
                         start_code = f"v_int({lo})"
         if start_code is None:
-            start_code = "v_int(1)" if start is None else self.compile_expr(start)
+            start_code = self._array_start_code(start)
         val = _g(expr, "value")
         val_code = self.compile_expr(val) if val is not None else "v_void()"
         hint = self.elem_hint(self.infer_type(val)) if val is not None else ""
