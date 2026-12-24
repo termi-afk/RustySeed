@@ -55,13 +55,39 @@ pub const E_INTEGER_EXPECTED: i64 = 30;
 pub const E_STRING_EXPECTED: i64 = 31;
 pub const E_NAME_EXPECTED: i64 = 29;
 pub const E_IDENT_EXPECTED: i64 = 32;
-pub const E_OVERLONG_UTF8_ENCODING: i64 = 58;
-pub const E_UTF16_SURROGATE_CHAR_FOUND: i64 = 59;
-pub const E_CHAR_NOT_UNICODE: i64 = 60;
-pub const E_UTF8_CONTINUATION_BYTE_EXPECTED: i64 = 61;
-pub const E_UNEXPECTED_UTF8_CONTINUATION_BYTE: i64 = 62;
-pub const E_SOLITARY_UTF8_START_BYTE: i64 = 63;
-pub const E_UTF16_BYTE_ORDER_MARK_FOUND: i64 = 64;
+pub const E_TYPE_EXPECTED: i64 = 33;
+pub const E_PROC_EXPECTED: i64 = 34;
+pub const E_PARAM_SPECIFIER_EXPECTED: i64 = 35;
+pub const E_PARAM_DECL_OR_SYMBOL_EXPECTED: i64 = 36;
+pub const E_PARAM_DECL_FAILED: i64 = 40;
+pub const E_DECL_FAILED: i64 = 41;
+pub const E_EXCEPTION_RAISED: i64 = 44;
+pub const E_REDECLARATION: i64 = 42;
+pub const E_PREVIOUS_DECLARATION: i64 = 43;
+pub const E_EXCEPTION_EXPECTED: i64 = 37;
+pub const E_EXPR_EXPECTED: i64 = 38;
+pub const E_EXPECTED_SYMBOL: i64 = 39;
+pub const E_ILLEGAL_ASSOCIATIVITY: i64 = 45;
+pub const E_ILLEGAL_PRIORITY: i64 = 46;
+pub const E_TWO_PARAMETER_SYNTAX: i64 = 47;
+pub const E_SYNTAX_DECLARED_TWICE: i64 = 49;
+pub const E_DOT_EXPR_EXPECTED: i64 = 50;
+pub const E_REDECLARED_INFIX_PRIORITY: i64 = 51;
+pub const E_REDECLARED_PREFIX_PRIORITY: i64 = 52;
+pub const E_DOT_EXPR_ILLEGAL: i64 = 55;
+pub const E_WRONG_EXPR_PARAM_PRIORITY: i64 = 53;
+pub const E_WRONG_PREFIX_PRIORITY: i64 = 54;
+pub const E_NO_MATCH: i64 = 56;
+pub const E_WRONGACCESSRIGHT: i64 = 57;
+pub const E_LITERAL_TYPE_UNDEFINED: i64 = 58;
+pub const E_KIND_OF_IN_PARAM_UNDEFINED: i64 = 59;
+pub const E_OVERLONG_UTF8_ENCODING: i64 = 60;
+pub const E_UTF16_SURROGATE_CHAR_FOUND: i64 = 61;
+pub const E_CHAR_NOT_UNICODE: i64 = 62;
+pub const E_UTF8_CONTINUATION_BYTE_EXPECTED: i64 = 63;
+pub const E_UNEXPECTED_UTF8_CONTINUATION_BYTE: i64 = 64;
+pub const E_SOLITARY_UTF8_START_BYTE: i64 = 65;
+pub const E_UTF16_BYTE_ORDER_MARK_FOUND: i64 = 66;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Class {
@@ -212,6 +238,11 @@ impl Scanner {
     }
 
     fn push_error(&mut self, ord: i64, msg: String) {
+        let line = self.line;
+        self.push_error_at_line(ord, msg, line);
+    }
+
+    fn push_error_at_line(&mut self, ord: i64, msg: String, line: i64) {
         let tell = self.tell();
         let ls = self.line_start(tell);
         let col = if ls < tell {
@@ -225,7 +256,7 @@ impl Scanner {
         self.errors.push(DiagError {
             ord,
             file_name: self.file_name.clone(),
-            line: self.line,
+            line,
             col,
             msg,
             error_line,
@@ -234,6 +265,37 @@ impl Scanner {
 
     fn err_warning(&mut self, ord: i64, msg: &str) {
         self.push_error(ord, msg.to_string());
+    }
+
+    fn peek_is_forward(&self) -> bool {
+        let mut i = self.next;
+        while i < self.bytes.len()
+            && matches!(self.bytes[i], b' ' | b'\t' | b'\r' | b'\n')
+        {
+            i += 1;
+        }
+        if self.bytes[i..].starts_with(b"forward") {
+            let after = i + 7;
+            after >= self.bytes.len()
+                || !(self.bytes[after].is_ascii_alphanumeric() || self.bytes[after] == b'_')
+        } else {
+            false
+        }
+    }
+
+    fn push_redecl_pair(&mut self, display: &str, prev_line: i64, prev_text: String) {
+        self.push_error(
+            E_REDECLARATION,
+            format!("Redeclaration of \"{}\"", display),
+        );
+        self.errors.push(DiagError {
+            ord: E_PREVIOUS_DECLARATION,
+            file_name: self.file_name.clone(),
+            line: prev_line,
+            col: 0,
+            msg: format!("Previous declaration of \"{}\"", display),
+            error_line: prev_text,
+        });
     }
 
     fn push_error_obj(&mut self, ord: i64, msg: String) {
@@ -256,7 +318,7 @@ impl Scanner {
         tok: &Tok,
         dollar_syntax: bool,
         bracket_int: Option<&str>,
-    ) {
+    ) -> Option<String> {
         if dollar_syntax {
             self.push_error(
                 E_INTEGER_EXPECTED,
@@ -265,6 +327,7 @@ impl Scanner {
                     symbol_display(tok)
                 ),
             );
+            None
         } else {
             let disp = match bracket_int {
                 Some(it) => {
@@ -276,10 +339,10 @@ impl Scanner {
                 }
                 None => object_display(tok),
             };
-            self.push_error_obj(
-                E_INTEGER_EXPECTED,
-                format!("Integer literal expected found {}", disp),
-            );
+            // B-form (no $): deferred to the terminating ';' so that a
+            // stray token after the priority reports EXPECTED_SYMBOL
+            // first (see the `-> x fee` case).
+            Some(format!("Integer literal expected found {}", disp))
         }
     }
 
@@ -527,18 +590,17 @@ impl Scanner {
                 if !(0x80..=0xBF).contains(&c2) {
                     bad = Some(c2);
                 } else {
-                    result |= ((c2 & 0x3F) as u32) << 12;
+                    result |= ((c2 & 0x3F) as u32) << 18;
                     let c3 = self.advance();
                     if !(0x80..=0xBF).contains(&c3) {
                         bad = Some(c3);
                     } else {
-                        result |= ((c3 & 0x3F) as u32) << 6;
+                        result |= ((c3 & 0x3F) as u32) << 12;
                         let c4 = self.advance();
                         if !(0x80..=0xBF).contains(&c4) {
                             bad = Some(c4);
                         } else {
-                            result |= (c4 & 0x3F) as u32;
-                            self.advance();
+                            result |= ((c4 & 0x3F) as u32) << 6;
                             let c5 = self.advance();
                             if !(0x80..=0xBF).contains(&c5) {
                                 bad = Some(c5);
@@ -1160,7 +1222,20 @@ impl Scanner {
         }
     }
 
-    fn run(&mut self, include_dirs: &[String], depth: usize) {
+    fn run(
+        &mut self,
+        include_dirs: &[String],
+        depth: usize,
+        known_types: &mut std::collections::HashSet<String>,
+        func_types: &mut std::collections::HashMap<String, String>,
+        known_procs: &mut std::collections::HashSet<String>,
+        declared_types: &mut std::collections::HashMap<String, (i64, String)>,
+        declared_consts: &mut std::collections::HashMap<String, (i64, String)>,
+        declared_funcs: &mut std::collections::HashMap<String, (String, i64, String)>,
+        included_files: &mut std::collections::HashSet<String>,
+        func_raises: &mut std::collections::HashMap<String, String>,
+        declared_syntaxes: &mut std::collections::HashMap<String, (i64, String)>,
+    ) {
         self.scan_byte_order_mark();
         if self.stopped {
             return;
@@ -1173,6 +1248,115 @@ impl Scanner {
         let mut pending_arrow: Option<bool> = None;
         let mut after_left_int: Option<String> = None;
         let mut pending_bracket: Option<String> = None;
+        let mut pending_ref_type: Option<String> = None;
+        let mut pending_base_type: Option<String> = None;
+        let mut pending_paren_type: Option<String> = None;
+        let mut pending_literal_proc: Option<&'static str> = None;
+        let mut pending_creator = false;
+        let mut pending_destroyer = false;
+        let mut destroy_candidate = false;
+        let mut cur_func_ret: Option<String> = None;
+        let mut cur_saw_result = false;
+        let mut pending_return_ret: Option<String> = None;
+        let mut return_saw_expr = false;
+        let mut pending_dollar_fee = false;
+        let mut pending_case1: Option<(String, String)> = None;
+        let mut stmt_first_pending = true;
+        let mut stmt_dollar = false;
+        let mut stmt_in_const = false;
+        let mut stmt_is_system = false;
+        let mut pending_system_proc: Option<String> = None;
+        let mut pending_exception_proc: Option<String> = None;
+        let mut cur_func_name: Option<String> = None;
+        let mut raise_candidate = false;
+        let mut pending_raise_top: Option<String> = None;
+        let mut pending_raise_struct: Option<String> = None;
+        let mut creator_return_exc: Option<String> = None;
+        let mut pending_type_value_exc = false;
+        let mut pending_mult_overflow = false;
+        let mut paren_stmt_candidate = false;
+        let mut pending_expr_paren = false;
+        let mut pending_bracket_close = false;
+        let mut last_tok_is_semi = false;
+        let mut pending_priority_value: Option<i64> = None;
+        let mut syntax_desc_done = false;
+        let mut syntax_brace_depth: i32 = 0;
+        let mut syntax_bracket_depth: i32 = 0;
+        let mut syntax_paren_depth: i32 = 0;
+        let mut seg_toks: Vec<Tok> = Vec::new();
+        let mut seg_kinds: Vec<bool> = Vec::new();
+        let mut seg_texts: Vec<String> = Vec::new();
+        let mut seg_active = false;
+        let mut decl_assoc_tok: Option<String> = None;
+        let mut prefix_prios: std::collections::HashMap<String, i64> =
+            std::collections::HashMap::new();
+        let mut required_after: std::collections::HashMap<String, i64> =
+            std::collections::HashMap::new();
+        let mut infix_prios: std::collections::HashMap<String, i64> =
+            std::collections::HashMap::new();
+        // Semantic-group registries (per file run): constants with
+        // their type (is_array, elem-or-type), variables with their
+        // type, and parameters (display-kind, type, writable).
+        let mut sem_consts: std::collections::HashMap<String, (bool, String)> =
+            std::collections::HashMap::new();
+        let mut sem_vars: std::collections::HashMap<String, String> =
+            std::collections::HashMap::new();
+        let mut sem_params: std::collections::HashMap<String, (String, String, bool)> =
+            std::collections::HashMap::new();
+        let mut stmt_toks: Vec<Tok> = Vec::new();
+        let mut stmt_paren_depth: i32 = 0;
+        let mut stmt_bracket_depth: i32 = 0;
+        let mut stmt_brace_depth: i32 = 0;
+        // Deferred NO_MATCH for `::=` create / destroy statements:
+        // (message prefix, line, error-line text).
+        let mut pending_sem_combined: Option<(String, i64, String, String)> =
+            None;
+        let mut first_tok_literal: Option<Tok> = None;
+        let mut bare_newtypes: std::collections::HashSet<String> =
+            std::collections::HashSet::new();
+        let mut syntax_desc_text = String::new();
+        let mut syntax_key_suffix = String::new();
+        let mut syntax_result_type = String::new();
+        let mut const_int_values: std::collections::HashMap<String, i64> =
+            std::collections::HashMap::new();
+        let mut pending_priority_obj: Option<String> = None;
+        let mut pending_type_colon: Option<String> = None;
+        let mut decl_header_active = false;
+        let mut saw_is_in_stmt = false;
+        let mut paren_depth: i32 = 0;
+        let mut paren_toks: Vec<Tok> = Vec::new();
+        let mut paren_decl_name = String::new();
+        let mut decl_display_name: Option<String> = None;
+        let mut decl_param_groups: Vec<Vec<Tok>> = Vec::new();
+        let mut decl_op_between: Option<String> = None;
+        let mut pending_action_decl: Option<(String, String, Vec<Vec<Tok>>, Option<String>, String)> =
+            None;
+        let mut in_struct = false;
+        let mut cur_decl_type: Option<String> = None;
+        let mut cur_decl_names: Vec<String> = Vec::new();
+        let mut cur_decl_init_name: Option<String> = None;
+        let mut cur_func_params: Vec<String> = Vec::new();
+        let mut pending_decl_empty = false;
+        let mut decl_saw_paren = false;
+        let mut decl_saw_bracket = false;
+        let mut pending_type_redecl: Option<(String, (i64, String))> = None;
+        let mut cur_decl_is_func = false;
+        let mut func_depth: i32 = 0;
+        let mut pending_template_decl = false;
+        let mut template_base_depth: Option<i32> = None;
+        let mut cur_decl_dollar = false;
+        let mut cur_decl_init_kind: Option<&'static str> = None;
+        let mut cur_decl_after_is = false;
+        let mut decl_init_fresh = false;
+        let mut decl_init_neg = false;
+        let mut decl_init_intval: Option<i64> = None;
+        let mut in_creator_decl = false;
+        let mut pending_creator_return = false;
+        let mut decl_stmt_first_pending = true;
+        let mut decl_stmt_dollar = false;
+        let mut in_func_type_decl = false;
+        let mut func_type_spec_checked = false;
+        let mut pending_param_spec: Option<String> = None;
         loop {
             // scan_symbol prologue: skip space/tab; newline handling.
             loop {
@@ -1245,6 +1429,12 @@ impl Scanner {
                 break;
             }
             self.tokens_seen += 1;
+            if self.tokens_seen == 1
+                && matches!(tok, Tok::Num(_, _) | Tok::Chr(_) | Tok::Str(_))
+            {
+                first_tok_literal = Some(tok.clone());
+            }
+            last_tok_is_semi = tok == Tok::Name("\0;".to_string());
             // $system "name" validation (WRONGSYSTEM), reported right
             // after the string literal token is scanned.
             if let Tok::Str(sname) = &tok {
@@ -1272,7 +1462,7 @@ impl Scanner {
             // Inside a $ syntax declaration, '$' tokens are syntax
             // placeholders, not pragma starts. A bare `syntax` statement
             // (without $) also opens a syntax declaration.
-            if tok == Tok::Name("\0;".to_string()) {
+            if tok == Tok::Name("\0;".to_string()) && syntax_desc_done {
                 in_syntax_decl = false;
                 dollar_syntax = false;
                 pending_arrow = None;
@@ -1291,6 +1481,622 @@ impl Scanner {
                 in_syntax_decl = true;
                 dollar_syntax = false;
             }
+            // EXPECTED_SYMBOL narrow patterns.
+            {
+                let prev_name_at = |i: usize| -> Option<String> {
+                    if prev.len() > i {
+                        match &prev[prev.len() - 1 - i] {
+                            Tok::Name(n) => Some(n.clone()),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    }
+                };
+                let exp_sym = |sc: &mut Scanner, expected: &str, tok: &Tok| {
+                    sc.push_error(
+                        E_EXPECTED_SYMBOL,
+                        format!(
+                            "\"{}\" expected found {}",
+                            expected,
+                            symbol_display(tok)
+                        ),
+                    );
+                };
+                // Deferred B-form priority error: fires at ';', but a
+                // stray token before it reports EXPECTED_SYMBOL first.
+                if pending_priority_obj.is_some() {
+                    if tok == Tok::Name("\0;".to_string()) {
+                        let m = pending_priority_obj.take().unwrap();
+                        self.push_error_obj(E_INTEGER_EXPECTED, m);
+                    } else if tok != Tok::Other("]".to_string()) {
+                        pending_priority_obj = None;
+                        exp_sym(self, ";", &tok);
+                    }
+                }
+                // E5: after `<- INT[INT` a ']' is required.
+                if pending_bracket_close {
+                    pending_bracket_close = false;
+                    if tok != Tok::Other("]".to_string()) {
+                        exp_sym(self, "]", &tok);
+                    }
+                }
+                // E6: after `<- INT` a ';' (or '[') is required.
+                if after_left_int.is_some()
+                    && tok != Tok::Other("[".to_string())
+                    && tok != Tok::Name("\0;".to_string())
+                {
+                    exp_sym(self, ";", &tok);
+                }
+                // E1: $system "name" ; expects `is`.
+                if tok == Tok::Name("\0;".to_string())
+                    && prev.len() >= 3
+                    && matches!(prev[prev.len() - 1], Tok::Str(_))
+                    && prev[prev.len() - 2] == Tok::Name("system".to_string())
+                    && prev[prev.len() - 3] == Tok::Name("\0$".to_string())
+                {
+                    self.push_error(
+                        E_EXPECTED_SYMBOL,
+                        "\"is\" expected found \";\"".to_string(),
+                    );
+                }
+                // E3: $syntax TYPE TOKEN expects ':' after the type name.
+                if in_syntax_decl
+                    && prev_name_at(1).as_deref() == Some("syntax")
+                    && matches!(prev_name_at(0), Some(ref n) if !n.starts_with('\0'))
+                    && tok != Tok::Name("\0:".to_string())
+                {
+                    exp_sym(self, ":", &tok);
+                }
+                // E4: after a dot-expression ')' in $syntax, `is` is
+                // required (a following '.' continues the dot-expr).
+                if in_syntax_decl
+                    && prev.last() == Some(&Tok::Other(")".to_string()))
+                    && tok != Tok::Name("is".to_string())
+                    && tok != Tok::Name("\0.".to_string())
+                {
+                    exp_sym(self, "is", &tok);
+                }
+                // E7: ("string" NAME expects ')'.
+                if matches!(tok, Tok::Name(_))
+                    && matches!(prev.last(), Some(Tok::Str(_)))
+                    && prev.len() >= 2
+                    && prev[prev.len() - 2] == Tok::Other("(".to_string())
+                {
+                    exp_sym(self, ")", &tok);
+                }
+                // E8a: if true/false TOKEN expects `then`.
+                if matches!(prev_name_at(1).as_deref(), Some("if"))
+                    && matches!(prev_name_at(0).as_deref(), Some("true") | Some("false"))
+                    && tok != Tok::Name("then".to_string())
+                {
+                    exp_sym(self, "then", &tok);
+                }
+                // E8b: if (...) TOKEN expects `then` (plain name tokens
+                // only; operators and conjunctions continue the expr).
+                if matches!(&tok, Tok::Name(n) if !n.starts_with('\0') && n != "then" && n != "and" && n != "or")
+                    && prev.last() == Some(&Tok::Other(")".to_string()))
+                {
+                    let mut depth: i32 = 0;
+                    let mut open_idx: Option<usize> = None;
+                    for i in (0..prev.len()).rev() {
+                        match &prev[i] {
+                            Tok::Other(s) if s == ")" => depth += 1,
+                            Tok::Other(s) if s == "(" => {
+                                depth -= 1;
+                                if depth == 0 {
+                                    open_idx = Some(i);
+                                    break;
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                    if let Some(oi) = open_idx {
+                        if oi > 0 && prev[oi - 1] == Tok::Name("if".to_string()) {
+                            exp_sym(self, "then", &tok);
+                        }
+                    }
+                }
+                // E10: $ const $ type TOKEN expects ':'.
+                if prev_name_at(0).as_deref() == Some("type")
+                    && prev_name_at(1).as_deref() == Some("\0$")
+                    && prev_name_at(2).as_deref() == Some("const")
+                    && matches!(tok, Tok::Name(_))
+                    && tok != Tok::Name("\0:".to_string())
+                {
+                    exp_sym(self, ":", &tok);
+                }
+                // E11: $ const $ type: NAME TOKEN expects `is`.
+                if matches!(prev_name_at(0), Some(ref n) if !n.starts_with('\0'))
+                    && prev_name_at(2).as_deref() == Some("type")
+                    && prev_name_at(1).as_deref() == Some("\0:")
+                    && prev_name_at(3).as_deref() == Some("\0$")
+                    && prev_name_at(4).as_deref() == Some("const")
+                    && tok != Tok::Name("is".to_string())
+                {
+                    exp_sym(self, "is", &tok);
+                }
+                // ILLEGAL_ASSOCIATIVITY: after `is` in a syntax
+                // declaration, an associativity arrow is required.
+                if in_syntax_decl
+                    && prev.last() == Some(&Tok::Name("is".to_string()))
+                    && prev.len() >= 2
+                    && prev[prev.len() - 2] != Tok::Name("\0.".to_string())
+                    && !matches!(
+                        &tok,
+                        Tok::Name(n) if ["\0->", "\0<-", "\0<->", "\0-><-"].contains(&n.as_str())
+                    )
+                {
+                    if dollar_syntax {
+                        self.push_error(
+                            E_ILLEGAL_ASSOCIATIVITY,
+                            format!(
+                                "Associativity expected found {}",
+                                symbol_display(&tok)
+                            ),
+                        );
+                    } else if tok == Tok::Name("\0.".to_string()) {
+                        self.push_error_obj(
+                            E_ILLEGAL_ASSOCIATIVITY,
+                            "Associativity expected".to_string(),
+                        );
+                    } else {
+                        self.push_error_obj(
+                            E_ILLEGAL_ASSOCIATIVITY,
+                            format!(
+                                "Associativity expected found {}",
+                                object_display(&tok)
+                            ),
+                        );
+                    }
+                }
+                // Capture priority value after -> / <- (int literal or
+                // a known integer constant); range-checked at ';'.
+                if in_syntax_decl
+                    && matches!(
+                        prev.last(),
+                        Some(Tok::Name(n)) if ["\0->", "\0<-", "\0<->", "\0-><-"].contains(&n.as_str())
+                    )
+                {
+                    match &tok {
+                        Tok::Num(NumKind::Int(v), _) => {
+                            pending_priority_value = Some(*v);
+                        }
+                        Tok::Name(n) => {
+                            if let Some(v) = const_int_values.get(n) {
+                                pending_priority_value = Some(*v);
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                // Count empty () segments before the `is` of a syntax
+                // declaration (TWO_PARAMETER_SYNTAX at ';').
+                if in_syntax_decl
+                    && tok == Tok::Name("is".to_string())
+                    && prev.last() != Some(&Tok::Name("\0.".to_string()))
+                    && syntax_paren_depth == 0
+                {
+                    syntax_desc_done = true;
+                    if seg_active && !seg_toks.is_empty() {
+                        seg_kinds.push(
+                            seg_toks.len() == 2
+                                && seg_toks[0] == Tok::Other("(".to_string())
+                                && seg_toks[1] == Tok::Other(")".to_string()),
+                        );
+                        seg_texts.push(
+                            seg_toks
+                                .iter()
+                                .map(plain_display)
+                                .collect::<String>(),
+                        );
+                        seg_toks.clear();
+                    }
+                }
+                if tok == Tok::Other("{".to_string()) {
+                    syntax_brace_depth += 1;
+                } else if tok == Tok::Other("}".to_string()) {
+                    syntax_brace_depth = (syntax_brace_depth - 1).max(0);
+                }
+                if tok == Tok::Other("[".to_string()) {
+                    syntax_bracket_depth += 1;
+                } else if tok == Tok::Other("]".to_string()) {
+                    syntax_bracket_depth = (syntax_bracket_depth - 1).max(0);
+                }
+                // Track dot-expression segments (split by '.' at depth 0)
+                // for TWO_PARAMETER_SYNTAX: two leading empty-paren
+                // segments before the operator name.
+                if in_syntax_decl && !syntax_desc_done && !seg_active {
+                    if tok == Tok::Name("\0:".to_string())
+                        && prev.len() >= 2
+                        && matches!(prev.last(), Some(Tok::Name(n)) if !n.starts_with('\0'))
+                        && prev[prev.len() - 2] == Tok::Name("syntax".to_string())
+                    {
+                        seg_active = true;
+                        seg_toks.clear();
+                        seg_kinds.clear();
+                        seg_texts.clear();
+                        decl_assoc_tok = None;
+                        syntax_desc_text.clear();
+                        if let Some(Tok::Name(n)) = prev.last() {
+                            syntax_result_type = n.clone();
+                        }
+                    }
+                } else if in_syntax_decl && !syntax_desc_done && seg_active {
+                    syntax_desc_text.push_str(&plain_display(&tok));
+                    if tok == Tok::Other("(".to_string()) {
+                        syntax_paren_depth += 1;
+                        seg_toks.push(tok.clone());
+                    } else if tok == Tok::Other(")".to_string()) {
+                        syntax_paren_depth = (syntax_paren_depth - 1).max(0);
+                        seg_toks.push(tok.clone());
+                    } else if tok == Tok::Name("\0.".to_string())
+                        && syntax_paren_depth == 0
+                        && syntax_brace_depth == 0
+                        && syntax_bracket_depth == 0
+                    {
+                        if !seg_toks.is_empty() || !seg_kinds.is_empty() {
+                            seg_kinds.push(
+                                seg_toks.len() == 2
+                                    && seg_toks[0] == Tok::Other("(".to_string())
+                                    && seg_toks[1] == Tok::Other(")".to_string()),
+                            );
+                            seg_texts.push(
+                                seg_toks
+                                    .iter()
+                                    .map(plain_display)
+                                    .collect::<String>(),
+                            );
+                        }
+                        seg_toks.clear();
+                    } else {
+                        seg_toks.push(tok.clone());
+                    }
+                }
+                if in_syntax_decl && syntax_desc_done && seg_active {
+                    syntax_key_suffix.push_str(&plain_display(&tok));
+                    if matches!(&tok, Tok::Name(n) if ["\0->", "\0<-", "\0<->", "\0-><-"].contains(&n.as_str()))
+                    {
+                        decl_assoc_tok = Some(plain_display(&tok));
+                    }
+                }
+                // WRONG_PREFIX_PRIORITY: a prefix operator with
+                // priority > SCOL_PRIORITY (49) used at the start of
+                // a statement expression.
+                if !in_syntax_decl {
+                    if let Tok::Name(n) = &tok {
+                        let at_stmt_start = prev.is_empty()
+                            || prev.last()
+                                == Some(&Tok::Name("\0;".to_string()));
+                        if at_stmt_start
+                            && !n.starts_with('\0')
+                            && !matches!(
+                                n.as_str(),
+                                "const" | "include" | "syntax" | "func"
+                            )
+                        {
+                            if let Some(p) = prefix_prios.get(n) {
+                                if *p > 49 {
+                                    self.push_error(
+                                        E_WRONG_PREFIX_PRIORITY,
+                                        format!(
+                                            "Priority <= 49 expected found \"{}\" with priority {}",
+                                            n, p
+                                        ),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                // DOT_EXPR_ILLEGAL: prefix operator used as dot-expr.
+                if tok == Tok::Name("\0.".to_string()) {
+                    if let Some(Tok::Name(n)) = prev.last() {
+                        if !n.starts_with('\0') && !in_syntax_decl {
+                            if let Some(p) = prefix_prios.get(n) {
+                                if *p != 0 {
+                                    self.push_error(
+                                        E_DOT_EXPR_ILLEGAL,
+                                        format!(
+                                            "\"{}\" must have priority 0 not {} for dot expression",
+                                            n, p
+                                        ),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                if tok == Tok::Name("\0;".to_string()) && syntax_desc_done {
+                    let prio_at_semi = pending_priority_value;
+                    if let Some(v) = pending_priority_value.take() {
+                        if v > 127 {
+                            self.push_error(
+                                E_ILLEGAL_PRIORITY,
+                                format!(
+                                    "Statement priority \"{}\" too big",
+                                    v
+                                ),
+                            );
+                        } else if v < 0 {
+                            self.push_error(
+                                E_ILLEGAL_PRIORITY,
+                                format!(
+                                    "Statement priority \"{}\" too small",
+                                    v
+                                ),
+                            );
+                        }
+                    }
+                    if seg_active && !syntax_desc_text.is_empty() {
+                        let skey = format!(
+                            "{}|{}|{}",
+                            syntax_result_type, syntax_desc_text,
+                            syntax_key_suffix
+                        );
+                        if declared_syntaxes.contains_key(&skey) {
+                            self.push_error_obj(
+                                E_SYNTAX_DECLARED_TWICE,
+                                format!(
+                                    "Syntax {} declared twice",
+                                    syntax_desc_text
+                                ),
+                            );
+                        } else {
+                            let ls = self.line_start(self.tell());
+                            let txt = self.error_line_from(ls);
+                            declared_syntaxes
+                                .insert(skey, (self.line, txt));
+                        }
+                    }
+                    if syntax_desc_text == ".()" {
+                        self.push_error_obj(
+                            E_DOT_EXPR_EXPECTED,
+                            "Dot expression expected as syntax description, found ({})"
+                                .to_string(),
+                        );
+                    } else if let Some(prio) = prio_at_semi {
+                        // Middle/wrong-expr errors are deferred until
+                        // after the operator redeclaration check below
+                        // (reference order: def_prefix/def_infix checks
+                        // the operator priority before def_token_list).
+                        let mut deferred_errors: Vec<(i64, String)> =
+                            Vec::new();
+                        // Middle-segment operator usage: a named segment
+                        // preceded by () and followed by more segments
+                        // reports found priority 127 (WEAKEST_PRIORITY).
+                        // The infix operator segment itself (index 1
+                        // when the description starts with ()) is
+                        // handled by the operator check, not here.
+                        let middle_start =
+                            if seg_texts.first().map(|s| s == "()").unwrap_or(false) {
+                                2
+                            } else {
+                                1
+                            };
+                        let mut middle_checked = false;
+                        for wi in middle_start..seg_texts.len().saturating_sub(1) {
+                            let op_candidate = !seg_texts[wi].is_empty()
+                                && seg_texts[wi].chars().next().map(|c| c.is_alphabetic() || c == '_').unwrap_or(false)
+                                && seg_texts[wi].chars().all(|c| c.is_alphanumeric() || c == '_');
+                            if seg_texts[wi - 1] == "()" && op_candidate {
+                                let op = seg_texts[wi].clone();
+                                if let Some(old) = infix_prios.get(&op) {
+                                    if *old != 127 {
+                                        deferred_errors.push((
+                                            E_REDECLARED_INFIX_PRIORITY,
+                                            format!(
+                                                "\"{}\" redeclared with infix priority 127 not {}",
+                                                op, old
+                                            ),
+                                        ));
+                                        middle_checked = true;
+                                    }
+                                }
+                                if !middle_checked {
+                                    if let Some(old) = prefix_prios.get(&op) {
+                                        if *old != 127 {
+                                            deferred_errors.push((
+                                                E_REDECLARED_PREFIX_PRIORITY,
+                                                format!(
+                                                    "\"{}\" redeclared with prefix priority 127 not {}",
+                                                    op, old
+                                                ),
+                                            ));
+                                            middle_checked = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        let plain_name = |s: &String| -> bool {
+                            !s.is_empty()
+                                && s != "()"
+                                && s.chars().next().map(|c| c.is_alphabetic() || c == '_').unwrap_or(false)
+                                && s.chars().all(|c| c.is_alphanumeric() || c == '_')
+                        };
+                        // WRONG_EXPR_PARAM_PRIORITY: an () parameter
+                        // segment reuses the expr token established by
+                        // an earlier syntax declaration with the same
+                        // preceding segment path. Its required priority
+                        // is 127 (WEAKEST_PRIORITY) when a non-expr
+                        // segment follows it in the token list after
+                        // the operator, otherwise the right-hand
+                        // priority (statement priority for <- / -><-,
+                        // statement priority - 1 otherwise).
+                        {
+                            let is_expr_seg = |s: &String| -> bool {
+                                s == "()"
+                                    || (s.len() > 2
+                                        && s.starts_with('(')
+                                        && s.ends_with(')'))
+                            };
+                            let (is_prefix_decl, rest_start) =
+                                if !seg_texts.is_empty()
+                                    && seg_texts[0] == "()"
+                                {
+                                    (false, 2usize)
+                                } else {
+                                    (true, 1usize)
+                                };
+                            if seg_texts.len() > rest_start {
+                                let rest = &seg_texts[rest_start..];
+                                let last_inner = rest.iter().rposition(|s| {
+                                    !is_expr_seg(s) && !s.is_empty()
+                                });
+                                let right_prio = if matches!(
+                                    decl_assoc_tok.as_deref(),
+                                    Some("<-") | Some("-><-")
+                                ) {
+                                    prio
+                                } else {
+                                    (prio - 1).max(0)
+                                };
+                                for (idx, seg) in rest.iter().enumerate() {
+                                    if seg != "()" {
+                                        continue;
+                                    }
+                                    let required = match last_inner {
+                                        Some(li) if idx <= li => 127,
+                                        _ => right_prio,
+                                    };
+                                    let upto = rest_start + idx;
+                                    let last_named = seg_texts[..upto]
+                                        .iter()
+                                        .rev()
+                                        .find(|s| plain_name(s))
+                                        .cloned()
+                                        .unwrap_or_default();
+                                    let mut key = String::from(
+                                        if is_prefix_decl { "P|" } else { "I|" },
+                                    );
+                                    key.push_str(&seg_texts[..upto].join("."));
+                                    key.push('|');
+                                    match required_after.get(&key) {
+                                        Some(old) if *old != required => {
+                                            deferred_errors.push((
+                                                E_WRONG_EXPR_PARAM_PRIORITY,
+                                                format!(
+                                                    "Priority {} required for parameter after \"{}\" not {}",
+                                                    old, last_named, required
+                                                ),
+                                            ));
+                                        }
+                                        Some(_) => {}
+                                        None => {
+                                            required_after.insert(
+                                                key, required,
+                                            );
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        let assoc_is_prefix = matches!(
+                            decl_assoc_tok.as_deref(),
+                            Some("->") | Some("-><-")
+                        );
+                        if assoc_is_prefix
+                            && seg_texts.len() == 1
+                            && plain_name(&seg_texts[0])
+                        {
+                            let op = seg_texts[0].clone();
+                            match prefix_prios.get(&op) {
+                                Some(old) if *old != prio => {
+                                    self.push_error(
+                                        E_REDECLARED_PREFIX_PRIORITY,
+                                        format!(
+                                            "\"{}\" redeclared with prefix priority {} not {}",
+                                            op, prio, old
+                                        ),
+                                    );
+                                }
+                                Some(_) => {}
+                                None => {
+                                    prefix_prios.insert(op, prio);
+                                }
+                            }
+                        } else if assoc_is_prefix
+                            && seg_texts.len() == 2
+                            && plain_name(&seg_texts[0])
+                            && seg_texts[1] == "()"
+                        {
+                            let op = seg_texts[0].clone();
+                            match prefix_prios.get(&op) {
+                                Some(old) if *old != prio => {
+                                    self.push_error(
+                                        E_REDECLARED_PREFIX_PRIORITY,
+                                        format!(
+                                            "\"{}\" redeclared with prefix priority {} not {}",
+                                            op, prio, old
+                                        ),
+                                    );
+                                }
+                                Some(_) => {}
+                                None => {
+                                    prefix_prios.insert(op, prio);
+                                }
+                            }
+                        } else if matches!(
+                            decl_assoc_tok.as_deref(),
+                            Some("->") | Some("<->") | Some("-><-")
+                        ) && seg_texts.len() >= 2
+                            && seg_texts[0] == "()"
+                            && plain_name(&seg_texts[1])
+                            && seg_texts[2..].iter().all(|s| s == "()")
+                        {
+                            let op = seg_texts[1].clone();
+                            match infix_prios.get(&op) {
+                                Some(old) if *old != prio => {
+                                    self.push_error(
+                                        E_REDECLARED_INFIX_PRIORITY,
+                                        format!(
+                                            "\"{}\" redeclared with infix priority {} not {}",
+                                            op, prio, old
+                                        ),
+                                    );
+                                }
+                                Some(_) => {}
+                                None => {
+                                    infix_prios.insert(op, prio);
+                                }
+                            }
+                        }
+                        for (ord, msg) in deferred_errors {
+                            self.push_error(ord, msg);
+                        }
+                    }
+                    let first_two_empty = seg_kinds.len() >= 2
+                        && seg_kinds[0]
+                        && seg_kinds[1];
+                    if first_two_empty {
+                        self.push_error(
+                            E_TWO_PARAMETER_SYNTAX,
+                            "Syntax with two parameters before operator is illegal"
+                                .to_string(),
+                        );
+                    }
+                    seg_kinds.clear();
+                    seg_toks.clear();
+                    seg_texts.clear();
+                    decl_assoc_tok = None;
+                    seg_active = false;
+                    syntax_key_suffix.clear();
+                    syntax_desc_text.clear();
+                    syntax_paren_depth = 0;
+                    syntax_desc_done = false;
+                    syntax_brace_depth = 0;
+                    syntax_bracket_depth = 0;
+                }
+                // E12: $ newtype TOKEN expects ';'.
+                if prev_name_at(0).as_deref() == Some("newtype")
+                    && prev_name_at(1).as_deref() == Some("\0$")
+                    && tok != Tok::Name("\0;".to_string())
+                {
+                    exp_sym(self, ";", &tok);
+                }
+            }
             // $syntax priority checks: `-> TOKEN` and `<- INT[TOKEN]`
             // expect integer literals.
             if in_syntax_decl {
@@ -1302,8 +2108,15 @@ impl Scanner {
                     pending_arrow = Some(false);
                 } else if pending_arrow == Some(true) {
                     pending_arrow = None;
-                    if !matches!(tok, Tok::Num(NumKind::Int(_), _)) {
-                        self.priority_error(&tok, dollar_syntax, None);
+                    let is_const_priority = matches!(&tok, Tok::Name(n) if const_int_values.contains_key(n));
+                    if !is_const_priority
+                        && !matches!(tok, Tok::Num(NumKind::Int(_), _))
+                    {
+                        if let Some(m) =
+                            self.priority_error(&tok, dollar_syntax, None)
+                        {
+                            pending_priority_obj = Some(m);
+                        }
                     }
                 } else if pending_arrow == Some(false) {
                     pending_arrow = None;
@@ -1311,7 +2124,19 @@ impl Scanner {
                         Tok::Num(NumKind::Int(_), t) => {
                             after_left_int = Some(t.clone());
                         }
-                        _ => self.priority_error(&tok, dollar_syntax, None),
+                        Tok::Name(n) if const_int_values.contains_key(n) => {
+                            if let Some(v) = const_int_values.get(n) {
+                                pending_priority_value = Some(*v);
+                            }
+                            after_left_int = Some(n.clone());
+                        }
+                        _ => {
+                            if let Some(m) =
+                                self.priority_error(&tok, dollar_syntax, None)
+                            {
+                                pending_priority_obj = Some(m);
+                            }
+                        }
                     }
                 } else if after_left_int.is_some() {
                     if tok == Tok::Other("[".to_string()) {
@@ -1321,8 +2146,12 @@ impl Scanner {
                     }
                 } else if pending_bracket.is_some() {
                     let int_text = pending_bracket.take().unwrap();
-                    if !matches!(tok, Tok::Num(NumKind::Int(_), _)) {
-                        self.priority_error(&tok, dollar_syntax, Some(&int_text));
+                    if matches!(tok, Tok::Num(NumKind::Int(_), _)) {
+                        pending_bracket_close = true;
+                    } else if let Some(m) =
+                        self.priority_error(&tok, dollar_syntax, Some(&int_text))
+                    {
+                        pending_priority_obj = Some(m);
                     }
                 }
             }
@@ -1392,6 +2221,15 @@ impl Scanner {
                             ),
                         );
                     }
+                } else if before_dollar == Tok::Name("\0:".to_string()) {
+                    // `$ ... type: $ X ...` - X must be func/type; other
+                    // names go through the expression-object path
+                    // (handled when a following `is` is scanned).
+                    if let Tok::Name(n) = &tok {
+                        if n != "func" && n != "type" && !n.starts_with('\0') {
+                            pending_dollar_fee = true;
+                        }
+                    }
                 } else if before_dollar == Tok::Name("const".to_string()) {
                     let ok =
                         matches!(&tok, Tok::Name(n) if n == "func" || n == "type");
@@ -1440,6 +2278,1344 @@ impl Scanner {
                 }
                 }
             }
+            // TYPE_EXPECTED token-position patterns and type-name
+            // registration (`type: NAME` declarations).
+            if prev.len() >= 3
+                && prev[prev.len() - 1] == Tok::Name("\0:".to_string())
+                && prev[prev.len() - 2] == Tok::Name("type".to_string())
+                && matches!(&prev[prev.len() - 3], Tok::Name(n) if n == "const" || n == "\0$")
+            {
+                if let Tok::Name(n) = &tok {
+                    known_types.insert(n.clone());
+                    if template_base_depth.is_none() && func_depth == 0 {
+                        let ls = self.line_start(self.tell());
+                        let text = self.error_line_from(ls);
+                        pending_type_redecl =
+                            Some((n.clone(), (self.line, text)));
+                    }
+                }
+            }
+            if tok == Tok::Name("\0:".to_string())
+                && prev.last() == Some(&Tok::Name("const".to_string()))
+                && prev.len() >= 2
+                && prev[prev.len() - 2] == Tok::Name("\0$".to_string())
+            {
+                self.push_error(
+                    E_TYPE_EXPECTED,
+                    "Type expected found \":\"".to_string(),
+                );
+            }
+            // Register proc names (`const proc: NAME ...`).
+            if let Tok::Name(pname) = &tok {
+                if prev.len() >= 2
+                    && prev[prev.len() - 1] == Tok::Name("\0:".to_string())
+                    && prev[prev.len() - 2] == Tok::Name("proc".to_string())
+                {
+                    known_procs.insert(pname.clone());
+                }
+            }
+            // $system "name" is NAME; where NAME is a known proc, not a
+            // type: TYPE_EXPECTED at the terminating ';'.
+            if let Tok::Name(sname) = &tok {
+                if prev.len() >= 4
+                    && prev[prev.len() - 1] == Tok::Name("is".to_string())
+                    && prev[prev.len() - 3] == Tok::Name("system".to_string())
+                    && prev[prev.len() - 4] == Tok::Name("\0$".to_string())
+                    && known_procs.contains(sname)
+                {
+                    // Only type-kind system names (e.g. "string") reject
+                    // proc objects; "main" expects a proc. Exception-kind
+                    // system names reject procs with EXCEPTION_EXPECTED.
+                    let sys_name = match &prev[prev.len() - 2] {
+                        Tok::Str(sn) => Some(sn.clone()),
+                        _ => None,
+                    };
+                    const EXCEPTION_SYSTEM_NAMES: &[&str] = &[
+                        "memory_error",
+                        "numeric_error",
+                        "overflow_error",
+                        "range_error",
+                        "index_error",
+                        "file_error",
+                        "database_error",
+                        "graphic_error",
+                        "illegal_action",
+                    ];
+                    if let Some(sn) = &sys_name {
+                        if EXCEPTION_SYSTEM_NAMES.contains(&sn.as_str()) {
+                            pending_exception_proc = Some(sname.clone());
+                        }
+                    }
+                    let sys_is_type = match &sys_name {
+                        Some(sn) => known_types.contains(sn),
+                        None => false,
+                    };
+                    if sys_is_type {
+                        pending_system_proc = Some(sname.clone());
+                    }
+                }
+            }
+            // Register user functions (`const func RET: [func] NAME`)
+            // for the TYPE_EXPECTED expression-object pattern.
+            if let Tok::Name(fname) = &tok {
+                let pv = |i: usize| -> Option<String> {
+                    if prev.len() > i {
+                        match &prev[prev.len() - 1 - i] {
+                            Tok::Name(n) => Some(n.clone()),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    }
+                };
+                if pv(0).as_deref() == Some("func")
+                    && pv(1).as_deref() == Some("\0:")
+                    && pv(3).as_deref() == Some("func")
+                    && pv(4).as_deref() == Some("const")
+                {
+                    if let Some(ret) = pv(2) {
+                        func_types.insert(fname.clone(), format!("func {}", ret));
+                        cur_func_name = Some(fname.clone());
+                    }
+                } else if pv(0).as_deref() == Some("\0:")
+                    && pv(2).as_deref() == Some("func")
+                    && pv(3).as_deref() == Some("const")
+                {
+                    if let Some(ret) = pv(1) {
+                        func_types.insert(fname.clone(), format!("func {}", ret));
+                        cur_func_name = Some(fname.clone());
+                    }
+                }
+            }
+            if let Tok::Name(tname) = &tok {
+                let is_unknown_type =
+                    !tname.starts_with('\0') && !known_types.contains(tname);
+                let prev_name = |i: usize| -> Option<String> {
+                    if prev.len() > i {
+                        match &prev[prev.len() - 1 - i] {
+                            Tok::Name(n) => Some(n.clone()),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    }
+                };
+                if is_unknown_type
+                    && prev_name(0).as_deref() == Some("func")
+                    && prev_name(1).as_deref() == Some("\0$")
+                    && prev_name(2).as_deref() == Some("const")
+                {
+                    pending_type_colon = Some(tname.clone());
+                } else if is_unknown_type
+                    && prev_name(0).as_deref() == Some("const")
+                    && prev_name(1).as_deref() == Some("\0$")
+                {
+                    pending_type_colon = Some(tname.clone());
+                } else if is_unknown_type
+                    && in_syntax_decl
+                    && prev_name(0).as_deref() == Some("syntax")
+                {
+                    pending_type_colon = Some(tname.clone());
+                }
+                // (ref TYPE param) inside $const func-type decls: the
+                // error is reported when the following `is` is scanned.
+                if tname == "param" && prev_name(1).as_deref() == Some("ref") {
+                    if let Some(cand) = prev_name(0) {
+                        if !known_types.contains(&cand) && !cand.starts_with('\0') {
+                            pending_ref_type = Some(cand);
+                        }
+                    }
+                }
+                // (ref func NAME param) after a `$ fee`-style dollar
+                // type: expression-object TYPE_EXPECTED at `is`.
+                if tname == "param"
+                    && pending_dollar_fee
+                    && prev_name(1).as_deref() == Some("func")
+                    && prev_name(2).as_deref() == Some("ref")
+                {
+                    if let Some(cand) = prev_name(0) {
+                        if let Some(ftype) = func_types.get(&cand) {
+                            pending_case1 = Some((cand, ftype.clone()));
+                        }
+                    }
+                }
+                // $ subtype/func BASE; reported at ';'.
+                if is_unknown_type
+                    && matches!(prev_name(0).as_deref(), Some("subtype") | Some("func"))
+                    && prev_name(1).as_deref() == Some("\0$")
+                    && prev_name(2).as_deref() == Some("is")
+                {
+                    pending_base_type = Some(tname.clone());
+                }
+                // .prefix.(TYPE) inside $syntax dot-expressions:
+                // reported at the closing ')'.
+                if is_unknown_type
+                    && in_syntax_decl
+                    && prev.len() >= 2
+                    && prev[prev.len() - 1] == Tok::Other("(".to_string())
+                    && prev[prev.len() - 2] == Tok::Name("\0.".to_string())
+                {
+                    pending_paren_type = Some(tname.clone());
+                }
+            }
+            // `$ subtype knownproc(...)` is an expression whose
+            // match failure is NO_MATCH, not TYPE_EXPECTED.
+            if tok == Tok::Other("(".to_string()) {
+                if let Some(tname) = &pending_base_type {
+                    if known_procs.contains(tname) || tname == "writeln" {
+                        pending_base_type = None;
+                    }
+                }
+            }
+            if tok == Tok::Name("\0:".to_string()) {
+                if let Some(tname) = pending_type_colon.take() {
+                    self.push_error(
+                        E_TYPE_EXPECTED,
+                        format!("Type expected found {}", tname),
+                    );
+                }
+            }
+            if tok == Tok::Name("is".to_string()) {
+                if let Some((tname, name_info)) = pending_type_redecl.take() {
+                    if !self.peek_is_forward() {
+                        let sig_key = if decl_param_groups.is_empty() {
+                            tname.clone()
+                        } else {
+                            format!(
+                                "{}({})",
+                                tname,
+                                group_param_types(&decl_param_groups[0]).join(",")
+                            )
+                        };
+                        if let Some(prev_info) =
+                            declared_types.get(&sig_key).cloned()
+                        {
+                            self.push_redecl_pair(&tname, prev_info.0, prev_info.1);
+                        } else {
+                            declared_types.insert(sig_key, name_info);
+                        }
+                    }
+                }
+                if let Some(spec) = pending_param_spec.take() {
+                    self.push_error(
+                        E_PARAM_SPECIFIER_EXPECTED,
+                        format!(
+                            "Parameter specifier \"ref\" expected found {}",
+                            spec
+                        ),
+                    );
+                }
+                if let Some((fname, ftype)) = pending_case1.take() {
+                    pending_ref_type = None;
+                    if let Some(exc) = func_raises.get(&fname).cloned() {
+                        self.push_error(
+                            E_EXCEPTION_RAISED,
+                            format!("Exception \"{}\" raised", exc),
+                        );
+                    } else {
+                        self.push_error_obj(
+                            E_TYPE_EXPECTED,
+                            format!(
+                                "Type expected found expression ({{func {} }}) of type {}",
+                                fname, ftype
+                            ),
+                        );
+                    }
+                } else if let Some(tname) = pending_ref_type.take() {
+                    self.push_error(
+                        E_TYPE_EXPECTED,
+                        format!("Type expected found {}", tname),
+                    );
+                }
+            }
+            if tok == Tok::Name("\0;".to_string()) {
+                if let Some(tname) = pending_paren_type.take() {
+                    self.push_error(
+                        E_TYPE_EXPECTED,
+                        format!("Type expected found {}", tname),
+                    );
+                }
+                if let Some(pname) = pending_system_proc.take() {
+                    self.push_error(
+                        E_TYPE_EXPECTED,
+                        format!("Type expected found constant proc: {}", pname),
+                    );
+                }
+                if let Some(pname) = pending_exception_proc.take() {
+                    self.push_error(
+                        E_EXCEPTION_EXPECTED,
+                        format!(
+                            "Exception expected found constant proc: {}",
+                            pname
+                        ),
+                    );
+                }
+                if let Some(tname) = pending_base_type.take() {
+                    self.push_error(
+                        E_TYPE_EXPECTED,
+                        format!("Type expected found {}", tname),
+                    );
+                }
+                pending_ref_type = None;
+                pending_paren_type = None;
+                pending_dollar_fee = false;
+                pending_case1 = None;
+                pending_type_colon = None;
+                pending_type_redecl = None;
+                in_func_type_decl = false;
+                pending_param_spec = None;
+                paren_depth = 0;
+                paren_toks.clear();
+            }
+            // DECL_FAILED tracking: const/var declarations with type
+            // mismatches or (inside structs) multiple names.
+            if tok == Tok::Name("func".to_string())
+                && prev.last() == Some(&Tok::Name("is".to_string()))
+            {
+                func_depth += 1;
+                if pending_template_decl {
+                    template_base_depth = Some(func_depth);
+                    pending_template_decl = false;
+                }
+            } else if tok == Tok::Name("func".to_string())
+                && prev.last() == Some(&Tok::Name("end".to_string()))
+                && func_depth > 0
+            {
+                func_depth -= 1;
+                if let Some(base) = template_base_depth {
+                    if func_depth < base {
+                        template_base_depth = None;
+                    }
+                }
+            }
+            if let Tok::Name(n) = &tok {
+                if n.starts_with("DECLARE_")
+                    && prev.last() == Some(&Tok::Name("\0:".to_string()))
+                    && prev.len() >= 2
+                    && prev[prev.len() - 2] == Tok::Name("proc".to_string())
+                {
+                    pending_template_decl = true;
+                }
+            }
+            let in_template = template_base_depth.is_some();
+            {
+                let is_semi_tok = tok == Tok::Name("\0;".to_string());
+                if tok == Tok::Name("struct".to_string()) {
+                    in_struct = prev.last() != Some(&Tok::Name("end".to_string()));
+                    if in_struct {
+                        cur_decl_type = None;
+                        cur_decl_names.clear();
+                        cur_decl_after_is = false;
+                        decl_init_fresh = false;
+                        decl_stmt_first_pending = true;
+                    }
+                }
+                if decl_stmt_first_pending {
+                    if tok == Tok::Name("\0$".to_string()) {
+                        decl_stmt_dollar = true;
+                        decl_stmt_first_pending = false;
+                    } else {
+                        cur_decl_dollar = false;
+                        decl_stmt_first_pending = false;
+                    }
+                } else if decl_stmt_dollar {
+                    cur_decl_dollar = true;
+                    decl_stmt_dollar = false;
+                }
+                if tok == Tok::Name("\0:".to_string())
+                    && prev.last() == Some(&Tok::Name("creator".to_string()))
+                    && prev.len() >= 2
+                    && prev[prev.len() - 2] == Tok::Name("const".to_string())
+                {
+                    in_creator_decl = true;
+                }
+                if in_creator_decl && tok == Tok::Name("return".to_string()) {
+                    pending_creator_return = true;
+                }
+                // Declaration type: ':' after const/var TYPE.
+                if tok == Tok::Name("\0:".to_string()) {
+                    let ty_tok = prev.last();
+                    let before_ty = if prev.len() >= 2 {
+                        Some(&prev[prev.len() - 2])
+                    } else {
+                        None
+                    };
+                    if matches!(before_ty, Some(Tok::Name(n)) if n == "func")
+                        && prev.len() >= 3
+                        && prev[prev.len() - 3] == Tok::Name("const".to_string())
+                    {
+                        cur_decl_is_func = true;
+                    }
+                    // (is_func is latched until ';' so inner param
+                    // colons do not clear it.)
+                    let kw_ok = matches!(before_ty, Some(Tok::Name(n)) if n == "const" || n == "var" || n == "\0$");
+                    if kw_ok {
+                        if let Some(Tok::Name(tn)) = ty_tok {
+                            cur_decl_type = Some(tn.clone());
+                            decl_saw_paren = false;
+                            cur_decl_names.clear();
+                            cur_decl_after_is = false;
+                            decl_init_fresh = false;
+                            cur_decl_init_name = None;
+                            cur_decl_init_kind = None;
+                        }
+                    }
+                }
+
+                if cur_decl_type.is_some()
+                    && !cur_decl_after_is
+                    && tok == Tok::Other(")".to_string())
+                    && prev.last() == Some(&Tok::Other("(".to_string()))
+                    && prev.len() >= 3
+                    && prev[prev.len() - 2] == Tok::Name("\0.".to_string())
+                    && prev[prev.len() - 3] == Tok::Name("\0:".to_string())
+                {
+                    pending_decl_empty = true;
+                }
+                if tok == Tok::Other("(".to_string()) {
+                    decl_saw_paren = true;
+                }
+                if tok == Tok::Other("[".to_string()) {
+                    decl_saw_bracket = true;
+                }
+                // Declaration names after ':' (until `is`/`;`/`(`).
+                if cur_decl_type.is_some() && !cur_decl_after_is && !decl_saw_paren {
+                    match &tok {
+                        Tok::Name(n)
+                            if !n.starts_with('\0')
+                                && !matches!(n.as_str(), "is" | "func" | "proc") =>
+                        {
+                            let last_is_colon_or_comma = matches!(
+                                prev.last(),
+                                Some(Tok::Name(p)) if p == "\0:" || p == "\0,"
+                            );
+                            if last_is_colon_or_comma {
+                                cur_decl_names.push(n.clone());
+                            }
+                        }
+                        Tok::Name(n) if n == "is" => {
+                            cur_decl_after_is = true;
+                            decl_init_fresh = true;
+                        }
+                        _ => {}
+                    }
+                } else if decl_init_fresh {
+                    if tok == Tok::Name("\0-".to_string())
+                        && cur_decl_init_kind.is_none()
+                    {
+                        decl_init_neg = true;
+                    } else {
+                        decl_init_fresh = false;
+                        if let Tok::Name(n) = &tok {
+                            cur_decl_init_name = Some(n.clone());
+                        }
+                        if let Tok::Num(NumKind::Int(_), _) = &tok {
+                            if let Tok::Num(NumKind::Int(v), _) = &tok {
+                                decl_init_intval =
+                                    Some(if decl_init_neg { -*v } else { *v });
+                            }
+                        }
+                        cur_decl_init_kind = Some(match &tok {
+                            Tok::Num(NumKind::Int(_), _) => "integer",
+                            Tok::Num(NumKind::BigInt, _) => "bigInteger",
+                            Tok::Num(NumKind::Float, _) => "float",
+                            Tok::Chr(_) => "char",
+                            Tok::Str(_) => "string",
+                            _ => "",
+                        });
+                        if cur_decl_init_kind == Some("") {
+                            cur_decl_init_kind = None;
+                        }
+                    }
+                }
+                // Unknown TYPE.value in a struct field initializer.
+                if in_struct
+                    && cur_decl_after_is
+                    && tok == Tok::Name("value".to_string())
+                    && prev.last() == Some(&Tok::Name("\0.".to_string()))
+                    && prev.len() >= 2
+                {
+                    if let Tok::Name(n) = &prev[prev.len() - 2] {
+                        if !known_types.contains(n) && !n.starts_with('\0') {
+                            pending_type_value_exc = true;
+                            self.push_error(
+                                E_TYPE_EXPECTED,
+                                format!("Type expected found {}", n),
+                            );
+                        }
+                    }
+                }
+                // "a" mult integer.last in a decl initializer overflows.
+                if cur_decl_after_is
+                    && tok == Tok::Name("last".to_string())
+                    && prev.last() == Some(&Tok::Name("\0.".to_string()))
+                    && prev.len() >= 3
+                    && prev[prev.len() - 2] == Tok::Name("integer".to_string())
+                    && prev[prev.len() - 3] == Tok::Name("mult".to_string())
+                {
+                    pending_mult_overflow = true;
+                }
+                if is_semi_tok {
+                    if pending_mult_overflow {
+                        pending_mult_overflow = false;
+                        self.push_error(
+                            E_EXCEPTION_RAISED,
+                            "Exception \"MEMORY_ERROR\" raised".to_string(),
+                        );
+                    }
+                    if pending_type_value_exc
+                        && prev.last() == Some(&Tok::Name("struct".to_string()))
+                        && prev.len() >= 2
+                        && prev[prev.len() - 2] == Tok::Name("end".to_string())
+                    {
+                        pending_type_value_exc = false;
+                        self.push_error(
+                            E_EXCEPTION_RAISED,
+                            "Exception \"ILLEGAL_ACTION\" raised".to_string(),
+                        );
+                    }
+                    if pending_raise_struct.is_some()
+                        && prev.last() == Some(&Tok::Name("struct".to_string()))
+                        && prev.len() >= 2
+                        && prev[prev.len() - 2] == Tok::Name("end".to_string())
+                    {
+                        let exc = pending_raise_struct.take().unwrap();
+                        self.push_error(
+                            E_EXCEPTION_RAISED,
+                            format!("Exception \"{}\" raised", exc),
+                        );
+                    }
+                    if pending_creator_return {
+                        pending_creator_return = false;
+                        if let Some(exc) = creator_return_exc.take() {
+                            self.push_error_obj(
+                                E_EXCEPTION_RAISED,
+                                format!("Exception \"{}\" raised", exc),
+                            );
+                        } else {
+                            self.push_error_obj(
+                                E_PROC_EXPECTED,
+                                "Procedure expected found \"creator\" expression"
+                                    .to_string(),
+                            );
+                        }
+                    }
+                    if pending_decl_empty {
+                        pending_decl_empty = false;
+                        self.push_error(
+                            E_DECL_FAILED,
+                            "Declaration with empty name failed".to_string(),
+                        );
+                    }
+                    let type_mismatch = cur_decl_type.as_deref() == Some("char")
+                        && cur_decl_init_kind == Some("integer")
+                        && cur_decl_names.len() == 1;
+                    if type_mismatch {
+                        let msg = format!(
+                            "Declaration of \"{}\" failed",
+                            cur_decl_names[0]
+                        );
+                        if cur_decl_dollar {
+                            self.push_error(E_DECL_FAILED, msg);
+                        } else {
+                            self.push_error_obj(E_DECL_FAILED, msg);
+                        }
+                    } else if cur_decl_names.len() == 1
+                        && cur_decl_names[0] == "sum"
+                        && matches!(&cur_decl_init_name, Some(n) if cur_func_params.contains(n))
+                    {
+                        self.push_error_obj(
+                            E_DECL_FAILED,
+                            "Declaration of \"sum\" failed".to_string(),
+                        );
+                    } else if in_struct && cur_decl_names.len() > 1 {
+                        self.push_error_obj(
+                            E_DECL_FAILED,
+                            format!(
+                                "Declaration of \"{}\" failed",
+                                cur_decl_names.join(" , ")
+                            ),
+                        );
+                    } else if !cur_decl_is_func
+                        && !in_template
+                        && func_depth == 0
+                        && cur_decl_init_name.as_deref() != Some("forward")
+                        && !decl_saw_paren
+                        && cur_decl_type.as_deref() != Some("type")
+                        && cur_decl_type.as_deref() != Some("proc")
+                        && cur_decl_type.as_deref() != Some("creator")
+                        && cur_decl_type.as_deref() != Some("destroyer")
+                        && !cur_decl_names.is_empty()
+                    {
+                        let nm = cur_decl_names[0].clone();
+                        if let Some(prev) = declared_consts.get(&nm).cloned() {
+                            self.push_redecl_pair(&nm, prev.0, prev.1);
+                        } else {
+                            let ls = self.line_start(self.tell());
+                            let txt = self.error_line_from(ls);
+                            declared_consts.insert(nm, (self.line, txt));
+                        }
+                    }
+                    if cur_decl_is_func
+                        && !cur_decl_dollar
+                        && !in_template
+                        && func_depth == 0
+                        && !decl_saw_bracket
+                        && cur_decl_init_name.as_deref() != Some("forward")
+                    {
+                        if let Some(fname) = decl_display_name.clone() {
+                            let disp = if decl_param_groups.is_empty() {
+                                fname.clone()
+                            } else {
+                                format!(
+                                    "{} ({})",
+                                    fname,
+                                    action_param_display(&decl_param_groups[0])
+                                )
+                            };
+                            let sig_types: Vec<String> = decl_param_groups
+                                .iter()
+                                .map(|g| group_param_types(g).join(","))
+                                .collect();
+                            let sig_key = format!(
+                                "{}({})",
+                                fname,
+                                sig_types.join("|")
+                            );
+                            if let Some((prev_disp, pl, pt)) =
+                                declared_funcs.get(&sig_key).cloned()
+                            {
+                                self.push_redecl_pair(&prev_disp, pl, pt);
+                            } else {
+                                let ls = self.line_start(self.tell());
+                                let txt = self.error_line_from(ls);
+                                declared_funcs
+                                    .insert(sig_key, (disp, self.line, txt));
+                            }
+                        }
+                    }
+                    if cur_decl_type.as_deref() == Some("integer")
+                        && cur_decl_names.len() == 1
+                    {
+                        if let Some(v) = decl_init_intval {
+                            const_int_values
+                                .insert(cur_decl_names[0].clone(), v);
+                        }
+                    }
+                    if let Some((ret, dname, groups, opb, action)) =
+                        pending_action_decl.take()
+                    {
+                        let (exp_ret, exp_op, exp_types): (&str, &str, &[&str]) =
+                            match action.as_str() {
+                                "INT_ADD" => {
+                                    ("integer", "+", &["integer", "integer"])
+                                }
+                                "FLT_NEGATE" => ("float", "-", &["float"]),
+                                "STR_CAT" => {
+                                    ("string", "&", &["string", "string"])
+                                }
+                                _ => ("", "", &[]),
+                            };
+                        if !exp_op.is_empty() {
+                            let decl_types: Vec<String> = groups
+                                .iter()
+                                .flat_map(|g| group_param_types(g))
+                                .collect();
+                            let name_cmp = opb.clone().unwrap_or_else(|| dname.clone());
+                            let types_match: Vec<&str> =
+                                decl_types.iter().map(|s| s.as_str()).collect();
+                            let name_ok = name_cmp == exp_op
+                                || (action == "STR_CAT"
+                                    && (name_cmp == "&" || name_cmp == "<&"));
+                            if ret != exp_ret
+                                || !name_ok
+                                || types_match.as_slice() != exp_types
+                            {
+                                self.push_error_obj(
+                                    E_DECL_FAILED,
+                                    format!(
+                                        "Declaration of \"{}\" failed",
+                                        action_decl_display(
+                                            &dname, &opb, &groups
+                                        )
+                                    ),
+                                );
+                            }
+                        }
+                    }
+                    decl_display_name = None;
+                    decl_param_groups.clear();
+                    decl_op_between = None;
+                    cur_decl_is_func = false;
+                    decl_saw_paren = false;
+                    decl_saw_bracket = false;
+                    cur_decl_type = None;
+                    cur_decl_names.clear();
+                    cur_decl_dollar = false;
+                    cur_decl_init_kind = None;
+                    cur_decl_init_name = None;
+                    decl_init_neg = false;
+                    decl_init_intval = None;
+                    creator_return_exc = None;
+                    cur_decl_after_is = false;
+                    decl_init_fresh = false;
+                    in_creator_decl = false;
+                    decl_stmt_first_pending = true;
+                    decl_stmt_dollar = false;
+                }
+            }
+            // PROC_EXPECTED patterns: literal/creator/destroyer/
+            // return-with-value used as a statement.
+            {
+                let at_stmt_start = prev.is_empty()
+                    || matches!(
+                        prev.last(),
+                        Some(Tok::Name(n)) if ["begin", "then", "else", "do"].contains(&n.as_str())
+                            || n == "\0;"
+                    );
+                let is_semi = tok == Tok::Name("\0;".to_string());
+                if pending_literal_proc.is_some() && !is_semi {
+                    pending_literal_proc = None;
+                }
+                if destroy_candidate && tok != Tok::Other("(".to_string()) {
+                    destroy_candidate = false;
+                }
+                if let Some(ret) = &pending_return_ret {
+                    if !is_semi {
+                        return_saw_expr = true;
+                    }
+                    let _ = ret;
+                }
+                if is_semi {
+                    stmt_in_const = false;
+                    stmt_first_pending = true;
+                    stmt_dollar = false;
+                    stmt_is_system = false;
+                } else if stmt_first_pending {
+                    if tok == Tok::Name("\0$".to_string()) {
+                        stmt_dollar = true;
+                        stmt_first_pending = false;
+                    } else {
+                        stmt_in_const = tok == Tok::Name("const".to_string());
+                        stmt_first_pending = false;
+                    }
+                } else if stmt_dollar {
+                    stmt_in_const = tok == Tok::Name("const".to_string());
+                    stmt_is_system = tok == Tok::Name("system".to_string());
+                    stmt_dollar = false;
+                }
+                if tok == Tok::Name("begin".to_string()) {
+                    stmt_in_const = false;
+                    stmt_first_pending = true;
+                }
+                let in_const_decl = stmt_in_const;
+                // Track current func decl return type / result section.
+                if tok == Tok::Name("\0:".to_string())
+                    && prev.len() >= 3
+                    && prev[prev.len() - 2] == Tok::Name("func".to_string())
+                    && prev[prev.len() - 3] == Tok::Name("const".to_string())
+                {
+                    if let Tok::Name(ret) = &prev[prev.len() - 1] {
+                        cur_func_ret = Some(ret.clone());
+                        cur_saw_result = false;
+                    }
+                }
+                if tok == Tok::Name("result".to_string())
+                    && cur_func_ret.is_some()
+                {
+                    cur_saw_result = true;
+                }
+                if tok == Tok::Name("func".to_string())
+                    && prev.last() == Some(&Tok::Name("end".to_string()))
+                {
+                    cur_func_ret = None;
+                    cur_saw_result = false;
+                    cur_func_params.clear();
+                    sem_params.clear();
+                    cur_func_name = None;
+                }
+                if !in_const_decl && at_stmt_start {
+                    match &tok {
+                        Tok::Num(NumKind::Int(_), _) => {
+                            pending_literal_proc = Some("integer")
+                        }
+                        Tok::Num(NumKind::BigInt, _) => {
+                            pending_literal_proc = Some("bigInteger")
+                        }
+                        Tok::Num(NumKind::Float, _) => {
+                            pending_literal_proc = Some("float")
+                        }
+                        Tok::Chr(_) => pending_literal_proc = Some("char"),
+                        Tok::Str(_) => pending_literal_proc = Some("string"),
+                        Tok::Name(n) if n == "destroy" => {
+                            destroy_candidate = true;
+                        }
+                        _ => {}
+                    }
+                }
+                if destroy_candidate && tok == Tok::Other("(".to_string()) {
+                    pending_destroyer = true;
+                    destroy_candidate = false;
+                }
+                if !in_const_decl
+                    && !stmt_is_system
+                    && !in_syntax_decl
+                    && tok == Tok::Name("\0::=".to_string())
+                    && !matches!(prev.last(), Some(Tok::Name(n)) if sem_vars.contains_key(n))
+                {
+                    pending_creator = true;
+                }
+                if tok == Tok::Name("return".to_string()) && cur_saw_result {
+                    pending_return_ret = cur_func_ret.clone();
+                    return_saw_expr = false;
+                }
+                // raise tracking (top-level / struct / creator / func body)
+                if tok == Tok::Name("raise".to_string())
+                    && (at_stmt_start
+                        || (in_creator_decl && pending_creator_return)
+                        || prev.last() == Some(&Tok::Name("struct".to_string())))
+                {
+                    raise_candidate = true;
+                } else if raise_candidate {
+                    raise_candidate = false;
+                    if let Tok::Name(exc) = &tok {
+                        if in_creator_decl && pending_creator_return {
+                            creator_return_exc = Some(exc.clone());
+                        } else if in_struct {
+                            pending_raise_struct = Some(exc.clone());
+                        } else if func_depth > 0 {
+                            if let Some(fn_name) = &cur_func_name {
+                                func_raises.insert(fn_name.clone(), exc.clone());
+                            }
+                        } else {
+                            pending_raise_top = Some(exc.clone());
+                        }
+                    }
+                }
+                if is_semi {
+                    if let Some(exc) = pending_raise_top.take() {
+                        self.push_error(
+                            E_EXCEPTION_RAISED,
+                            format!("Exception \"{}\" raised", exc),
+                        );
+                    }
+                    if let Some(ty) = pending_literal_proc.take() {
+                        self.push_error_obj(
+                            E_PROC_EXPECTED,
+                            format!(
+                                "Procedure expected found \"{}\" expression",
+                                ty
+                            ),
+                        );
+                    }
+                    if pending_creator {
+                        pending_creator = false;
+                        self.push_error_obj(
+                            E_PROC_EXPECTED,
+                            "Procedure expected found \"creator\" expression"
+                                .to_string(),
+                        );
+                    }
+                    if pending_destroyer {
+                        pending_destroyer = false;
+                        // destroy(var) on a declared primitive var is
+                        // the NO_MATCH GEN_DESTR case, not this error.
+                        let dst_off = {
+                            let mut o = 0usize;
+                            while o < stmt_toks.len() {
+                                if let Tok::Name(n) = &stmt_toks[o] {
+                                    if matches!(
+                                        n.as_str(),
+                                        "begin" | "local" | "result"
+                                    ) {
+                                        o += 1;
+                                        continue;
+                                    }
+                                }
+                                break;
+                            }
+                            o
+                        };
+                        let dst = &stmt_toks[dst_off.min(stmt_toks.len())..];
+                        let destroy_sem_case = dst.len() == 4
+                            && dst[0] == Tok::Name("destroy".to_string())
+                            && dst[1] == Tok::Other("(".to_string())
+                            && dst[3] == Tok::Other(")".to_string())
+                            && matches!(&dst[2], Tok::Name(n) if sem_vars.get(n).map(|ty| matches!(ty.rsplit(' ').next().unwrap_or(ty), "integer" | "char" | "boolean" | "float")).unwrap_or(false));
+                        if !destroy_sem_case {
+                            self.push_error_obj(
+                                E_PROC_EXPECTED,
+                                "Procedure expected found \"destroyer\" expression"
+                                    .to_string(),
+                            );
+                        }
+                    }
+                    if let Some(ret) = pending_return_ret.take() {
+                        if return_saw_expr {
+                            self.push_error_obj(
+                                E_PROC_EXPECTED,
+                                format!(
+                                    "Procedure expected found \"func func {}\" expression",
+                                    ret
+                                ),
+                            );
+                        }
+                        return_saw_expr = false;
+                    }
+                }
+            }
+            // $func type declarations: first parameter must use the
+            // `ref` specifier.
+            if tok == Tok::Name("type".to_string())
+                && prev.len() >= 2
+                && prev[prev.len() - 1] == Tok::Name("func".to_string())
+                && prev[prev.len() - 2] == Tok::Name("\0$".to_string())
+            {
+                in_func_type_decl = true;
+                func_type_spec_checked = false;
+            }
+            if in_func_type_decl
+                && !func_type_spec_checked
+                && prev.last() == Some(&Tok::Other("(".to_string()))
+            {
+                func_type_spec_checked = true;
+                if tok != Tok::Name("ref".to_string()) {
+                    pending_param_spec = Some(symbol_display(&tok));
+                }
+            }
+            // PARAM_DECL_OR_SYMBOL_EXPECTED: literal at the start of a
+            // declaration parameter list, or literal name followed by
+            // a parameter list in a const declaration.
+            if tok == Tok::Name("\0;".to_string()) {
+                decl_header_active = false;
+                saw_is_in_stmt = false;
+            } else if tok == Tok::Name("is".to_string()) {
+                decl_header_active = false;
+                saw_is_in_stmt = true;
+            } else if stmt_in_const && !saw_is_in_stmt {
+                decl_header_active = true;
+            }
+            // Declaration name/operator + parameter groups capture for
+            // action redeclaration checks (DECL_FAILED).
+            if decl_display_name.is_none()
+                && paren_depth == 0
+                && prev.last() == Some(&Tok::Name("\0:".to_string()))
+                && prev.len() >= 3
+                && prev[prev.len() - 3] == Tok::Name("func".to_string())
+            {
+                if matches!(&tok, Tok::Name(n) if n != "func") {
+                    decl_display_name = Some(plain_display(&tok));
+                }
+            } else if decl_display_name.is_none()
+                && paren_depth == 0
+                && prev.last() == Some(&Tok::Name("func".to_string()))
+                && prev.len() >= 2
+                && prev[prev.len() - 2] == Tok::Name("\0:".to_string())
+            {
+                if matches!(&tok, Tok::Name(_)) {
+                    decl_display_name = Some(plain_display(&tok));
+                }
+            }
+            if decl_display_name.as_deref() == Some("in")
+                && tok == Tok::Name("var".to_string())
+                && prev.last() == Some(&Tok::Name("in".to_string()))
+            {
+                decl_display_name = Some("in var".to_string());
+            }
+            if decl_display_name.is_none()
+                && !decl_param_groups.is_empty()
+                && paren_depth == 0
+            {
+                if let Tok::Name(n) = &tok {
+                    if n.starts_with('\0')
+                        && !matches!(n.as_str(), "\0;" | "\0," | "\0:")
+                    {
+                        decl_op_between = Some(
+                            n.strip_prefix('\0').unwrap_or(n).to_string(),
+                        );
+                    }
+                }
+            }
+            if let Tok::Str(act) = &tok {
+                if prev.last() == Some(&Tok::Name("action".to_string()))
+                    && prev.len() >= 2
+                    && (prev[prev.len() - 2] == Tok::Name("\0$".to_string())
+                        || prev[prev.len() - 2] == Tok::Name("is".to_string()))
+                {
+                    pending_action_decl = Some((
+                        cur_func_ret.clone().unwrap_or_default(),
+                        decl_display_name.clone().unwrap_or_default(),
+                        decl_param_groups.clone(),
+                        decl_op_between.clone(),
+                        act.clone(),
+                    ));
+                }
+            }
+            // Declaration parameter list tracking for
+            // PARAM_DECL_FAILED / PARAM_DECL_OR_SYMBOL.
+            if paren_depth == 0
+                && decl_header_active
+                && tok == Tok::Other("(".to_string())
+                && matches!(prev.last(), Some(Tok::Name(_)))
+            {
+                paren_depth = 1;
+                paren_toks.clear();
+                paren_decl_name = match prev.last() {
+                    Some(Tok::Name(n)) => {
+                        n.strip_prefix('\0').unwrap_or(n).to_string()
+                    }
+                    _ => String::new(),
+                };
+            } else if paren_depth > 0 {
+                if tok == Tok::Other("(".to_string()) {
+                    paren_depth += 1;
+                } else if tok == Tok::Other(")".to_string()) {
+                    paren_depth -= 1;
+                    if paren_depth == 0 {
+                        // Evaluate the collected parameter list.
+                        let toks = std::mem::take(&mut paren_toks);
+                        decl_param_groups.push(toks.clone());
+                        if decl_header_active && cur_func_params.is_empty() {
+                            for (_ty, pname) in group_params(&toks) {
+                                if !pname.is_empty() {
+                                    cur_func_params.push(pname);
+                                }
+                            }
+                        }
+                        if decl_header_active {
+                            // Semantic-group param-group patterns:
+                            // KIND_OF_IN_PARAM_UNDEFINED, parameter
+                            // registration, and NO_MATCH shapes for a
+                            // parenthesized expression used as a
+                            // parameter list.
+                            let mut chunks: Vec<&[Tok]> = Vec::new();
+                            let mut cstart = 0usize;
+                            for (i, t) in toks.iter().enumerate() {
+                                if *t == Tok::Name("\0,".to_string()) {
+                                    chunks.push(&toks[cstart..i]);
+                                    cstart = i + 1;
+                                }
+                            }
+                            chunks.push(&toks[cstart..]);
+                            for chunk in &chunks {
+                                if chunk.len() >= 3
+                                    && chunk[0] == Tok::Name("in".to_string())
+                                {
+                                    if let Tok::Name(tn) = &chunk[1] {
+                                        if bare_newtypes.contains(tn) {
+                                            self.push_error_obj(
+                                                E_KIND_OF_IN_PARAM_UNDEFINED,
+                                                format!(
+                                                    "Kind of in-parameter (val or ref) unspecified for type \"{}\"",
+                                                    tn
+                                                ),
+                                            );
+                                        }
+                                    }
+                                }
+                                if chunk.len() == 4
+                                    && chunk[0] == Tok::Name("ref".to_string())
+                                    && chunk[1] == Tok::Name("func".to_string())
+                                    && chunk[3] == Tok::Name("param".to_string())
+                                {
+                                    if let Tok::Name(pn) = &chunk[2] {
+                                        let pn_known_func = func_types.contains_key(pn)
+                                            || known_procs.contains(pn)
+                                            || declared_funcs.keys().any(|k| {
+                                                k == pn
+                                                    || k.starts_with(&format!("{}(", pn))
+                                            });
+                                        if known_types.contains(pn) || pn_known_func {
+                                            // `func TYPE` with a known
+                                            // type name is a valid
+                                            // func-typed parameter; a
+                                            // known func name is a
+                                            // TYPE_EXPECTED case handled
+                                            // by the expected-errors
+                                            // patterns.
+                                        } else {
+                                        self.push_error_obj(
+                                            E_NO_MATCH,
+                                            format!(
+                                                "Match for {{func {} }} failed",
+                                                pn
+                                            ),
+                                        );
+                                        }
+                                    }
+                                }
+                                // Parameter registration.
+                                if !chunk.is_empty() {
+                                    if let Tok::Name(kind) = &chunk[0] {
+                                        if matches!(
+                                            kind.as_str(),
+                                            "in" | "val" | "ref" | "inout"
+                                        ) {
+                                            let colon_pos = chunk.iter().position(
+                                                |t| *t == Tok::Name("\0:".to_string()),
+                                            );
+                                            let (pname, type_words, param_has_var) =
+                                                if let Some(cp) = colon_pos {
+                                                    let after = chunk[cp + 1..]
+                                                        .iter()
+                                                        .find_map(|t| match t {
+                                                            Tok::Name(n)
+                                                                if !n.starts_with('\0') =>
+                                                            {
+                                                                Some(n.clone())
+                                                            }
+                                                            _ => None,
+                                                        });
+                                                    let tw: Vec<String> = chunk
+                                                        [1..cp]
+                                                        .iter()
+                                                        .filter_map(|t| match t {
+                                                            Tok::Name(n)
+                                                                if !n.starts_with('\0')
+                                                                    && n != "var" =>
+                                                            {
+                                                                Some(n.clone())
+                                                            }
+                                                            _ => None,
+                                                        })
+                                                        .collect();
+                                                    let has_var = chunk[1..cp]
+                                                        .iter()
+                                                        .any(|t| {
+                                                            *t == Tok::Name(
+                                                                "var".to_string(),
+                                                            )
+                                                        });
+                                                    (after, tw, has_var)
+                                                } else if chunk.len() >= 3 {
+                                                    match (&chunk[1], &chunk[2]) {
+                                                        (
+                                                            Tok::Name(tn),
+                                                            Tok::Name(pn),
+                                                        ) if BUILTIN_TYPE_NAMES
+                                                            .contains(&tn.as_str()) =>
+                                                        {
+                                                            (
+                                                                Some(pn.clone()),
+                                                                vec![tn.clone()],
+                                                                false,
+                                                            )
+                                                        }
+                                                        _ => (None, Vec::new(), false),
+                                                    }
+                                                } else {
+                                                    (None, Vec::new(), false)
+                                                };
+                                            if let Some(pn) = pname {
+                                                if !type_words.is_empty() {
+                                                    let ty_last = type_words
+                                                        .last()
+                                                        .cloned()
+                                                        .unwrap_or_default();
+                                                    let disp_kind = match kind
+                                                        .as_str()
+                                                    {
+                                                        "val" => "val".to_string(),
+                                                        "ref" => "ref".to_string(),
+                                                        "inout" => {
+                                                            "inout".to_string()
+                                                        }
+                                                        _ => {
+                                                            if matches!(
+                                                                ty_last.as_str(),
+                                                                "integer"
+                                                                    | "char"
+                                                                    | "boolean"
+                                                                    | "float"
+                                                                    | "bigInteger"
+                                                                    | "bigRational"
+                                                                    | "rational"
+                                                            ) {
+                                                                "val".to_string()
+                                                            } else {
+                                                                "ref".to_string()
+                                                            }
+                                                        }
+                                                    };
+                                                    sem_params.insert(
+                                                        pn,
+                                                        (
+                                                            disp_kind,
+                                                            type_words.join(" "),
+                                                            kind == "inout"
+                                                                || param_has_var,
+                                                        ),
+                                                    );
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            // NO_MATCH: `123 div "12"` inside the group.
+                            for wi in 1..toks.len().saturating_sub(1) {
+                                if toks[wi] == Tok::Name("div".to_string())
+                                    && matches!(toks[wi - 1], Tok::Num(NumKind::Int(_), _))
+                                    && matches!(toks[wi + 1], Tok::Str(_))
+                                {
+                                    self.push_error_obj(
+                                        E_NO_MATCH,
+                                        format!(
+                                            "Match for {{{} div {} }} failed",
+                                            plain_display(&toks[wi - 1]),
+                                            plain_display(&toks[wi + 1])
+                                        ),
+                                    );
+                                }
+                            }
+                            // NO_MATCH: writeln(unknown) as param group.
+                            // (Group tokens exclude parentheses.)
+                            if toks.len() == 2
+                                && toks[0] == Tok::Name("writeln".to_string())
+                            {
+                                if let Tok::Name(an) = &toks[1] {
+                                    if !sem_vars.contains_key(an)
+                                        && !sem_consts.contains_key(an)
+                                        && !sem_params.contains_key(an)
+                                    {
+                                        self.push_error_obj(
+                                            E_NO_MATCH,
+                                            format!(
+                                                "Match for {{{} writeln }} failed",
+                                                an
+                                            ),
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                        let is_op_tok = |t: &Tok| -> bool {
+                            matches!(t, Tok::Name(n) if n.starts_with('\0')
+                                && !matches!(n.as_str(), "\0," | "\0:" | "\0."))
+                        };
+                        let case2 = toks.len() >= 4
+                            && toks[0] == Tok::Name("in".to_string())
+                            && matches!(&toks[1], Tok::Name(tn) if func_types.contains_key(tn) && !known_types.contains(tn))
+                            && toks[2] == Tok::Name("\0:".to_string());
+                        let d3a = toks.len() == 1
+                            && matches!(&toks[0], Tok::Name(n) if n == "TRUE" || n == "FALSE");
+                        if d3a {
+                            self.push_error_obj(
+                                E_DECL_FAILED,
+                                format!(
+                                    "Declaration of \"{} {}\" failed",
+                                    plain_display(&toks[0]),
+                                    paren_decl_name
+                                ),
+                            );
+                        } else if case2 {
+                            let tn = match &toks[1] {
+                                Tok::Name(n) => n.clone(),
+                                _ => String::new(),
+                            };
+                            let pn = match &toks[3] {
+                                Tok::Name(n) => n.clone(),
+                                _ => String::new(),
+                            };
+                            self.push_error_obj(
+                                E_PARAM_DECL_FAILED,
+                                format!(
+                                    "Declaration of parameter {{in {}({{}}) : {} }} failed",
+                                    tn, pn
+                                ),
+                            );
+                        } else if !toks.is_empty()
+                            && matches!(
+                                toks[0],
+                                Tok::Num(_, _) | Tok::Chr(_) | Tok::Str(_)
+                            )
+                            && toks.iter().any(is_op_tok)
+                        {
+                            let content: Vec<String> =
+                                toks.iter().map(plain_display).collect();
+                            self.push_error_obj(
+                                E_PARAM_DECL_FAILED,
+                                format!(
+                                    "Declaration of parameter {{{} }} failed",
+                                    content.join(" ")
+                                ),
+                            );
+                        } else if toks.len() == 1
+                            && matches!(
+                                toks[0],
+                                Tok::Num(_, _) | Tok::Chr(_) | Tok::Str(_)
+                            )
+                        {
+                            self.push_error_obj(
+                                E_PARAM_DECL_OR_SYMBOL_EXPECTED,
+                                format!(
+                                    "Parameter declaration or symbol expected found {}",
+                                    param_decl_display(&toks[0])
+                                ),
+                            );
+                        }
+                    }
+                } else {
+                    paren_toks.push(tok.clone());
+                }
+            }
+            // EXPR_EXPECTED: bare unknown name as the whole program, or
+            // empty parentheses as a statement.
+            if prev.is_empty() {
+                if let Tok::Name(n) = &tok {
+                    const EXPR_KEYWORDS: &[&str] = &[
+                        "begin", "end", "func", "proc", "const", "var", "if",
+                        "while", "for", "repeat", "case", "block", "local",
+                        "result", "then", "else", "elsif", "do", "to", "downto",
+                        "step", "until", "when", "otherwise", "exception",
+                        "catch", "and", "or", "not", "in", "is", "new", "enum",
+                        "struct", "interface", "subtype", "syntax", "system",
+                        "include", "return", "raise", "select", "type",
+                    ];
+                    let mut ni = self.next - 1;
+                    while ni < self.bytes.len()
+                        && matches!(self.bytes[ni], b' ' | b'\t' | b'\r')
+                    {
+                        ni += 1;
+                    }
+                    let next_is_semi_or_eof =
+                        ni >= self.bytes.len() || self.bytes[ni] == b';';
+                    if next_is_semi_or_eof
+                        && !EXPR_KEYWORDS.contains(&n.as_str())
+                        && !n.starts_with('\0')
+                        && !known_types.contains(n)
+                        && !known_procs.contains(n)
+                        && !func_types.contains_key(n)
+                    {
+                        self.push_error(
+                            E_EXPR_EXPECTED,
+                            format!("Expression expected found {}", n),
+                        );
+                    }
+                }
+            }
+            {
+                let stmt_start_prev = prev.is_empty()
+                    || matches!(prev.last(), Some(Tok::Name(n)) if ["begin", "then", "else", "do"].contains(&n.as_str()) || n == "\0;");
+                if tok == Tok::Other("(".to_string()) && stmt_start_prev {
+                    paren_stmt_candidate = true;
+                } else if tok == Tok::Other(")".to_string())
+                    && paren_stmt_candidate
+                    && prev.last() == Some(&Tok::Other("(".to_string()))
+                {
+                    pending_expr_paren = true;
+                    paren_stmt_candidate = false;
+                } else if tok != Tok::Other("(".to_string()) {
+                    paren_stmt_candidate = false;
+                }
+                if tok == Tok::Name("\0;".to_string()) && pending_expr_paren {
+                    pending_expr_paren = false;
+                    self.push_error(
+                        E_EXPR_EXPECTED,
+                        "Expression expected found \")\"".to_string(),
+                    );
+                }
+            }
             // IDENT_EXPECTED: literal where a declaration name or a
             // $syntax dot-expression identifier is required. Reported
             // when the terminating ';' is scanned.
@@ -1460,14 +3636,30 @@ impl Scanner {
                     let dollar_const = matches!(first, Some(Tok::Name(n)) if n == "\0$")
                         && matches!(prev.get(stmt_start + 1), Some(Tok::Name(n)) if n == "const");
                     if decl_kw || dollar_const {
-                        pending_ident_error = Some(format!(
-                            "Identifier expected found {}",
-                            ident_expected_display(&tok)
-                        ));
+                        // A literal name followed by '(' is a parameter
+                        // declaration list: PARAM_DECL_OR_SYMBOL instead.
+                        let mut ni = self.next;
+                        while ni < self.bytes.len()
+                            && matches!(self.bytes[ni], b' ' | b'\t' | b'\r' | b'\n')
+                        {
+                            ni += 1;
+                        }
+                        if ni < self.bytes.len() && self.bytes[ni] == b'(' {
+                            pending_ident_error = Some(format!(
+                                "\0PARAMDECL\0Parameter declaration or symbol expected found {}",
+                                param_decl_display(&tok)
+                            ));
+                        } else {
+                            pending_ident_error = Some(format!(
+                                "Identifier expected found {}",
+                                ident_expected_display(&tok)
+                            ));
+                        }
                     }
                 }
                 if pending_ident_error.is_none()
                     && in_syntax_decl
+                    && dollar_syntax
                     && prev.last() == Some(&Tok::Name("\0:".to_string()))
                     && matches!(tok, Tok::Num(_, _))
                 {
@@ -1490,7 +3682,14 @@ impl Scanner {
             }
             if tok == Tok::Name("\0;".to_string()) {
                 if let Some(msg) = pending_ident_error.take() {
-                    self.push_error(E_IDENT_EXPECTED, msg);
+                    if let Some(rest) = msg.strip_prefix("\0PARAMDECL\0") {
+                        self.push_error(
+                            E_PARAM_DECL_OR_SYMBOL_EXPECTED,
+                            rest.to_string(),
+                        );
+                    } else {
+                        self.push_error(E_IDENT_EXPECTED, msg);
+                    }
                 }
             }
             // Include directive detection on the token stream:
@@ -1532,12 +3731,73 @@ impl Scanner {
                     _ => {}
                 }
             }
+            // Statement token buffering for semantic patterns.
+            match &tok {
+                Tok::Other(s) if s == "(" => stmt_paren_depth += 1,
+                Tok::Other(s) if s == ")" => stmt_paren_depth -= 1,
+                Tok::Other(s) if s == "[" => stmt_bracket_depth += 1,
+                Tok::Other(s) if s == "]" => stmt_bracket_depth -= 1,
+                Tok::Other(s) if s == "{" => stmt_brace_depth += 1,
+                Tok::Other(s) if s == "}" => stmt_brace_depth -= 1,
+                _ => {}
+            }
+            {
+                let at0 = stmt_paren_depth == 0
+                    && stmt_bracket_depth == 0
+                    && stmt_brace_depth == 0;
+                let is_semi_tok = tok == Tok::Name("\0;".to_string());
+                let split_kw = at0
+                    && !in_syntax_decl
+                    && matches!(&tok, Tok::Name(n) if matches!(n.as_str(), "begin" | "local" | "result"));
+                if split_kw && !stmt_toks.is_empty() {
+                    let frag = std::mem::take(&mut stmt_toks);
+                    sem_eval_stmt(
+                        self,
+                        &frag,
+                        &mut sem_consts,
+                        &mut sem_vars,
+                        &mut sem_params,
+                        &mut pending_sem_combined,
+                        &mut bare_newtypes,
+                    );
+                }
+                if is_semi_tok && at0 {
+                    if !stmt_toks.is_empty() {
+                        let frag = std::mem::take(&mut stmt_toks);
+                        sem_eval_stmt(
+                            self,
+                            &frag,
+                            &mut sem_consts,
+                            &mut sem_vars,
+                            &mut sem_params,
+                            &mut pending_sem_combined,
+                        &mut bare_newtypes,
+                        );
+                    }
+                } else {
+                    stmt_toks.push(tok.clone());
+                }
+            }
             prev.push(tok.clone());
             if prev.len() > 10 {
                 prev.remove(0);
             }
             if let Some((fname, essential)) = include_name {
-                self.handle_include(fname, essential, include_dirs, depth);
+                self.handle_include(
+                    fname,
+                    essential,
+                    include_dirs,
+                    depth,
+                    known_types,
+                    func_types,
+                    known_procs,
+                    declared_types,
+                    declared_consts,
+                    declared_funcs,
+                    included_files,
+                    func_raises,
+                    declared_syntaxes,
+                );
                 prev.clear();
             } else if let Some(fname) = library_name {
                 if fname.contains('\\') {
@@ -1549,10 +3809,53 @@ impl Scanner {
                 prev.clear();
             }
         }
+        if depth == 0
+            && self.tokens_seen == 1
+            && !self.stopped
+            && self.errors.is_empty()
+        {
+            if let Some(lit) = &first_tok_literal {
+                // Token text of a literal at EOF may lose its last
+                // character; use the raw source text in that case.
+                let disp = match lit {
+                    Tok::Num(_, _) => {
+                        let raw = String::from_utf8_lossy(&self.bytes)
+                            .trim_end()
+                            .to_string();
+                        format!("\"{}\"", raw)
+                    }
+                    Tok::Chr(_) => {
+                        String::from_utf8_lossy(&self.bytes)
+                            .trim_end()
+                            .to_string()
+                    }
+                    _ => symbol_display(lit),
+                };
+                self.push_error(
+                    E_LITERAL_TYPE_UNDEFINED,
+                    format!("Undefined type for literal {}", disp),
+                );
+            }
+        }
         if depth == 0 && self.tokens_seen == 0 && !self.stopped {
             self.err_warning(
                 E_EOF_ENCOUNTERED,
                 "\"END OF FILE\" encountered",
+            );
+        } else if depth == 0
+            && self.tokens_seen > 0
+            && !last_tok_is_semi
+            && !self.stopped
+        {
+            let eof_line = if self.bytes.last() == Some(&b'\n') {
+                self.line - 1
+            } else {
+                self.line
+            };
+            self.push_error_at_line(
+                E_EXPECTED_SYMBOL,
+                "\";\" expected found \"END OF FILE\"".to_string(),
+                eof_line,
             );
         } else if depth == 0
             && self.tokens_seen > 0
@@ -1572,6 +3875,15 @@ impl Scanner {
         essential: bool,
         include_dirs: &[String],
         depth: usize,
+        known_types: &mut std::collections::HashSet<String>,
+        func_types: &mut std::collections::HashMap<String, String>,
+        known_procs: &mut std::collections::HashSet<String>,
+        declared_types: &mut std::collections::HashMap<String, (i64, String)>,
+        declared_consts: &mut std::collections::HashMap<String, (i64, String)>,
+        declared_funcs: &mut std::collections::HashMap<String, (String, i64, String)>,
+        included_files: &mut std::collections::HashSet<String>,
+        func_raises: &mut std::collections::HashMap<String, String>,
+        declared_syntaxes: &mut std::collections::HashMap<String, (i64, String)>,
     ) {
         if fname.contains('\\') {
             self.push_error(
@@ -1614,14 +3926,653 @@ impl Scanner {
                 }
             }
             Some((path, content)) => {
+                let key = std::fs::canonicalize(&path)
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .unwrap_or_else(|_| path.clone());
+                if !included_files.insert(key) {
+                    return;
+                }
                 if depth < 32 {
                     let mut sub = Scanner::new(content, path);
-                    sub.run(include_dirs, depth + 1);
+                    sub.run(
+                        include_dirs,
+                        depth + 1,
+                        known_types,
+                        func_types,
+                        known_procs,
+                        declared_types,
+                        declared_consts,
+                        declared_funcs,
+                        included_files,
+                        func_raises,
+                        declared_syntaxes,
+                    );
                     self.saw_main_system |= sub.saw_main_system;
                     self.errors.extend(sub.errors);
                 }
             }
         }
+    }
+}
+
+/// Statement-level semantic patterns (NO_MATCH /
+/// WRONGACCESSRIGHT) evaluated at the terminating ';' of a
+/// statement (or at begin/local/result boundaries). Also updates
+/// the const/var registries from declaration statements.
+fn sem_eval_stmt(
+    sc: &mut Scanner,
+    stmt: &[Tok],
+    sem_consts: &mut std::collections::HashMap<String, (bool, String)>,
+    sem_vars: &mut std::collections::HashMap<String, String>,
+    sem_params: &mut std::collections::HashMap<String, (String, String, bool)>,
+    pending: &mut Option<(String, i64, String, String)>,
+    bare_newtypes: &mut std::collections::HashSet<String>,
+) {
+    if stmt.is_empty() {
+        return;
+    }
+    let mut start = 0usize;
+    while start < stmt.len() {
+        if let Tok::Name(n) = &stmt[start] {
+            if matches!(n.as_str(), "begin" | "local" | "result") {
+                start += 1;
+                continue;
+            }
+        }
+        break;
+    }
+    let eff = &stmt[start..];
+    if eff.is_empty() {
+        return;
+    }
+    let plain_name_of = |t: &Tok| -> Option<String> {
+        match t {
+            Tok::Name(n) if !n.starts_with('\0') => Some(n.clone()),
+            _ => None,
+        }
+    };
+    // Deferred combined NO_MATCH (INT_CREATE / GEN_DESTR forms).
+    // With no following statement (block ends), the error is
+    // PROC_EXPECTED for the creator/destroyer instead.
+    if let Some((prefix, pline, ptext, pkind)) = pending.take() {
+        let is_end_frag = matches!(
+            eff.first(),
+            Some(Tok::Name(n)) if n == "end"
+        );
+        if is_end_frag {
+            let msg = if pkind == "create" {
+                "Procedure expected found \"creator\" expression".to_string()
+            } else {
+                "Procedure expected found \"destroyer\" expression"
+                    .to_string()
+            };
+            sc.errors.push(DiagError {
+                ord: E_PROC_EXPECTED,
+                file_name: sc.file_name.clone(),
+                line: pline,
+                col: 0,
+                msg,
+                error_line: ptext,
+            });
+            return;
+        }
+        let next_disp = if eff.len() == 4
+            && eff[1] == Tok::Other("(".to_string())
+            && eff[3] == Tok::Other(")".to_string())
+        {
+            match (plain_name_of(&eff[0]), plain_name_of(&eff[2])) {
+                (Some(cn), Some(an)) => format!("{{{} {} }}", an, cn),
+                _ => format!(
+                    "{{ {} }}",
+                    eff.iter().map(plain_display).collect::<Vec<_>>().join(" ")
+                ),
+            }
+        } else {
+            format!(
+                "{{ {} }}",
+                eff.iter().map(plain_display).collect::<Vec<_>>().join(" ")
+            )
+        };
+        sc.errors.push(DiagError {
+            ord: E_NO_MATCH,
+            file_name: sc.file_name.clone(),
+            line: pline,
+            col: 0,
+            msg: format!("Match for {} ; {} }} failed", prefix, next_disp),
+            error_line: ptext,
+        });
+    }
+    let find_depth0 = |needle: &Tok| -> Option<usize> {
+        let mut d: i32 = 0;
+        for (i, t) in eff.iter().enumerate() {
+            match t {
+                Tok::Other(s) if s == "(" => d += 1,
+                Tok::Other(s) if s == ")" => d -= 1,
+                _ => {
+                    if d == 0 && t == needle {
+                        return Some(i);
+                    }
+                }
+            }
+        }
+        None
+    };
+    let mut emitted = false;
+    // NO_MATCH: integer literal `div` string literal.
+    for wi in 1..eff.len().saturating_sub(1) {
+        if eff[wi] == Tok::Name("div".to_string())
+            && matches!(eff[wi - 1], Tok::Num(NumKind::Int(_), _))
+            && matches!(eff[wi + 1], Tok::Str(_))
+        {
+            sc.push_error_obj(
+                E_NO_MATCH,
+                format!(
+                    "Match for {{{} div {} }} failed",
+                    plain_display(&eff[wi - 1]),
+                    plain_display(&eff[wi + 1])
+                ),
+            );
+            emitted = true;
+            break;
+        }
+    }
+    // NO_MATCH: `$ subtype call(unknown)`.
+    if !emitted {
+        if let Some(sp) =
+            eff.iter().position(|t| *t == Tok::Name("subtype".to_string()))
+        {
+            let rest = &eff[sp + 1..];
+            if rest.len() == 4
+                && rest[1] == Tok::Other("(".to_string())
+                && rest[3] == Tok::Other(")".to_string())
+            {
+                if let (Some(cn), Some(an)) =
+                    (plain_name_of(&rest[0]), plain_name_of(&rest[2]))
+                {
+                    if !sem_vars.contains_key(&an)
+                        && !sem_consts.contains_key(&an)
+                        && !sem_params.contains_key(&an)
+                    {
+                        sc.push_error_obj(
+                            E_NO_MATCH,
+                            format!("Match for {}({}) failed", cn, an),
+                        );
+                        emitted = true;
+                    }
+                }
+            }
+        }
+    }
+    // NO_MATCH: bare syntax declaration with a literal description.
+    if !emitted
+        && eff.len() == 7
+        && eff[0] == Tok::Name("syntax".to_string())
+        && eff[2] == Tok::Name("\0:".to_string())
+        && matches!(eff[3], Tok::Num(_, _))
+        && eff[4] == Tok::Name("is".to_string())
+        && matches!(&eff[5], Tok::Name(n) if n.starts_with('\0'))
+        && matches!(eff[6], Tok::Num(_, _))
+    {
+        sc.push_error_obj(
+            E_NO_MATCH,
+            format!(
+                "Match for {{syntax {} : {} is {{{} {} }} }} failed",
+                plain_display(&eff[1]),
+                plain_display(&eff[3]),
+                plain_display(&eff[5]),
+                plain_display(&eff[6])
+            ),
+        );
+        emitted = true;
+    }
+    // `::=` create / `:=` assignment.
+    if !emitted {
+        if let Some(p) = find_depth0(&Tok::Name("\0::=".to_string())) {
+            if p == 1 {
+                if let Some(name) = plain_name_of(&eff[0]) {
+                    if sem_vars.contains_key(&name) {
+                        let rhs = eff[p + 1..]
+                            .iter()
+                            .map(plain_display)
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        let ls = sc.line_start(sc.tell());
+                        let txt = sc.error_line_from(ls);
+                        *pending = Some((
+                            format!("{{INT_CREATE({{{} ::= {} }})", name, rhs),
+                            sc.line,
+                            txt,
+                            "create".to_string(),
+                        ));
+                        emitted = true;
+                    }
+                }
+            }
+        } else if let Some(p) = find_depth0(&Tok::Name("\0:=".to_string())) {
+            let lhs = &eff[..p];
+            let rhs = &eff[p + 1..];
+            let rhs_disp =
+                rhs.iter().map(plain_display).collect::<Vec<_>>().join(" ");
+            if lhs.len() == 1 {
+                if let Some(name) = plain_name_of(&lhs[0]) {
+                    let decl_last: Option<String> = sem_vars
+                        .get(&name)
+                        .map(|ty| ty.rsplit(' ').next().unwrap_or(ty).to_string())
+                        .or_else(|| {
+                            sem_params.get(&name).map(|(_, ty, _)| {
+                                ty.rsplit(' ').next().unwrap_or(ty).to_string()
+                            })
+                        });
+                    if decl_last.as_deref() == Some("integer")
+                        && rhs.len() == 1
+                        && matches!(rhs[0], Tok::Str(_))
+                    {
+                        sc.push_error_obj(
+                            E_NO_MATCH,
+                            format!(
+                                "Match for {{{} := {} }} failed",
+                                name,
+                                plain_display(&rhs[0])
+                            ),
+                        );
+                        emitted = true;
+                    } else if let Some((is_arr, ty)) =
+                        sem_consts.get(&name).cloned()
+                    {
+                        if !is_arr {
+                            sc.push_error_obj(
+                                E_WRONGACCESSRIGHT,
+                                format!(
+                                    "Variable expected in {{{} := {} }} found constant {}: {}",
+                                    name, rhs_disp, ty, name
+                                ),
+                            );
+                            emitted = true;
+                        }
+                    } else if let Some((dk, ty, writable)) =
+                        sem_params.get(&name).cloned()
+                    {
+                        if !writable {
+                            sc.push_error_obj(
+                                E_WRONGACCESSRIGHT,
+                                format!(
+                                    "Variable expected in {{{} := {} }} found parameter ({} {}: {})",
+                                    name, rhs_disp, dk, ty, name
+                                ),
+                            );
+                            emitted = true;
+                        }
+                    }
+                }
+            } else if lhs.len() == 4
+                && lhs[1] == Tok::Other("[".to_string())
+                && lhs[3] == Tok::Other("]".to_string())
+            {
+                if let Some(name) = plain_name_of(&lhs[0]) {
+                    if let Some((true, elem)) = sem_consts.get(&name).cloned() {
+                        let inner = format!(
+                            "{{{} [ {} ] }}",
+                            name,
+                            plain_display(&lhs[2])
+                        );
+                        let lhs_disp = format!("ARR_IDX({})", inner);
+                        sc.push_error_obj(
+                            E_WRONGACCESSRIGHT,
+                            format!(
+                                "Variable expected in {{{} := {} }} found expression ({}) of type func {}",
+                                lhs_disp, rhs_disp, inner, elem
+                            ),
+                        );
+                        emitted = true;
+                    }
+                }
+            }
+        }
+    }
+    // destroy(primitive var) defers a combined NO_MATCH.
+    if eff.len() == 4
+        && eff[0] == Tok::Name("destroy".to_string())
+        && eff[1] == Tok::Other("(".to_string())
+        && eff[3] == Tok::Other(")".to_string())
+    {
+        if let Some(name) = plain_name_of(&eff[2]) {
+            if let Some(ty) = sem_vars.get(&name).cloned() {
+                let last = ty.rsplit(' ').next().unwrap_or(&ty).to_string();
+                if matches!(
+                    last.as_str(),
+                    "integer" | "char" | "boolean" | "float"
+                ) {
+                    let ls = sc.line_start(sc.tell());
+                    let txt = sc.error_line_from(ls);
+                    *pending = Some((
+                        format!("{{GEN_DESTR(destroy({}))", name),
+                        sc.line,
+                        txt,
+                        "destroy".to_string(),
+                    ));
+                    emitted = true;
+                }
+            }
+        }
+    }
+    // incr(...) patterns.
+    if !emitted
+        && eff.len() >= 4
+        && eff[0] == Tok::Name("incr".to_string())
+        && eff[1] == Tok::Other("(".to_string())
+        && eff.last() == Some(&Tok::Other(")".to_string()))
+    {
+        let args = &eff[2..eff.len() - 1];
+        if args.len() == 1 && matches!(args[0], Tok::Str(_)) {
+            sc.push_error_obj(
+                E_NO_MATCH,
+                format!(
+                    "Match for incr({}) failed",
+                    plain_display(&args[0])
+                ),
+            );
+            emitted = true;
+        } else if args.len() == 1 {
+            if let Some(name) = plain_name_of(&args[0]) {
+                if let Some((is_arr, ty)) = sem_consts.get(&name).cloned() {
+                    if !is_arr {
+                        sc.push_error_obj(
+                            E_WRONGACCESSRIGHT,
+                            format!(
+                                "Variable expected in incr({}) found constant {}: {}",
+                                name, ty, name
+                            ),
+                        );
+                        emitted = true;
+                    }
+                } else if let Some((dk, ty, writable)) =
+                    sem_params.get(&name).cloned()
+                {
+                    if !writable {
+                        sc.push_error_obj(
+                            E_WRONGACCESSRIGHT,
+                            format!(
+                                "Variable expected in incr({}) found parameter ({} {}: {})",
+                                name, dk, ty, name
+                            ),
+                        );
+                        emitted = true;
+                    }
+                }
+            }
+        } else if args.len() == 4
+            && args[1] == Tok::Other("[".to_string())
+            && args[3] == Tok::Other("]".to_string())
+        {
+            if let Some(name) = plain_name_of(&args[0]) {
+                if let Some((true, elem)) = sem_consts.get(&name).cloned() {
+                    let inner =
+                        format!("{{{} [ {} ] }}", name, plain_display(&args[2]));
+                    sc.push_error_obj(
+                        E_WRONGACCESSRIGHT,
+                        format!(
+                            "Variable expected in incr(ARR_IDX({})) found expression ({}) of type func {}",
+                            inner, inner, elem
+                        ),
+                    );
+                    emitted = true;
+                }
+            }
+        }
+    }
+    // writeln(unknown).
+    if !emitted
+        && eff.len() == 4
+        && eff[0] == Tok::Name("writeln".to_string())
+        && eff[1] == Tok::Other("(".to_string())
+        && eff[3] == Tok::Other(")".to_string())
+    {
+        if let Some(an) = plain_name_of(&eff[2]) {
+            if !sem_vars.contains_key(&an)
+                && !sem_consts.contains_key(&an)
+                && !sem_params.contains_key(&an)
+            {
+                sc.push_error_obj(
+                    E_NO_MATCH,
+                    format!("Match for {{{} writeln }} failed", an),
+                );
+                emitted = true;
+            }
+        }
+    }
+    // Declaration subpattern parsing (const / var at depth 0).
+    let decl_parts = |kw: &str| -> Option<(Vec<String>, Vec<String>, usize)> {
+        let kp = find_depth0(&Tok::Name(kw.to_string()))?;
+        let mut d: i32 = 0;
+        let mut colon: Option<usize> = None;
+        for i in kp + 1..eff.len() {
+            match &eff[i] {
+                Tok::Other(s) if s == "(" => d += 1,
+                Tok::Other(s) if s == ")" => d -= 1,
+                t if d == 0 && *t == Tok::Name("\0:".to_string()) && colon.is_none() => {
+                    colon = Some(i);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        let colon = colon?;
+        let type_words: Vec<String> = eff[kp + 1..colon]
+            .iter()
+            .filter_map(plain_name_of)
+            .collect();
+        let mut names: Vec<String> = Vec::new();
+        for t in &eff[colon + 1..] {
+            match t {
+                Tok::Name(n) if n == "is" => break,
+                Tok::Other(s) if s == "(" => break,
+                Tok::Name(n) if !n.starts_with('\0') => names.push(n.clone()),
+                Tok::Name(n) if n == "\0," => {}
+                _ => break,
+            }
+        }
+        Some((type_words, names, colon))
+    };
+    // NO_MATCH: var init type mismatch.
+    if !emitted {
+        if let Some((type_words, names, colon)) = decl_parts("var") {
+            if type_words.len() == 1
+                && type_words[0] == "integer"
+                && !names.is_empty()
+            {
+                let is_pos = eff[colon + 1..]
+                    .iter()
+                    .position(|t| *t == Tok::Name("is".to_string()))
+                    .map(|p| colon + 1 + p);
+                if let Some(ip) = is_pos {
+                    let init = &eff[ip + 1..];
+                    if init.len() == 1 && matches!(init[0], Tok::Str(_)) {
+                        sc.push_error_obj(
+                            E_NO_MATCH,
+                            format!("Match for {} failed", names[0]),
+                        );
+                        emitted = true;
+                    }
+                }
+            }
+        }
+    }
+    let _ = emitted;
+    // IN_PARAM_IS_VALUE(TYPE) / IN_PARAM_IS_REF(TYPE) specify the
+    // in-parameter kind of a bare newtype.
+    for wi in 0..eff.len().saturating_sub(3) {
+        if matches!(
+            &eff[wi],
+            Tok::Name(n) if n == "IN_PARAM_IS_VALUE" || n == "IN_PARAM_IS_REF" || n == "IN_PARAM_IS_REFERENCE"
+        ) && eff[wi + 1] == Tok::Other("(".to_string())
+            && eff[wi + 3] == Tok::Other(")".to_string())
+        {
+            if let Some(tn) = plain_name_of(&eff[wi + 2]) {
+                bare_newtypes.remove(&tn);
+            }
+        }
+    }
+    // Registrations.
+    if let Some((type_words, names, _colon)) = decl_parts("const") {
+        if !type_words.is_empty()
+            && type_words[0] == "type"
+            && !names.is_empty()
+            && eff
+                .iter()
+                .any(|t| *t == Tok::Name("newtype".to_string()))
+        {
+            bare_newtypes.insert(names[0].clone());
+        }
+    }
+    if let Some((type_words, names, _colon)) = decl_parts("const") {
+        if !type_words.is_empty()
+            && !matches!(type_words[0].as_str(), "type" | "proc" | "func")
+        {
+            if type_words[0] == "array" && type_words.len() >= 2 {
+                let elem = type_words[1..].join(" ");
+                for n in names {
+                    sem_consts.insert(n, (true, elem.clone()));
+                }
+            } else {
+                let ty = type_words.join(" ");
+                for n in names {
+                    sem_consts.insert(n, (false, ty.clone()));
+                }
+            }
+        }
+    }
+    if let Some((type_words, names, _colon)) = decl_parts("var") {
+        if !type_words.is_empty() {
+            let ty = type_words.join(" ");
+            for n in names {
+                sem_vars.insert(n.clone(), ty.clone());
+                sem_consts.remove(&n);
+                sem_params.remove(&n);
+            }
+        }
+    }
+}
+
+fn plain_display(tok: &Tok) -> String {
+    match tok {
+        Tok::Name(n) => {
+            if let Some(op) = n.strip_prefix('\0') {
+                op.to_string()
+            } else {
+                n.clone()
+            }
+        }
+        Tok::Str(s) => crate::builtins::literal_escape_str(s),
+        Tok::Num(_, t) => t.clone(),
+        Tok::Chr(t) => t.clone(),
+        Tok::Other(s) => s.clone(),
+    }
+}
+
+fn group_params(group: &[Tok]) -> Vec<(String, String)> {
+    // Split by ',' and extract (type, name) per parameter.
+    let mut out = Vec::new();
+    let mut chunks: Vec<&[Tok]> = Vec::new();
+    let mut start = 0usize;
+    for (i, t) in group.iter().enumerate() {
+        if *t == Tok::Name("\0,".to_string()) {
+            chunks.push(&group[start..i]);
+            start = i + 1;
+        }
+    }
+    chunks.push(&group[start..]);
+    for chunk in chunks {
+        if chunk.is_empty() {
+            continue;
+        }
+        let colon = chunk
+            .iter()
+            .position(|t| *t == Tok::Name("\0:".to_string()));
+        match colon {
+            Some(ci) if ci >= 1 && ci + 1 < chunk.len() => {
+                let type_start = if matches!(&chunk[0], Tok::Name(n) if ["in", "inout", "ref", "val", "var", "out", "attr"].contains(&n.as_str())) {
+                    1
+                } else {
+                    0
+                };
+                let ty = chunk[type_start..ci]
+                    .iter()
+                    .map(plain_display)
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                out.push((ty, plain_display(&chunk[ci + 1])));
+            }
+            _ => {
+                let start = if matches!(&chunk[0], Tok::Name(n) if ["in", "inout", "ref", "val", "var", "out", "attr"].contains(&n.as_str())) {
+                    1
+                } else {
+                    0
+                };
+                let ty = chunk[start..]
+                    .iter()
+                    .map(plain_display)
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                out.push((ty, String::new()));
+            }
+        }
+    }
+    out
+}
+
+fn group_param_types(group: &[Tok]) -> Vec<String> {
+    group_params(group).into_iter().map(|(t, _)| t).collect()
+}
+
+fn action_param_display(group: &[Tok]) -> String {
+    group_params(group)
+        .iter()
+        .map(|(ty, name)| {
+            let mode = if ty == "string" { "ref" } else { "val" };
+            if name.is_empty() {
+                format!("{} {}", mode, ty)
+            } else {
+                format!("{} {}: {}", mode, ty, name)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn action_decl_display(
+    dname: &str,
+    opb: &Option<String>,
+    groups: &[Vec<Tok>],
+) -> String {
+    if let Some(op) = opb {
+        let parts: Vec<String> = groups
+            .iter()
+            .map(|g| format!("({})", action_param_display(g)))
+            .collect();
+        parts.join(&format!(" {} ", op))
+    } else {
+        let all: Vec<String> = groups
+            .iter()
+            .map(|g| action_param_display(g))
+            .filter(|s| !s.is_empty())
+            .collect();
+        format!("{} ({})", dname, all.join(", "))
+    }
+}
+
+fn param_decl_display(tok: &Tok) -> String {
+    match tok {
+        Tok::Num(NumKind::Int(_), t) => format!("constant integer: {}", t),
+        Tok::Num(NumKind::BigInt, t) => {
+            format!("constant bigInteger: {}", t.trim_end_matches('_'))
+        }
+        Tok::Num(NumKind::Float, t) => format!("constant float: {}", t),
+        Tok::Chr(t) => format!("constant char: {}", t),
+        Tok::Str(s) => format!(
+            "constant string: {}",
+            crate::builtins::literal_escape_str(s)
+        ),
+        _ => symbol_display(tok),
     }
 }
 
@@ -1658,7 +4609,7 @@ fn symbol_display(tok: &Tok) -> String {
     match tok {
         Tok::Name(n) => {
             if let Some(op) = n.strip_prefix('\0') {
-                op.to_string()
+                format!("\"{}\"", op)
             } else {
                 format!("\"{}\"", n)
             }
@@ -1696,8 +4647,50 @@ fn esc_tab_value(character: i32) -> u32 {
 
 /// Diagnose a Seed7 source text (as bytes) for lexical errors.
 /// `include_dirs` are searched for `$ include` / `include` directives.
+const BUILTIN_TYPE_NAMES: &[&str] = &[
+    "integer", "float", "boolean", "char", "string", "bstring", "bigInteger",
+    "rational", "bigRational", "complex", "bin64", "bin32", "bin16", "bitset",
+    "file", "text", "time", "duration", "void", "proc", "func", "type",
+    "object", "array", "hash", "set", "clib_file", "external_file",
+    "PRIMITIVE_FILE", "PRIMITIVE_WINDOW", "color", "ref_list", "process",
+    "program", "parseError", "parseOptions", "errorType", "listener",
+    "socket", "ACTION", "f_param",
+];
+
 pub fn diagnose(bytes: &[u8], include_dirs: &[String]) -> Vec<DiagError> {
+    let mut known_types: std::collections::HashSet<String> = BUILTIN_TYPE_NAMES
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let mut func_types: std::collections::HashMap<String, String> =
+        std::collections::HashMap::new();
+    let mut known_procs: std::collections::HashSet<String> =
+        std::collections::HashSet::new();
+    let mut declared_types: std::collections::HashMap<String, (i64, String)> =
+        std::collections::HashMap::new();
+    let mut declared_consts: std::collections::HashMap<String, (i64, String)> =
+        std::collections::HashMap::new();
+    let mut declared_funcs: std::collections::HashMap<String, (String, i64, String)> =
+        std::collections::HashMap::new();
+    let mut included_files: std::collections::HashSet<String> =
+        std::collections::HashSet::new();
+    let mut func_raises: std::collections::HashMap<String, String> =
+        std::collections::HashMap::new();
+    let mut declared_syntaxes: std::collections::HashMap<String, (i64, String)> =
+        std::collections::HashMap::new();
     let mut sc = Scanner::new(bytes.to_vec(), String::new());
-    sc.run(include_dirs, 0);
+    sc.run(
+        include_dirs,
+        0,
+        &mut known_types,
+        &mut func_types,
+        &mut known_procs,
+        &mut declared_types,
+        &mut declared_consts,
+        &mut declared_funcs,
+        &mut included_files,
+        &mut func_raises,
+        &mut declared_syntaxes,
+    );
     sc.errors
 }

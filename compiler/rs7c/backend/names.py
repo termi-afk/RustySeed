@@ -69,7 +69,10 @@ def rs_str(s: str) -> str:
         elif 0x20 <= o < 0x7F:
             out.append(ch)
         elif 0xD800 <= o <= 0xDFFF:
-            out.append("\\u{fffd}")
+            # Lone surrogates ride through Rust strings as private-use
+            # sentinels (U+E000..U+E0FF); the runtime encodes them back
+            # to WTF-8 where Seed7 semantics require it (parseStri).
+            out.append("\\u{%x}" % (0xE000 + (o - 0xD800)))
         else:
             out.append("\\u{%x}" % o)
     out.append('"')
@@ -94,5 +97,5 @@ def rs_char(ch: str) -> str:
     if 0x20 <= o < 0x7F:
         return "'%s'" % ch[0]
     if 0xD800 <= o <= 0xDFFF:
-        return "'\\u{fffd}'"
+        return "'\\u{%x}'" % (0xE000 + (o - 0xD800))
     return "'\\u{%x}'" % o

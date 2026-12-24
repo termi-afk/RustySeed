@@ -174,7 +174,7 @@ def tokenize(src: str, path: str = "<string>") -> list[Token]:
                 err("unterminated character literal", pos)
             ch = src[p]
             if ch == "\\":
-                s, p, nl = _escape(src, p + 1, path, line, p - line_start + 1)
+                s, p, nl = _escape(src, p + 1, path, line, p - line_start + 1, in_char=True)
                 if nl or len(s) != 1:
                     err("malformed character literal", pos)
             elif ch == "'" and p + 1 < n and src[p + 1] == "'":
@@ -201,7 +201,7 @@ def tokenize(src: str, path: str = "<string>") -> list[Token]:
     return toks
 
 
-def _escape(src: str, p: int, path: str, line: int, col: int):
+def _escape(src: str, p: int, path: str, line: int, col: int, in_char: bool = False):
     """Decode an escape; ``p`` points just after the backslash.
 
     Returns (text, new_pos, newlines_consumed)."""
@@ -220,10 +220,19 @@ def _escape(src: str, p: int, path: str, line: int, col: int):
         else:
             v = int(m.group(1))
         if v > 0x10FFFF:
-            # Seed7 chars are 32-bit; Rust `char` only covers Unicode scalars.  Values
-            # outside Unicode are represented by the noncharacter U+FFFE sentinel, which
-            # runtime file APIs treat as an invalid (non-Unicode) code point.
-            return "\uFFFE", m.end(), 0
+            # Seed7 chars are 32-bit; Rust `char` only covers Unicode scalars.
+            # In character literals keep the U+FFFE sentinel.  In string
+            # literals encode the value as three private-use chars
+            # (U+F0000 + 11-bit groups); the runtime decodes the triple
+            # back to the code point for old-UTF-8 encoding (parseStri,
+            # toUtf8).
+            if in_char:
+                return "\uFFFE", m.end(), 0
+            base = 0xF0000
+            trip = "".join(
+                chr(base + ((v >> shift) & 0x7FF)) for shift in (22, 11, 0)
+            )
+            return trip, m.end(), 0
         return chr(v), m.end(), 0
     if c in " \t\r\n\f\v" or src.startswith("(*", p) or c == "#":
         q = p

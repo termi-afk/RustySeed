@@ -2975,6 +2975,80 @@ fn builtin_elements(args: &[Arg]) -> RtResult<Value> {
     Ok(new_array_val(1, elems, "structElement"))
 }
 
+/// Encode a char as UTF-8 bytes, decoding the private-use
+/// surrogate sentinels (U+E000..U+E7FF, emitted by the compiler for
+/// lone surrogate code points) back to WTF-8 bytes.
+fn push_utf8_sentinel(out: &mut Vec<u8>, c: char) {
+    let cp = c as u32;
+    if (0xE000..=0xE7FF).contains(&cp) {
+        let s = cp - 0xE000 + 0xD800;
+        out.push((0xE0 | (s >> 12)) as u8);
+        out.push((0x80 | ((s >> 6) & 0x3F)) as u8);
+        out.push((0x80 | (s & 0x3F)) as u8);
+    } else {
+        let mut buf = [0u8; 4];
+        out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+    }
+}
+
+/// Old-UTF-8 encode a code point (1-6 bytes by magnitude, as in
+/// the reference stri_to_utf8).
+fn push_old_utf8(out: &mut Vec<u8>, cp: u32) {
+    if cp <= 0x7F {
+        out.push(cp as u8);
+    } else if cp <= 0x7FF {
+        out.push((0xC0 | (cp >> 6)) as u8);
+        out.push((0x80 | (cp & 0x3F)) as u8);
+    } else if cp <= 0xFFFF {
+        out.push((0xE0 | (cp >> 12)) as u8);
+        out.push((0x80 | ((cp >> 6) & 0x3F)) as u8);
+        out.push((0x80 | (cp & 0x3F)) as u8);
+    } else if cp <= 0x1FFFFF {
+        out.push((0xF0 | (cp >> 18)) as u8);
+        out.push((0x80 | ((cp >> 12) & 0x3F)) as u8);
+        out.push((0x80 | ((cp >> 6) & 0x3F)) as u8);
+        out.push((0x80 | (cp & 0x3F)) as u8);
+    } else if cp <= 0x3FFFFFF {
+        out.push((0xF8 | (cp >> 24)) as u8);
+        out.push((0x80 | ((cp >> 18) & 0x3F)) as u8);
+        out.push((0x80 | ((cp >> 12) & 0x3F)) as u8);
+        out.push((0x80 | ((cp >> 6) & 0x3F)) as u8);
+        out.push((0x80 | (cp & 0x3F)) as u8);
+    } else {
+        out.push((0xFC | ((cp >> 30) & 0x3)) as u8);
+        out.push((0x80 | ((cp >> 24) & 0x3F)) as u8);
+        out.push((0x80 | ((cp >> 18) & 0x3F)) as u8);
+        out.push((0x80 | ((cp >> 12) & 0x3F)) as u8);
+        out.push((0x80 | ((cp >> 6) & 0x3F)) as u8);
+        out.push((0x80 | (cp & 0x3F)) as u8);
+    }
+}
+
+/// Encode a Seed7 string as old-UTF-8 bytes, decoding the
+/// compiler's sentinel encodings: surrogate sentinels
+/// (U+E000..U+E7FF) and >U+10FFFF triples (U+F0000-range groups).
+fn push_str_utf8(out: &mut Vec<u8>, s: &str) {
+    let chars: Vec<char> = s.chars().collect();
+    let mut i = 0usize;
+    while i < chars.len() {
+        let cp = chars[i] as u32;
+        if (0xF0000..=0xF07FF).contains(&cp)
+            && i + 2 < chars.len()
+            && (0xF0000..=0xF07FF).contains(&(chars[i + 1] as u32))
+            && (0xF0000..=0xF07FF).contains(&(chars[i + 2] as u32))
+        {
+            let v = ((cp - 0xF0000) << 22)
+                | (((chars[i + 1] as u32) - 0xF0000) << 11)
+                | ((chars[i + 2] as u32) - 0xF0000);
+            push_old_utf8(out, v);
+            i += 3;
+        } else {
+            push_utf8_sentinel(out, chars[i]);
+            i += 1;
+        }
+    }
+}
+
 fn utf8_from_bytes_permissive(bytes: &[u8]) -> RtResult<String> {
     // Mirrors Seed7 stri8_to_stri: accepts overlong encodings and
     // unpaired surrogate halves; invalid sequences raise RANGE_ERROR.
@@ -3001,7 +3075,11 @@ fn utf8_from_bytes_permissive(bytes: &[u8]) -> RtResult<String> {
             }
             cp = (cp << 6) | (cb as u32 & 0x3F);
         }
-        let ch = char::from_u32(cp).unwrap_or('\u{FFFD}');
+        let ch = if (0xD800..=0xDFFF).contains(&cp) {
+            char::from_u32(cp - 0xD800 + 0xE000).unwrap_or('\u{FFFD}')
+        } else {
+            char::from_u32(cp).unwrap_or('\u{FFFD}')
+        };
         out.push(ch);
         i += 1 + extra;
     }
@@ -4550,14 +4628,17 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             let src = as_str(&val(&args, 0)?)?;
             let raw_bytes = name == "parseStriBString";
             let mut bytes: Vec<u8> = Vec::with_capacity(src.len());
-            for c in src.chars() {
-                let cp = c as u32;
-                if raw_bytes && cp <= 0xFF {
-                    bytes.push(cp as u8);
-                } else {
-                    let mut buf = [0u8; 4];
-                    bytes.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+            if raw_bytes {
+                for c in src.chars() {
+                    let cp = c as u32;
+                    if cp <= 0xFF {
+                        bytes.push(cp as u8);
+                    } else {
+                        push_utf8_sentinel(&mut bytes, c);
+                    }
                 }
+            } else {
+                push_str_utf8(&mut bytes, &src);
             }
             let mut dirs: Vec<String> = Vec::new();
             if args.len() >= 3 {
@@ -4739,12 +4820,10 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             need_args(name, &args, 1)?;
             let s = as_str(&val(&args, 0)?)?;
             let mut out = String::new();
-            let mut buf = [0u8; 4];
-            for c in s.chars() {
-                let enc = c.encode_utf8(&mut buf);
-                for b in enc.as_bytes() {
-                    out.push(*b as char);
-                }
+            let mut tmp: Vec<u8> = Vec::new();
+            push_str_utf8(&mut tmp, &s);
+            for b in tmp {
+                out.push(b as char);
             }
             Ok(Value::Str(out))
         }
