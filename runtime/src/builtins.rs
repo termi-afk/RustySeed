@@ -8572,6 +8572,107 @@ fn builtin_bytes(args: &[Arg]) -> RtResult<Value> {
             }
             Ok(Value::Str(out))
         }
+        Value::BigInt(n) => {
+            // bytes(bigInteger, signedness, endian[, length]) and
+            // bytes(bigInteger, endian, length).
+            let a1 = val(args, 1)?;
+            let a1_str = as_str(&a1).unwrap_or_default();
+            let a1_is_endian = matches!(&a1, Value::Enum(t, _) if t == "endianness")
+                || a1_str == "BE"
+                || a1_str == "LE";
+            let (signed, be, len_arg): (bool, bool, Option<i64>) = if a1_is_endian {
+                let be = is_flag(&a1, "endianness", 1) || a1_str == "BE";
+                let len = if args.len() >= 3 {
+                    Some(as_int(&val(args, 2)?)?)
+                } else {
+                    None
+                };
+                (false, be, len)
+            } else {
+                let signed = is_flag(&a1, "signedness", 1) || a1_str == "SIGNED";
+                let be = if args.len() >= 3 {
+                    let a2 = val(args, 2)?;
+                    is_flag(&a2, "endianness", 1)
+                        || as_str(&a2).map(|x| x == "BE").unwrap_or(false)
+                } else {
+                    true
+                };
+                let len = if args.len() >= 4 {
+                    Some(as_int(&val(args, 3)?)?)
+                } else {
+                    None
+                };
+                (signed, be, len)
+            };
+            let fits_signed = |n: &BigInt, len: usize| -> bool {
+                if len == 0 {
+                    return n.is_zero();
+                }
+                let bound = BigInt::from(1) << (8 * len - 1);
+                *n >= -&bound && *n < bound
+            };
+            let fits_unsigned = |n: &BigInt, len: usize| -> bool {
+                if len == 0 {
+                    return n.is_zero();
+                }
+                !n.is_negative() && *n < (BigInt::from(1) << (8 * len))
+            };
+            let len: usize = match len_arg {
+                Some(l) => {
+                    if l < 0 {
+                        return Err(range_error());
+                    }
+                    let l = l as usize;
+                    let ok = if signed {
+                        fits_signed(&n, l)
+                    } else {
+                        fits_unsigned(&n, l)
+                    };
+                    if !ok {
+                        return Err(range_error());
+                    }
+                    l
+                }
+                None => {
+                    if !signed && n.is_negative() {
+                        return Err(range_error());
+                    }
+                    let mut l: usize = 1;
+                    loop {
+                        let ok = if signed {
+                            fits_signed(&n, l)
+                        } else {
+                            fits_unsigned(&n, l)
+                        };
+                        if ok {
+                            break;
+                        }
+                        l += 1;
+                    }
+                    l
+                }
+            };
+            if len == 0 {
+                return Ok(Value::Str(String::new()));
+            }
+            let mask = (BigInt::from(1) << (8 * len)) - BigInt::from(1);
+            let m = &n & &mask;
+            let magnitude = m.to_signed_bytes_le();
+            let mut bytes_le: Vec<u8> = vec![0u8; len];
+            let take = magnitude.len().min(len);
+            bytes_le[..take].copy_from_slice(&magnitude[..take]);
+            let mut out = String::new();
+            if be {
+                for b in bytes_le.iter().rev() {
+                    out.push(char::from_u32(*b as u32).unwrap());
+                }
+            } else {
+                for b in bytes_le.iter() {
+                    out.push(char::from_u32(*b as u32).unwrap());
+                }
+            }
+            Ok(Value::Str(out))
+        }
         _ => Err(range_error()),
     }
 }
