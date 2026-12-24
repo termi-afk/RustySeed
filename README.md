@@ -50,11 +50,11 @@ Verification status at the time of writing (see `reports/`):
   compile and run (including a byte-identical quine and the COW
   interpreter). The corpus itself is not shipped in this repository; clone
   it separately (see "Test corpora" below) to reproduce.
-- **Official Seed7 `prg` examples:** 59–83 of 129 examples pass in the
-  headless corpus runner depending on host load (83 in the latest
+- **Official Seed7 `prg` examples:** 59–85 of 129 examples pass in the
+  headless corpus runner depending on host load (85 in the latest
   `--no-cache` local run with 0 compile_timeouts; a three-host sharded
   run scored 59 with 9 compile_timeouts — the large `chk*` compiles
-  flip between pass and compile-timeout depending on machine load). 26 of the 28 `chk*`
+  flip between pass and compile-timeout depending on machine load). 27 of the 28 `chk*`
   self-test suites pass in the runner (exit 0), including `chkjson`,
   `chkdecl`, `chkhsh`, `chkbst` and `chkbig` with 0 diagnostics, and
   `chkerr` whose Rust `parseStri` diagnostics engine covers all error

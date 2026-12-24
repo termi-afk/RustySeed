@@ -53,24 +53,25 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **83 passed, 3 compile_error,
-0 compile_timeout, 22 runtime_error, 21 timeout** (2026-12-24 `--no-cache`
+Result (`reports/official.json`, `reports/official.md`): **85 passed, 3 compile_error,
+0 compile_timeout, 21 runtime_error, 20 timeout** (2026-12-24 `--no-cache`
 run, after the completed `parseStri` diagnostics engine, headless draw
-stubs and compile-time improvements; out of 129; wall 580 s at `-j 4`,
-`--timeout 45`, `--compile-timeout 180`). In this run `chkint` compiled
-within the limit (statement chunking plus rustc parallel frontend) and
-runs to completion (exit 0; one diagnostic group still mismatches from
-the 32-bit `char` sentinel limitation), and `dnafight` compiles and runs
-after `varfunc` accessor parsing. `chkerr` passes with all diagnostic
-groups reported correctly (verified standalone with 0 `***` lines).
-Earlier runs scored 77, 70, 69 (final35/final37), 63 under load (final36,
-8 compile_timeouts) and 59 in a three-host sharded Docker run
+stubs, struct-field vivification and compile-time improvements; out of
+129; wall ~640 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
+this run `chkint` and `chkbig` both pass (`chkint` compiles within the
+limit via statement chunking plus rustc parallel frontend and exits 0,
+with one diagnostic group mismatching from the 32-bit `char` sentinel
+limitation), `dnafight` compiles and runs after `varfunc` accessor
+parsing, and `chkerr` passes with all diagnostic groups reported
+correctly (verified standalone with 0 `***` lines).
+Earlier runs scored 83, 77, 70, 69 (final35/final37), 63 under load
+(final36, 8 compile_timeouts) and 59 in a three-host sharded Docker run
 (9 compile_timeouts): the eight large `chk*` compiles (`chkarr`, `chkbig`,
 `chkdb`, `chkflt`, `chkidx`, `chkint`, `chkset`, `chkstr`) starve each
 other at `-j 4` when the host is loaded, so those suites flip between
 pass and compile-timeout depending on machine load. Standalone, `chkbig`
 compiles in ~80 s and runs to completion with 0 diagnostics in ~47 s
-(just over the runner's 45 s runtime limit). Treat 59–83 as the observed
+(just over the runner's 45 s runtime limit). Treat 59–85 as the observed
 pass range depending on host load and code version.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
@@ -141,13 +142,13 @@ Reference comparison (`tools/compare_reference.py`) on deterministic official ex
 `printpi3`).
 
 Honest limitations for official examples (not hidden):
-* 26 of 28 `chk*.sd7` suites pass in the latest runner run. The
-  remaining two are `chkbig` (timeout: ~47 s runtime vs the 45 s limit
-  under load; passes standalone with 0 diagnostics) and `chk_all`
-  (needs the reference `s7` interpreter to self-host `s7c`). `chkint`
-  now compiles within the limit and exits 0 (one `ord(char)` group
-  still mismatches from the 32-bit `char` sentinel limitation).
-  `chkerr` passes with all diagnostic groups correct (see above).
+* 27 of 28 `chk*.sd7` suites pass in the latest runner run. The only
+  remaining failure is `chk_all` (needs the reference `s7` interpreter
+  to self-host `s7c`). `chkbig` is load-dependent (~47 s standalone
+  runtime vs the 45 s limit; passed in the latest run). `chkint` now
+  compiles within the limit and exits 0 (one `ord(char)` group still
+  mismatches from the 32-bit `char` sentinel limitation). `chkerr`
+  passes with all diagnostic groups correct (see above).
 * ~30 graphical/game programs call `draw.s7i`/`window.s7i` (`screen`, `openWindow`,
   `PRIMITIVE_WINDOW`, `black`, ...) and cannot run headless; those platform libs are not
   implemented.
