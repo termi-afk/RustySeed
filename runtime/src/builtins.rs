@@ -2160,6 +2160,84 @@ fn json_parse_from(toks: &mut JsonTok, symbol: String) -> RtResult<(Value, Strin
     }
 }
 
+/// Port of process.s7i commandPath: search the PATH search path for an
+/// executable regular file; "" if not found.
+fn command_path(command: &str) -> String {
+    fn is_executable_file(path: &std::path::Path) -> bool {
+        let md = match std::fs::metadata(path) {
+            Ok(m) => m,
+            Err(_) => return false,
+        };
+        if !md.is_file() {
+            return false;
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            md.permissions().mode() & 0o111 != 0
+        }
+        #[cfg(not(unix))]
+        {
+            true
+        }
+    }
+    if command.contains('/') {
+        let candidate = if command.starts_with('/') {
+            command.to_string()
+        } else {
+            let cwd = std::env::current_dir()
+                .map(|p| p.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            if cwd == "/" {
+                format!("/{}", command)
+            } else {
+                format!("{}/{}", cwd, command)
+            }
+        };
+        if is_executable_file(std::path::Path::new(&candidate)) {
+            candidate
+        } else {
+            String::new()
+        }
+    } else {
+        let path_var = std::env::var("PATH").unwrap_or_default();
+        for dir in path_var.split(':') {
+            if dir.is_empty() {
+                continue;
+            }
+            let candidate = format!("{}/{}", dir, command);
+            if is_executable_file(std::path::Path::new(&candidate)) {
+                return candidate;
+            }
+        }
+        String::new()
+    }
+}
+
+/// Runs a command synchronously and captures its stdout into an
+/// in-memory file held by the returned process struct (observable
+/// behaviour of startPipe/startProcess for read-to-EOF callers).
+fn process_run_capture(cmd: &str, params: &[String]) -> RtResult<Value> {
+    if cmd.is_empty() {
+        return Err(Signal::exn("FILE_ERROR"));
+    }
+    let out = std::process::Command::new(cmd)
+        .args(params)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|_| Signal::exn("FILE_ERROR"))?;
+    let text = String::from_utf8_lossy(&out.stdout).into_owned();
+    let file = io::open_stri_file(&text);
+    let code = out.status.code().unwrap_or(-1) as i64;
+    Ok(make_struct(
+        "process",
+        vec![
+            ("stdout_file", cell_new(file)),
+            ("exit_code", cell_new(Value::Int(code))),
+        ],
+    ))
+}
+
 fn builtin_read_json(args: &[Arg]) -> RtResult<Value> {
     need_args("readJson", args, 1)?;
     let first = val(args, 0)?;
@@ -4770,6 +4848,43 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             let cmd = as_str(&val(&args, 0)?)?;
             let mode = as_str(&val(&args, 1)?)?;
             Ok(io::open_pipe(&cmd, &mode))
+        }
+        "commandPath" => {
+            need_args(name, &args, 1)?;
+            let command = as_str(&val(&args, 0)?)?;
+            Ok(Value::Str(command_path(&command)))
+        }
+        "startPipe" | "startProcess" => {
+            need_args(name, &args, 1)?;
+            let (cmd, params) = if args.len() >= 2 {
+                let cmd = as_str(&val(&args, 0)?)?;
+                let parr = val(&args, 1)?;
+                let mut params: Vec<String> = Vec::new();
+                if let Value::Array(a) = parr {
+                    for c in a.borrow().elems.iter() {
+                        params.push(as_str(&c.borrow())?);
+                    }
+                }
+                (cmd, params)
+            } else {
+                let line = as_str(&val(&args, 0)?)?;
+                let mut it = line.split_whitespace();
+                let cmd = it.next().unwrap_or("").to_string();
+                (cmd, it.map(|s| s.to_string()).collect())
+            };
+            process_run_capture(&cmd, &params)
+        }
+        "childStdOut" => {
+            need_args(name, &args, 1)?;
+            let v = val(&args, 0)?;
+            match field_get(&v, "stdout_file") {
+                Ok(f) => Ok(f),
+                Err(_) => Err(Signal::exn("FILE_ERROR")),
+            }
+        }
+        "waitFor" => {
+            need_args(name, &args, 1)?;
+            Ok(Value::Void)
         }
         "getc" => {
             need_args(name, &args, 1)?;

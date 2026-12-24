@@ -1582,6 +1582,14 @@ class Codegen:
         if op == "times" and _cls(left) == "Name":
             # Typed array generator: ArrayType times value
             tname = _g(left, "name", "")
+            if tname in self.types.enums and self.lookup(tname) is None:
+                # EnumType times value: array over all enum ordinals.
+                cnt = len(self.types.enums.get(tname, []) or [])
+                if cnt > 0:
+                    rc = self.compile_expr(right)
+                    hint = self.elem_hint(self.infer_type(right))
+                    return (f"array_gen_range(v_int(0), v_int({cnt - 1}), {rc}, "
+                            f"{names.rs_str(hint)})?")
             decl = self.types.decls.get(tname)
             tref = _g(decl, "type") if decl is not None else None
             if tref is not None and _g(tref, "kind") == "array":
@@ -1746,6 +1754,10 @@ class Codegen:
             if gi is not None and self.lookup(bname) is None:
                 return f"read(&g.{gi.field})"
             if self.lookup(bname) is None and bname not in self.global_by_name:
+                if fname in ("first", "last") and bname in self.types.enums:
+                    vals = self.types.enums.get(bname, []) or []
+                    ordv = 0 if fname == "first" else max(0, len(vals) - 1)
+                    return f"Value::Enum({names.rs_str(bname)}.to_string(), {ordv})"
                 if fname == "value":
                     if bname in self.types.enums:
                         return f"Value::Enum({names.rs_str(bname)}.to_string(), 0)"

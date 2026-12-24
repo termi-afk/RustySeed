@@ -257,6 +257,10 @@ fn typed_attr(prefix: &str, attr: &str) -> RtResult<Value> {
             Ok(new_array_val(1, Vec::new(), if hint == "array" { "" } else { hint }))
         }
         (p, _) if p.starts_with("hash") => Ok(make_hash("", "")),
+        (p, a) if (a == "first" || a == "last") => match crate::ops::enum_len(p) {
+            Some(count) if count > 0 => Ok(enum_val(p, if a == "first" { 0 } else { count - 1 })),
+            _ => Err(fail(&format!("{}.{}", prefix, attr))),
+        },
         _ => Err(fail(&format!("{}.{}", prefix, attr))),
     }
 }
