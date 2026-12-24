@@ -81,6 +81,14 @@ pub fn enum_literal_name(name: &str, ord: i64) -> Option<String> {
     names.get(ord.max(0) as usize).map(|s| s.to_string())
 }
 
+pub fn enum_ord_of(name: &str, lit: &str) -> Option<i64> {
+    ENUM_REGISTRY.with(|r| {
+        r.borrow()
+            .get(name)
+            .and_then(|v| v.iter().position(|x| x == lit).map(|i| i as i64))
+    })
+}
+
 pub(crate) fn overflow() -> Signal {
     Signal::exn("OVERFLOW_ERROR")
 }
@@ -527,6 +535,76 @@ pub fn time_to_micros(v: &Value) -> Option<i64> {
     None
 }
 
+/// JSON representation of a jsonValue struct (str(jsonValue) in json.s7i).
+pub fn json_value_str(v: &Value) -> Option<String> {
+    let kind = crate::cells::json_struct_kind(v)?;
+    let get = |name: &str| crate::cells::field_get(v, name).ok();
+    Some(match kind.as_str() {
+        "jsonNull" => "null".to_string(),
+        "jsonBoolean" => match get("okay") {
+            Some(Value::Bool(true)) => "true".to_string(),
+            _ => "false".to_string(),
+        },
+        "jsonNumber" => match get("number") {
+            Some(Value::Str(s)) => s,
+            _ => String::new(),
+        },
+        "jsonString" => match get("stri") {
+            Some(Value::Str(s)) => {
+                let mut out = String::from("\"");
+                for c in s.chars() {
+                    out.push_str(&crate::builtins::literal_escape_char(c));
+                }
+                out.push('"');
+                out
+            }
+            _ => "\"\"".to_string(),
+        },
+        "jsonArray" => {
+            let mut out = String::from("[");
+            if let Some(Value::Array(a)) = get("elements") {
+                let b = a.borrow();
+                for (i, e) in b.elems.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    out.push_str(&json_value_str(&e.borrow()).unwrap_or_default());
+                }
+            }
+            out.push(']');
+            out
+        }
+        "jsonObject" => {
+            let mut out = String::from("{");
+            if let (Some(Value::Array(names)), Some(Value::Hash(h))) =
+                (get("elementNames"), get("elements"))
+            {
+                let hb = h.borrow();
+                let nb = names.borrow();
+                for (i, ncell) in nb.elems.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    if let Value::Str(name) = &*ncell.borrow() {
+                        out.push('"');
+                        for c in name.chars() {
+                            out.push_str(&crate::builtins::literal_escape_char(c));
+                        }
+                        out.push('"');
+                        out.push(':');
+                        if let Some(cell) = hb.map.get(&crate::value::HKey(Value::Str(name.clone()))) {
+                            out.push_str(&json_value_str(&cell.borrow()).unwrap_or_default());
+                        }
+                    }
+                }
+            }
+            out.push('}');
+            out
+        }
+        _ => return None,
+    })
+}
+
 pub fn value_to_string(v: &Value) -> String {
     match v {
         Value::Void => "empty".to_string(),
@@ -578,6 +656,12 @@ pub fn value_to_string(v: &Value) -> String {
             out
         }
         Value::Struct(s) => {
+            if let Some(nm) = crate::cells::type_value_name(v) {
+                return nm;
+            }
+            if let Some(js) = json_value_str(v) {
+                return js;
+            }
             let s = s.borrow();
             if s.type_name == "time" {
                 let get = |name: &str| -> i64 {
@@ -1142,7 +1226,11 @@ fn num_div(a: Value, b: Value) -> RtResult<Value> {
     }
     if let (Value::Int(x), Value::Int(y)) = (&a, &b) {
         if *y == 0 {
-            return Err(numeric_error());
+            // Seed7 rationals allow a zero denominator (1/0, 0/0).
+            return Ok(Value::Rational(BigRational::new_raw(
+                BigInt::from(*x),
+                BigInt::from(*y),
+            )));
         }
         return Ok(Value::Rational(BigRational::new(BigInt::from(*x), BigInt::from(*y))));
     }
@@ -1256,6 +1344,10 @@ fn set_compare(a: &Value, b: &Value, op: &str) -> RtResult<bool> {
 }
 
 fn contains_value(container: &Value, needle: &Value) -> RtResult<bool> {
+    if crate::cells::json_struct_kind(container).as_deref() == Some("jsonObject") {
+        let elems = crate::cells::field_get(container, "elements")?;
+        return contains_value(&elems, needle);
+    }
     match container {
         Value::Set(s) => Ok(s.borrow().items.contains(&SKey(needle.clone()))),
         Value::Hash(h) => Ok(h.borrow().map.contains_key(&HKey(needle.clone()))),

@@ -338,7 +338,8 @@ class Parser:
             # runtime-aware intrinsics in the backend.
             if (v == "const" and self.peek().kind == "id" and self.peek().value == "proc"
                     and self.peek_n(3).kind == "id"
-                    and str(self.peek_n(3).value).startswith("DECLARE_")):
+                    and str(self.peek_n(3).value).startswith("DECLARE_")
+                    and str(self.peek_n(3).value) != "DECLARE_CHECK_PARSE_JSON"):
                 self.skip_template_decl()
                 return
             # Generic template declaration with a single type parameter:

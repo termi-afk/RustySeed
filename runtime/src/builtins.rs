@@ -1853,6 +1853,1050 @@ fn builtin_toml(name: &str, args: &[Arg]) -> RtResult<Value> {
     }
 }
 
+// ------------------------------------------------------------ JSON scanner
+// Port of lib/scanjson.s7i over the TOML materialized cursor. The cursor
+// sits on the first character (stri[1] resp. bufferChar); on return it
+// sits on the character after the token.
+
+fn json_is_control(c: char) -> bool {
+    let o = c as u32;
+    o <= 31 || (127..=159).contains(&o)
+}
+
+fn json_string(cur: &mut TomlCursor) -> RtResult<String> {
+    let mut symbol = String::from("\"");
+    cur.pos += 1; // introducing quote
+    loop {
+        while let Some(c) = cur.cur() {
+            if c == '"' || c == '\\' || json_is_control(c) {
+                break;
+            }
+            symbol.push(c);
+            cur.pos += 1;
+        }
+        match cur.cur() {
+            None => return Err(range_error()),
+            Some(c) if json_is_control(c) => return Err(range_error()),
+            Some('\\') => {
+                cur.pos += 1;
+                match cur.cur() {
+                    Some(e @ ('"' | '\\' | '/')) => {
+                        symbol.push(e);
+                        cur.pos += 1;
+                    }
+                    Some('b') => { symbol.push('\u{8}'); cur.pos += 1; }
+                    Some('f') => { symbol.push('\u{c}'); cur.pos += 1; }
+                    Some('n') => { symbol.push('\n'); cur.pos += 1; }
+                    Some('r') => { symbol.push('\r'); cur.pos += 1; }
+                    Some('t') => { symbol.push('\t'); cur.pos += 1; }
+                    Some('u') => {
+                        // Need 4 hex digits after the 'u'.
+                        if cur.pos + 4 < cur.chars.len() {
+                            let hex: String = cur.chars[cur.pos + 1..cur.pos + 5].iter().collect();
+                            let v = i64::from_str_radix(&hex, 16).map_err(|_| range_error())?;
+                            if v < 0 || v > 0x10FFFF {
+                                return Err(range_error());
+                            }
+                            symbol.push(char::from_u32(v as u32).unwrap_or('\u{FFFE}'));
+                            cur.pos += 5;
+                        } else {
+                            return Err(range_error());
+                        }
+                    }
+                    _ => return Err(range_error()),
+                }
+            }
+            Some('"') => break,
+            Some(_) => unreachable!(),
+        }
+        if cur.cur() == Some('"') {
+            break;
+        }
+    }
+    symbol.push('"');
+    cur.pos += 1;
+    Ok(symbol)
+}
+
+fn json_number(cur: &mut TomlCursor) -> RtResult<String> {
+    let start = cur.pos;
+    if cur.cur() == Some('-') {
+        cur.pos += 1;
+    }
+    match cur.cur() {
+        Some(c) if c.is_ascii_digit() => {}
+        _ => return Err(range_error()),
+    }
+    if cur.cur() == Some('0') {
+        cur.pos += 1;
+    } else {
+        while matches!(cur.cur(), Some(c) if c.is_ascii_digit()) {
+            cur.pos += 1;
+        }
+    }
+    if cur.cur() == Some('.') {
+        cur.pos += 1;
+        if !matches!(cur.cur(), Some(c) if c.is_ascii_digit()) {
+            return Err(range_error());
+        }
+        while matches!(cur.cur(), Some(c) if c.is_ascii_digit()) {
+            cur.pos += 1;
+        }
+    }
+    if matches!(cur.cur(), Some('E' | 'e')) {
+        cur.pos += 1;
+        if matches!(cur.cur(), Some('+' | '-')) {
+            cur.pos += 1;
+        }
+        if !matches!(cur.cur(), Some(c) if c.is_ascii_digit()) {
+            return Err(range_error());
+        }
+        while matches!(cur.cur(), Some(c) if c.is_ascii_digit()) {
+            cur.pos += 1;
+        }
+    }
+    Ok(cur.chars[start..cur.pos].iter().collect())
+}
+
+fn json_symbol(cur: &mut TomlCursor) -> RtResult<String> {
+    while matches!(cur.cur(), Some(' ' | '\t' | '\n' | '\r')) {
+        cur.pos += 1;
+    }
+    match cur.cur() {
+        None => Ok(String::new()),
+        Some(c) if c.is_ascii_alphabetic() => {
+            let start = cur.pos;
+            while matches!(cur.cur(), Some(ch) if ch.is_ascii_alphanumeric() || ch == '_') {
+                cur.pos += 1;
+            }
+            Ok(cur.chars[start..cur.pos].iter().collect())
+        }
+        Some(c @ (',' | ':' | '(' | ')' | '[' | ']' | '{' | '}')) => {
+            cur.pos += 1;
+            Ok(c.to_string())
+        }
+        Some(c) if c.is_ascii_digit() || c == '-' => json_number(cur),
+        Some('"') => json_string(cur),
+        Some(_) => Err(range_error()),
+    }
+}
+
+fn builtin_json(name: &str, args: &[Arg]) -> RtResult<Value> {
+    need_args(name, args, 1)?;
+    let (mut cur, sync) = toml_materialize(args)?;
+    let result = match name {
+        "getJsonString" => json_string(&mut cur),
+        "getJsonNumber" => json_number(&mut cur),
+        "getJsonSymbol" => json_symbol(&mut cur),
+        _ => Err(Signal::exn(&format!("UNKNOWN_BUILTIN:{}", name))),
+    };
+    match result {
+        Ok(symbol) => {
+            toml_sync_back(&cur, &sync)?;
+            Ok(Value::Str(symbol))
+        }
+        Err(e) => Err(e),
+    }
+}
+
+// ------------------------------------------------------------ JSON DOM
+// Port of lib/json.s7i (jsonValue interface and implementations) over
+// struct values: jsonNull / jsonBoolean / jsonNumber / jsonString /
+// jsonArray / jsonObject, mirroring the reference struct fields.
+
+fn json_illegal() -> Signal {
+    Signal::exn("ILLEGAL_ACTION")
+}
+
+fn json_make_null() -> Value {
+    make_struct("jsonNull", vec![])
+}
+
+fn json_make_bool(b: bool) -> Value {
+    make_struct("jsonBoolean", vec![("okay", cell_new(Value::Bool(b)))])
+}
+
+fn json_make_number(raw: String) -> Value {
+    make_struct("jsonNumber", vec![("number", cell_new(Value::Str(raw)))])
+}
+
+fn json_make_string(s: String) -> Value {
+    make_struct("jsonString", vec![("stri", cell_new(Value::Str(s)))])
+}
+
+fn json_make_array(elems: Vec<Value>) -> Value {
+    let arr = new_array_val(1, elems, "jsonValue");
+    make_struct("jsonArray", vec![("elements", cell_new(arr))])
+}
+
+fn json_make_object(names: Vec<String>, pairs: Vec<(String, Value)>) -> Value {
+    let hash = make_hash("string", "jsonValue");
+    if let Value::Hash(h) = &hash {
+        let mut b = h.borrow_mut();
+        for (k, v) in pairs {
+            b.map.insert(
+                HKey(Value::Str(k)),
+                Rc::new(RefCell::new(deep_clone(&v))),
+            );
+        }
+    }
+    let name_arr = new_array_val(1, names.into_iter().map(Value::Str).collect(), "string");
+    make_struct("jsonObject", vec![
+        ("elementNames", cell_new(name_arr)),
+        ("elements", cell_new(hash)),
+    ])
+}
+
+fn json_number_type_name(raw: &str) -> RtResult<&'static str> {
+    let digits = raw.strip_prefix('-').unwrap_or(raw);
+    if !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()) {
+        if raw.parse::<i64>().is_ok() {
+            return Ok("integer");
+        }
+        return Ok("bigInteger");
+    }
+    if parse_float_strict_pub(raw).is_ok() {
+        return Ok("float");
+    }
+    Err(range_error())
+}
+
+fn json_field_str(v: &Value, name: &str) -> RtResult<String> {
+    match field_get(v, name)? {
+        Value::Str(s) => Ok(s),
+        _ => Err(type_error()),
+    }
+}
+
+struct JsonTok<'a> {
+    cur: &'a mut TomlCursor,
+    pending: Option<String>,
+}
+
+impl<'a> JsonTok<'a> {
+    fn next_sym(&mut self) -> RtResult<String> {
+        match self.pending.take() {
+            Some(s) => Ok(s),
+            None => json_symbol(self.cur),
+        }
+    }
+}
+
+fn json_stri_inner(token: &str) -> String {
+    token
+        .strip_prefix('"')
+        .and_then(|t| t.strip_suffix('"'))
+        .unwrap_or(token)
+        .to_string()
+}
+
+/// Parses a value whose first token is `symbol`; returns the value and
+/// the first symbol after it (mirrors readJson(inFile, symbol)).
+fn json_parse_from(toks: &mut JsonTok, symbol: String) -> RtResult<(Value, String)> {
+    if symbol == "{" {
+        let mut names: Vec<String> = Vec::new();
+        let mut pairs: Vec<(String, Value)> = Vec::new();
+        let mut sym = toks.next_sym()?;
+        if sym != "}" {
+            loop {
+                if !sym.starts_with('"') {
+                    return Err(range_error());
+                }
+                let name = json_stri_inner(&sym);
+                if toks.next_sym()? != ":" {
+                    return Err(range_error());
+                }
+                let first = toks.next_sym()?;
+                let (val, after) = json_parse_from(toks, first)?;
+                names.push(name.clone());
+                pairs.push((name, val));
+                sym = after;
+                if sym == "}" {
+                    break;
+                }
+                if sym != "," {
+                    return Err(range_error());
+                }
+                sym = toks.next_sym()?;
+            }
+        }
+        let after = toks.next_sym()?;
+        Ok((json_make_object(names, pairs), after))
+    } else if symbol == "[" {
+        let mut elems: Vec<Value> = Vec::new();
+        let mut sym = toks.next_sym()?;
+        if sym != "]" {
+            loop {
+                let (val, after) = json_parse_from(toks, sym)?;
+                elems.push(val);
+                sym = after;
+                if sym == "]" {
+                    break;
+                }
+                if sym != "," {
+                    return Err(range_error());
+                }
+                sym = toks.next_sym()?;
+            }
+        }
+        let after = toks.next_sym()?;
+        Ok((json_make_array(elems), after))
+    } else if symbol.starts_with('"') {
+        let after = toks.next_sym()?;
+        Ok((json_make_string(json_stri_inner(&symbol)), after))
+    } else if symbol == "null" {
+        let after = toks.next_sym()?;
+        Ok((json_make_null(), after))
+    } else if symbol == "true" || symbol == "false" {
+        let after = toks.next_sym()?;
+        Ok((json_make_bool(symbol == "true"), after))
+    } else if !symbol.is_empty()
+        && (symbol.as_bytes()[0].is_ascii_digit() || symbol.as_bytes()[0] == b'-')
+    {
+        let after = toks.next_sym()?;
+        Ok((json_make_number(symbol), after))
+    } else {
+        Err(range_error())
+    }
+}
+
+fn builtin_read_json(args: &[Arg]) -> RtResult<Value> {
+    need_args("readJson", args, 1)?;
+    let first = val(args, 0)?;
+    if args.len() < 2 {
+        if let Value::Str(s) = &first {
+            let mut cur = TomlCursor { chars: s.chars().collect(), pos: 0 };
+            let mut toks = JsonTok { cur: &mut cur, pending: None };
+            let sym = toks.next_sym()?;
+            let (v, _) = json_parse_from(&mut toks, sym)?;
+            return Ok(v);
+        }
+    }
+    let (mut cur, sync) = toml_materialize(args)?;
+    let pending = if args.len() >= 2 {
+        Some(as_str(&val(args, 1)?)?)
+    } else {
+        None
+    };
+    let mut toks = JsonTok { cur: &mut cur, pending };
+    let sym = toks.next_sym()?;
+    let (v, after) = json_parse_from(&mut toks, sym)?;
+    if args.len() >= 2 {
+        let cell = cell_arg(args, 1)?;
+        set(cell, Value::Str(after));
+    }
+    toml_sync_back(&cur, &sync)?;
+    Ok(v)
+}
+
+fn builtin_json_value(args: &[Arg]) -> RtResult<Value> {
+    need_args("jsonValue", args, 1)?;
+    match val(args, 0)? {
+        Value::Void => Ok(json_make_null()),
+        Value::File(f) => {
+            // NULL symbol parameter arrives as the null file constant.
+            if matches!(f.borrow().kind, io::FileKind::Null) {
+                Ok(json_make_null())
+            } else {
+                Err(type_error())
+            }
+        }
+        Value::Bool(b) => Ok(json_make_bool(b)),
+        Value::Int(n) => Ok(json_make_number(n.to_string())),
+        Value::BigInt(b) => Ok(json_make_number(b.to_string())),
+        Value::Float(f) => Ok(json_make_number(float_to_str(f))),
+        Value::Str(s) => Ok(json_make_string(s)),
+        Value::Array(a) => {
+            let elems: Vec<Value> = a
+                .borrow()
+                .elems
+                .iter()
+                .map(|c| deep_clone(&c.borrow()))
+                .collect();
+            Ok(json_make_array(elems))
+        }
+        v if json_struct_kind(&v).is_some() => Ok(v),
+        _ => Err(type_error()),
+    }
+}
+
+fn json_category_of(v: &Value) -> RtResult<Value> {
+    let ord = match json_struct_kind(v).as_deref() {
+        Some("jsonNull") => 0,
+        Some("jsonBoolean") => 1,
+        Some("jsonNumber") => 2,
+        Some("jsonString") => 3,
+        Some("jsonArray") => 4,
+        Some("jsonObject") => 5,
+        _ => return Err(json_illegal()),
+    };
+    Ok(Value::Enum("jsonCategory".to_string(), ord))
+}
+
+fn builtin_type_of(args: &[Arg]) -> RtResult<Value> {
+    need_args("type", args, 1)?;
+    let v = val(args, 0)?;
+    if let Some(kind) = json_struct_kind(&v) {
+        let name = match kind.as_str() {
+            "jsonNull" => "void".to_string(),
+            "jsonBoolean" => "boolean".to_string(),
+            "jsonNumber" => json_number_type_name(&json_field_str(&v, "number")?)?.to_string(),
+            "jsonString" => "string".to_string(),
+            "jsonArray" => "jsonValueArray".to_string(),
+            "jsonObject" => "jsonValueMap".to_string(),
+            _ => return Err(json_illegal()),
+        };
+        return Ok(make_type_value(&name));
+    }
+    let name: String = match &v {
+        Value::Void => "void".into(),
+        Value::Bool(_) => "boolean".into(),
+        Value::Int(_) => "integer".into(),
+        Value::BigInt(_) => "bigInteger".into(),
+        Value::Float(_) => "float".into(),
+        Value::Char(_) => "char".into(),
+        Value::Str(_) => "string".into(),
+        Value::Rational(_) => "rational".into(),
+        Value::Complex { .. } => "complex".into(),
+        Value::Bin64(_) => "bin64".into(),
+        Value::Bin32(_) => "bin32".into(),
+        Value::Array(a) => {
+            let hint = a.borrow().hint.clone();
+            if hint.is_empty() || hint == "?" {
+                "array".into()
+            } else {
+                format!("array {}", hint)
+            }
+        }
+        Value::Hash(h) => {
+            let b = h.borrow();
+            format!("hash [{}] {}", b.key_hint, b.val_hint)
+        }
+        Value::Set(s) => {
+            if s.borrow().bit {
+                "bitset".into()
+            } else {
+                "set of integer".into()
+            }
+        }
+        Value::Struct(st) => {
+            if type_value_name(&v).is_some() {
+                "type".into()
+            } else {
+                st.borrow().type_name.clone()
+            }
+        }
+        Value::Enum(t, _) => t.clone(),
+        Value::File(_) => "file".into(),
+    };
+    Ok(make_type_value(&name))
+}
+
+// ------------------------------------------------------------ JSON serde
+// Runtime port of lib/json_serde.s7i: typed parseJson/fromJson driven by
+// a type descriptor string ("array string", "enum:directionType",
+// "struct:Foo(name:string,...)", ...) and value-driven toJson.
+
+#[derive(Clone, Debug)]
+enum JsonDesc {
+    Scalar(String),
+    Array(Box<JsonDesc>),
+    Hash(Box<JsonDesc>, Box<JsonDesc>),
+    Set(Box<JsonDesc>),
+    Enum(String),
+    Struct(String, Vec<(String, JsonDesc)>),
+}
+
+fn json_desc_ident(chars: &[char], pos: &mut usize) -> String {
+    let start = *pos;
+    while *pos < chars.len() && (chars[*pos].is_alphanumeric() || chars[*pos] == '_') {
+        *pos += 1;
+    }
+    chars[start..*pos].iter().collect()
+}
+
+fn json_desc_at(chars: &[char], pos: &mut usize) -> JsonDesc {
+    let rest: String = chars[*pos..].iter().collect();
+    if let Some(r) = rest.strip_prefix("array ") {
+        *pos += 6;
+        let _ = r;
+        return JsonDesc::Array(Box::new(json_desc_at(chars, pos)));
+    }
+    if rest.starts_with("hash [") {
+        let close = rest.find(']').unwrap_or(rest.len());
+        let key_text = &rest[6..close];
+        let key = parse_json_desc(key_text);
+        *pos += close + 2; // skip "] "
+        let val = json_desc_at(chars, pos);
+        return JsonDesc::Hash(Box::new(key), Box::new(val));
+    }
+    if let Some(_) = rest.strip_prefix("set of ") {
+        *pos += 7;
+        return JsonDesc::Set(Box::new(json_desc_at(chars, pos)));
+    }
+    if rest.starts_with("enum:") {
+        *pos += 5;
+        let name = json_desc_ident(chars, pos);
+        return JsonDesc::Enum(name);
+    }
+    if rest.starts_with("struct:") {
+        *pos += 7;
+        let name = json_desc_ident(chars, pos);
+        let mut fields = Vec::new();
+        if chars.get(*pos) == Some(&'(') {
+            *pos += 1;
+            if chars.get(*pos) != Some(&')') {
+                loop {
+                    let fname = json_desc_ident(chars, pos);
+                    if chars.get(*pos) == Some(&':') {
+                        *pos += 1;
+                    }
+                    let fdesc = json_desc_at(chars, pos);
+                    fields.push((fname, fdesc));
+                    if chars.get(*pos) == Some(&',') {
+                        *pos += 1;
+                        continue;
+                    }
+                    break;
+                }
+            }
+            if chars.get(*pos) == Some(&')') {
+                *pos += 1;
+            }
+        }
+        return JsonDesc::Struct(name, fields);
+    }
+    JsonDesc::Scalar(json_desc_ident(chars, pos))
+}
+
+fn parse_json_desc(s: &str) -> JsonDesc {
+    let chars: Vec<char> = s.chars().collect();
+    let mut pos = 0usize;
+    json_desc_at(&chars, &mut pos)
+}
+
+fn json_desc_hint(d: &JsonDesc) -> String {
+    match d {
+        JsonDesc::Scalar(n) => n.clone(),
+        JsonDesc::Array(_) => "array".to_string(),
+        JsonDesc::Hash(_, _) => "hash".to_string(),
+        JsonDesc::Set(_) => "set".to_string(),
+        JsonDesc::Enum(n) => n.clone(),
+        JsonDesc::Struct(n, _) => n.clone(),
+    }
+}
+
+fn json_default_for_desc(d: &JsonDesc) -> Value {
+    match d {
+        JsonDesc::Scalar(name) => match name.as_str() {
+            "string" | "bstring" => Value::Str(String::new()),
+            "char" => Value::Char(' '),
+            "boolean" => Value::Bool(false),
+            "float" | "flt" => Value::Float(0.0),
+            "bigInteger" => Value::BigInt(BigInt::from(0)),
+            "rational" => Value::Rational(BigRational::from_integer(BigInt::from(0))),
+            "bigRational" => Value::Rational(BigRational::from_integer(BigInt::from(0))),
+            "complex" => Value::Complex { re: 0.0, im: 0.0 },
+            "bitset" => new_set_val(true),
+            _ => Value::Int(0),
+        },
+        JsonDesc::Array(elem) => new_array_val(1, Vec::new(), &json_desc_hint(elem)),
+        JsonDesc::Hash(k, v) => make_hash(&json_desc_hint(k), &json_desc_hint(v)),
+        JsonDesc::Set(elem) => {
+            let bit = matches!(elem.as_ref(), JsonDesc::Scalar(n) if n == "integer");
+            new_set_val(bit)
+        }
+        JsonDesc::Enum(name) => Value::Enum(name.clone(), 0),
+        JsonDesc::Struct(name, fields) => make_struct(
+            name,
+            fields
+                .iter()
+                .map(|(f, fd)| (f.as_str(), cell_new(json_default_for_desc(fd))))
+                .collect(),
+        ),
+    }
+}
+
+fn json_scalar_text(symbol: &str) -> String {
+    if symbol.len() >= 2 && symbol.starts_with('"') && symbol.ends_with('"') {
+        json_stri_inner(symbol)
+    } else {
+        symbol.to_string()
+    }
+}
+
+fn json_convert_scalar(text: &str, name: &str) -> RtResult<Value> {
+    match name {
+        "string" | "bstring" => Ok(Value::Str(text.to_string())),
+        "char" => {
+            let mut it = text.chars();
+            match (it.next(), it.next()) {
+                (Some(c), None) => Ok(Value::Char(c)),
+                _ => Err(range_error()),
+            }
+        }
+        "integer" => Ok(Value::Int(parse_i64_base(text, 10)?)),
+        "bigInteger" => Ok(Value::BigInt(parse_bigint_base(text, 10)?)),
+        "float" | "flt" => Ok(Value::Float(parse_float_strict_pub(text)?)),
+        "boolean" => match text.to_uppercase().as_str() {
+            "TRUE" => Ok(Value::Bool(true)),
+            "FALSE" => Ok(Value::Bool(false)),
+            _ => Err(range_error()),
+        },
+        _ => Ok(Value::Int(parse_i64_base(text, 10)?)),
+    }
+}
+
+fn json_rational_from_parts(num: &Value, den: &Value, big: bool) -> RtResult<Value> {
+    let n = match num {
+        Value::Int(x) => BigInt::from(*x),
+        Value::BigInt(x) => x.clone(),
+        _ => return Err(range_error()),
+    };
+    let d = match den {
+        Value::Int(x) => BigInt::from(*x),
+        Value::BigInt(x) => x.clone(),
+        _ => return Err(range_error()),
+    };
+    let _ = big;
+    if d.is_zero() {
+        Ok(Value::Rational(BigRational::new_raw(n, d)))
+    } else {
+        Ok(Value::Rational(BigRational::new(n, d)))
+    }
+}
+
+/// Parses one typed JSON value; `symbol` is its first token. Returns the
+/// value and the first symbol after it (reference symbol threading).
+fn json_parse_typed(toks: &mut JsonTok, symbol: String, desc: &JsonDesc) -> RtResult<(Value, String)> {
+    match desc {
+        JsonDesc::Scalar(name) if name == "rational" || name == "bigRational" => {
+            let big = name == "bigRational";
+            let num_desc = JsonDesc::Scalar(if big { "bigInteger".into() } else { "integer".into() });
+            let fields = vec![
+                ("numerator".to_string(), num_desc.clone()),
+                ("denominator".to_string(), num_desc),
+            ];
+            let (obj, after) = json_parse_struct_fields(toks, symbol, "rational", &fields)?;
+            let num = field_get(&obj, "numerator").unwrap_or(Value::Int(0));
+            let den = field_get(&obj, "denominator").unwrap_or(Value::Int(0));
+            Ok((json_rational_from_parts(&num, &den, big)?, after))
+        }
+        JsonDesc::Scalar(name) if name == "complex" => {
+            let fields = vec![
+                ("re".to_string(), JsonDesc::Scalar("float".into())),
+                ("im".to_string(), JsonDesc::Scalar("float".into())),
+            ];
+            let (obj, after) = json_parse_struct_fields(toks, symbol, "complex", &fields)?;
+            let re = match field_get(&obj, "re") {
+                Ok(Value::Float(f)) => f,
+                _ => 0.0,
+            };
+            let im = match field_get(&obj, "im") {
+                Ok(Value::Float(f)) => f,
+                _ => 0.0,
+            };
+            Ok((Value::Complex { re, im }, after))
+        }
+        JsonDesc::Scalar(name) if name == "bitset" => {
+            let set_desc = JsonDesc::Set(Box::new(JsonDesc::Scalar("integer".into())));
+            let (v, after) = json_parse_typed(toks, symbol, &set_desc)?;
+            Ok((v, after))
+        }
+        JsonDesc::Scalar(name) => {
+            let text = json_scalar_text(&symbol);
+            let v = json_convert_scalar(&text, name)?;
+            let after = toks.next_sym()?;
+            Ok((v, after))
+        }
+        JsonDesc::Enum(ename) => {
+            let ord: i64 = if symbol.len() >= 2 && symbol.starts_with('"') && symbol.ends_with('"') {
+                let inner = json_stri_inner(&symbol);
+                enum_ord_of(ename, &inner).ok_or_else(range_error)?
+            } else {
+                let n = parse_i64_base(&symbol, 10)?;
+                if let Some(count) = enum_len(ename) {
+                    if n < 0 || n >= count {
+                        return Err(range_error());
+                    }
+                } else if n < 0 {
+                    return Err(range_error());
+                }
+                n
+            };
+            let after = toks.next_sym()?;
+            Ok((Value::Enum(ename.clone(), ord), after))
+        }
+        JsonDesc::Array(elem) => {
+            if symbol != "[" {
+                return Err(range_error());
+            }
+            let mut vals: Vec<Value> = Vec::new();
+            let mut sym = toks.next_sym()?;
+            if sym != "]" {
+                loop {
+                    let (v, after) = json_parse_typed(toks, sym, elem)?;
+                    vals.push(v);
+                    sym = after;
+                    if sym == "]" {
+                        break;
+                    }
+                    if sym != "," {
+                        return Err(range_error());
+                    }
+                    sym = toks.next_sym()?;
+                }
+            }
+            let after = toks.next_sym()?;
+            Ok((new_array_val(1, vals, &json_desc_hint(elem)), after))
+        }
+        JsonDesc::Set(elem) => {
+            if symbol != "[" {
+                return Err(range_error());
+            }
+            let bit = matches!(elem.as_ref(), JsonDesc::Scalar(n) if n == "integer");
+            let set = new_set_val(bit);
+            let mut sym = toks.next_sym()?;
+            if sym != "]" {
+                loop {
+                    let (v, after) = json_parse_typed(toks, sym, elem)?;
+                    if let Value::Set(s) = &set {
+                        s.borrow_mut().items.insert(SKey(v));
+                    }
+                    sym = after;
+                    if sym == "]" {
+                        break;
+                    }
+                    if sym != "," {
+                        return Err(range_error());
+                    }
+                    sym = toks.next_sym()?;
+                }
+            }
+            let after = toks.next_sym()?;
+            Ok((set, after))
+        }
+        JsonDesc::Hash(kdesc, vdesc) => {
+            if symbol != "{" {
+                return Err(range_error());
+            }
+            let hash = make_hash(&json_desc_hint(kdesc), &json_desc_hint(vdesc));
+            let mut sym = toks.next_sym()?;
+            if sym != "}" {
+                loop {
+                    if !(sym.len() >= 2 && sym.starts_with('"') && sym.ends_with('"')) {
+                        return Err(range_error());
+                    }
+                    let key_text = json_stri_inner(&sym);
+                    let key = match kdesc.as_ref() {
+                        JsonDesc::Scalar(n) => json_convert_scalar(&key_text, n)?,
+                        _ => Value::Str(key_text),
+                    };
+                    if toks.next_sym()? != ":" {
+                        return Err(range_error());
+                    }
+                    let first = toks.next_sym()?;
+                    let (v, after) = json_parse_typed(toks, first, vdesc)?;
+                    if let Value::Hash(h) = &hash {
+                        h.borrow_mut()
+                            .map
+                            .insert(HKey(key), Rc::new(RefCell::new(deep_clone(&v))));
+                    }
+                    sym = after;
+                    if sym == "}" {
+                        break;
+                    }
+                    if sym != "," {
+                        return Err(range_error());
+                    }
+                    sym = toks.next_sym()?;
+                }
+            }
+            let after = toks.next_sym()?;
+            Ok((hash, after))
+        }
+        JsonDesc::Struct(name, fields) => json_parse_struct_fields(toks, symbol, name, fields),
+    }
+}
+
+const JSON_KEYWORDS: &[&str] = &[
+    "for", "while", "func", "proc", "var", "const", "if", "then", "else",
+    "end", "do", "range", "to", "downto", "repeat", "until", "case", "of",
+    "when", "otherwise", "return", "in", "is", "type", "struct", "enum",
+];
+
+fn json_parse_struct_fields(
+    toks: &mut JsonTok,
+    symbol: String,
+    type_name: &str,
+    fields: &[(String, JsonDesc)],
+) -> RtResult<(Value, String)> {
+    if symbol != "{" {
+        return Err(range_error());
+    }
+    let obj = make_struct(
+        type_name,
+        fields
+            .iter()
+            .map(|(f, fd)| (f.as_str(), cell_new(json_default_for_desc(fd))))
+            .collect::<Vec<_>>(),
+    );
+    let mut sym = toks.next_sym()?;
+    if sym != "}" {
+        loop {
+            if !(sym.len() >= 2 && sym.starts_with('"') && sym.ends_with('"')) {
+                return Err(range_error());
+            }
+            let key = json_stri_inner(&sym);
+            if toks.next_sym()? != ":" {
+                return Err(range_error());
+            }
+            let first = toks.next_sym()?;
+            // Resolve the JSON name to a struct field.
+            let mut field_desc: Option<&JsonDesc> = None;
+            let mut field_name: Option<String> = None;
+            if let Some(mapped) = json_field_for_name(type_name, &key) {
+                for (fname, fdesc) in fields {
+                    if *fname == mapped {
+                        field_name = Some(fname.clone());
+                        field_desc = Some(fdesc);
+                        break;
+                    }
+                }
+            }
+            for (fname, fdesc) in fields {
+                if *fname == key {
+                    field_name = Some(fname.clone());
+                    field_desc = Some(fdesc);
+                    break;
+                }
+            }
+            if field_name.is_none() && JSON_KEYWORDS.contains(&key.as_str()) {
+                // Seed7 keywords cannot be field names; user mapping
+                // functions rename them (conventionally to "name").
+                for (fname, fdesc) in fields {
+                    if fname == "name" {
+                        field_name = Some(fname.clone());
+                        field_desc = Some(fdesc);
+                        break;
+                    }
+                }
+            }
+            let desc = field_desc.cloned().unwrap_or(JsonDesc::Scalar("string".into()));
+            let (v, after) = json_parse_typed(toks, first, &desc)?;
+            if let (Some(fname), Some(fdesc)) = (&field_name, &field_desc) {
+                let _ = fdesc;
+                if let Value::Struct(st) = &obj {
+                    let mut b = st.borrow_mut();
+                    for (n, c) in b.fields.iter_mut() {
+                        if n == fname {
+                            *c.borrow_mut() = deep_clone(&v);
+                        }
+                    }
+                }
+            }
+            sym = after;
+            if sym == "}" {
+                break;
+            }
+            if sym != "," {
+                return Err(range_error());
+            }
+            sym = toks.next_sym()?;
+        }
+    }
+    let after = toks.next_sym()?;
+    Ok((obj, after))
+}
+
+fn json_desc_of_arg(a: &Arg) -> RtResult<JsonDesc> {
+    match a.read() {
+        Value::Str(s) => Ok(parse_json_desc(&s)),
+        v => match type_value_name(&v) {
+            Some(name) => Ok(parse_json_desc(&name)),
+            None => Err(type_error()),
+        },
+    }
+}
+
+fn builtin_parse_json(args: &[Arg]) -> RtResult<Value> {
+    need_args("parseJson", args, 3)?;
+    let desc = json_desc_of_arg(&args[2])?;
+    let initial = as_str(&val(args, 0)?)?;
+    let (mut cur, sync) = toml_materialize(&args[1..2])?;
+    let mut toks = JsonTok { cur: &mut cur, pending: Some(initial) };
+    let first = toks.next_sym()?;
+    let (v, after) = json_parse_typed(&mut toks, first, &desc)?;
+    let cell = cell_arg(args, 0)?;
+    set(cell, Value::Str(after));
+    toml_sync_back(&cur, &sync)?;
+    // Struct results lose their type name in the field-helper above;
+    // restore it for user structs.
+    Ok(json_fix_struct_type(v, &desc))
+}
+
+fn json_fix_struct_type(v: Value, desc: &JsonDesc) -> Value {
+    if let JsonDesc::Struct(name, _) = desc {
+        if let Value::Struct(st) = &v {
+            st.borrow_mut().type_name = name.clone();
+        }
+    }
+    v
+}
+
+fn builtin_from_json(args: &[Arg]) -> RtResult<Value> {
+    need_args("fromJson", args, 2)?;
+    let desc = json_desc_of_arg(&args[1])?;
+    let s = as_str(&val(args, 0)?)?;
+    let mut cur = TomlCursor { chars: s.chars().collect(), pos: 0 };
+    let mut toks = JsonTok { cur: &mut cur, pending: None };
+    let first = toks.next_sym()?;
+    let (v, after) = json_parse_typed(&mut toks, first, &desc)?;
+    if !after.is_empty() {
+        return Err(range_error());
+    }
+    Ok(json_fix_struct_type(v, &desc))
+}
+
+fn json_escape_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '/' => out.push_str("\\/"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if json_is_control(c) => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn json_to_json_str(v: &Value) -> String {
+    match v {
+        Value::Void => "null".to_string(),
+        Value::Bool(b) => if *b { "true" } else { "false" }.to_string(),
+        Value::Int(n) => n.to_string(),
+        Value::BigInt(b) => b.to_string(),
+        Value::Float(f) => float_to_str(*f),
+        Value::Char(c) => json_escape_string(&c.to_string()),
+        Value::Str(s) => json_escape_string(s),
+        Value::Enum(_, o) => o.to_string(),
+        Value::Rational(r) => format!(
+            "{{\"numerator\":{},\"denominator\":{}}}",
+            r.numer(),
+            r.denom()
+        ),
+        Value::Complex { re, im } => format!(
+            "{{\"re\":{},\"im\":{}}}",
+            float_to_str(*re),
+            float_to_str(*im)
+        ),
+        Value::Array(a) => {
+            let b = a.borrow();
+            let mut out = String::from("[");
+            for (i, e) in b.elems.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&json_to_json_str(&e.borrow()));
+            }
+            out.push(']');
+            out
+        }
+        Value::Hash(h) => {
+            let b = h.borrow();
+            let mut pairs: Vec<(String, Value)> = b
+                .map
+                .iter()
+                .map(|(k, c)| (value_to_string(&k.0), deep_clone(&c.borrow())))
+                .collect();
+            pairs.sort_by(|x, y| x.0.cmp(&y.0));
+            let mut out = String::from("{");
+            for (i, (k, val)) in pairs.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&json_escape_string(k));
+                out.push(':');
+                out.push_str(&json_to_json_str(val));
+            }
+            out.push('}');
+            out
+        }
+        Value::Set(s) => {
+            let b = s.borrow();
+            let mut out = String::from("[");
+            for (i, k) in b.items.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&json_to_json_str(&k.0));
+            }
+            out.push(']');
+            out
+        }
+        Value::Struct(st) => {
+            if let Some(js) = json_value_str(v) {
+                return js;
+            }
+            let b = st.borrow();
+            let struct_type = b.type_name.clone();
+            let mut out = String::from("{");
+            for (i, (n, c)) in b.fields.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                let jname = json_name_for_field(&struct_type, n);
+                out.push_str(&json_escape_string(&jname));
+                out.push(':');
+                out.push_str(&json_to_json_str(&c.borrow()));
+            }
+            out.push('}');
+            out
+        }
+        _ => value_to_string(v),
+    }
+}
+
+fn builtin_elements(args: &[Arg]) -> RtResult<Value> {
+    need_args("elements", args, 1)?;
+    let v = val(args, 0)?;
+    let tname = type_value_name(&v)
+        .or_else(|| match &v {
+            Value::Str(s) => Some(s.clone()),
+            _ => None,
+        })
+        .unwrap_or_default();
+    let fields: Vec<(&str, &str)> = match tname.as_str() {
+        "rational" => vec![("numerator", "integer"), ("denominator", "integer")],
+        "bigRational" => vec![("numerator", "bigInteger"), ("denominator", "bigInteger")],
+        "complex" => vec![("re", "float"), ("im", "float")],
+        "duration" => vec![
+            ("day", "integer"),
+            ("hour", "integer"),
+            ("minute", "integer"),
+            ("second", "integer"),
+            ("micro_second", "integer"),
+        ],
+        "null_file" => vec![("bufferChar", "char")],
+        _ => return Err(json_illegal()),
+    };
+    let elems: Vec<Value> = fields
+        .iter()
+        .map(|(n, t)| make_struct_element(n, t))
+        .collect();
+    Ok(new_array_val(1, elems, "structElement"))
+}
+
 fn utf8_from_bytes_permissive(bytes: &[u8]) -> RtResult<String> {
     // Mirrors Seed7 stri8_to_stri: accepts overlong encodings and
     // unpaired surrogate halves; invalid sequences raise RANGE_ERROR.
@@ -2690,6 +3734,18 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         }
         "str" | "string" => {
             need_args(name, &args, 1)?;
+            if args.len() < 2 {
+                let v0 = val(&args, 0)?;
+                if let Some(kind) = json_struct_kind(&v0) {
+                    if name == "str" {
+                        return Ok(Value::Str(json_value_str(&v0).unwrap_or_default()));
+                    }
+                    if kind == "jsonString" {
+                        return Ok(Value::Str(json_field_str(&v0, "stri")?));
+                    }
+                    return Err(json_illegal());
+                }
+            }
             if args.len() >= 2 {
                 let sel = val(&args, 0)?;
                 if let Value::Enum(ref ename, _) = sel {
@@ -2819,6 +3875,12 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         "boolean" => {
             need_args(name, &args, 1)?;
             let v = val(&args, 0)?;
+            if let Some(kind) = json_struct_kind(&v) {
+                if kind == "jsonBoolean" {
+                    return Ok(Value::Bool(matches!(field_get(&v, "okay")?, Value::Bool(true))));
+                }
+                return Err(json_illegal());
+            }
             match v {
                 Value::Bool(b) => Ok(Value::Bool(b)),
                 Value::Int(n) => match n {
@@ -3306,6 +4368,10 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             }
         }
         "empty" => {
+            if args.is_empty() {
+                // Bare `empty` constant (void value).
+                return Ok(Value::Void);
+            }
             need_args(name, &args, 1)?;
             let v = val(&args, 0)?;
             let b = match &v {
@@ -3384,6 +4450,75 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         | "getTomlLiteralString" | "getTomlMultiLineLiteralString" | "getTomlString"
         | "getTomlInteger" | "getTomlNumberOrDate" | "getTomlName"
         | "skipTomlSpaceTabNlAndComments" => builtin_toml(name, &args),
+        "getJsonString" | "getJsonNumber" | "getJsonSymbol" => builtin_json(name, &args),
+        "jsonValue" => builtin_json_value(&args),
+        "jsonNumber" => {
+            need_args(name, &args, 1)?;
+            Ok(json_make_number(as_str(&val(&args, 0)?)?))
+        }
+        "readJson" => builtin_read_json(&args),
+        "parseJson" => builtin_parse_json(&args),
+        "fromJson" => builtin_from_json(&args),
+        "toJson" => {
+            need_args(name, &args, 1)?;
+            Ok(Value::Str(json_to_json_str(&val(&args, 0)?)))
+        }
+        "elements" => builtin_elements(&args),
+        "getName" => {
+            need_args(name, &args, 1)?;
+            let v = val(&args, 0)?;
+            match field_get(&v, "name") {
+                Ok(Value::Str(s)) if !s.is_empty() => Ok(Value::Str(s)),
+                _ => Err(range_error()),
+            }
+        }
+        "getType" => {
+            need_args(name, &args, 1)?;
+            let v = val(&args, 0)?;
+            if let Value::Struct(st) = &v {
+                if st.borrow().type_name == "structElement" {
+                    return match field_get(&v, "type") {
+                        Ok(tv) => Ok(tv),
+                        Err(_) => Err(range_error()),
+                    };
+                }
+            }
+            Err(range_error())
+        }
+        "category" => {
+            need_args(name, &args, 1)?;
+            json_category_of(&val(&args, 0)?)
+        }
+        "type" => builtin_type_of(&args),
+        "void" => {
+            need_args(name, &args, 1)?;
+            let v = val(&args, 0)?;
+            match json_struct_kind(&v).as_deref() {
+                Some("jsonNull") => Ok(Value::Void),
+                Some(_) => Err(json_illegal()),
+                None => Ok(Value::Void),
+            }
+        }
+        "symb" => {
+            need_args(name, &args, 1)?;
+            match val(&args, 0)? {
+                Value::Struct(st) => {
+                    let b = st.borrow();
+                    for (n, c) in b.fields.iter() {
+                        if n == "name" {
+                            if let Value::Str(s) = &*c.borrow() {
+                                if !s.is_empty() {
+                                    return Ok(Value::Str(s.clone()));
+                                }
+                            }
+                        }
+                    }
+                    Err(range_error())
+                }
+                Value::Str(s) if !s.is_empty() => Ok(Value::Str(s)),
+                _ => Err(range_error()),
+            }
+        }
         "openLsbInBitStream" => {
             need_args(name, &args, 1)?;
             bs_open_in(&val(&args, 0)?, false)
@@ -5186,6 +6321,7 @@ fn builtin_get_command_line_word(args: &[Arg]) -> RtResult<Value> {
 fn builtin_length(args: &[Arg]) -> RtResult<Value> {
     need_args("length", args, 1)?;
     let v = val(args, 0)?;
+    let jkind = json_struct_kind(&v);
     let n = match v {
         Value::Str(s) => s.chars().count() as i64,
         Value::Array(a) => a.borrow().elems.len() as i64,
@@ -5198,6 +6334,16 @@ fn builtin_length(args: &[Arg]) -> RtResult<Value> {
             f.borrow_mut().length()?
         }
         Value::Struct(st) => {
+            if let Some(kind) = &jkind {
+                if kind == "jsonArray" {
+                    let vv = Value::Struct(st.clone());
+                    if let Value::Array(a) = field_get(&vv, "elements")? {
+                        return Ok(Value::Int(a.borrow().elems.len() as i64));
+                    }
+                    return Err(type_error());
+                }
+                return Err(json_illegal());
+            }
             let ty = st.borrow().type_name.clone();
             if ty.ends_with("OutBitStream") {
                 bs_get_str(&st, "byteString").chars().count() as i64 * 8 + bs_get_i64(&st, "bitPos")
@@ -5536,6 +6682,20 @@ fn builtin_minmax_idx(args: &[Arg], min: bool) -> RtResult<Value> {
                 Ok(b.items.iter().next_back().unwrap().0.clone())
             }
         }
+        Value::Struct(_) => {
+            match json_struct_kind(&v).as_deref() {
+                Some("jsonArray") => {
+                    if let Value::Array(a) = field_get(&v, "elements")? {
+                        let n = a.borrow().elems.len() as i64;
+                        Ok(Value::Int(if min { 1 } else { n }))
+                    } else {
+                        Err(type_error())
+                    }
+                }
+                Some(_) => Err(json_illegal()),
+                None => Err(type_error()),
+            }
+        }
         _ => Err(type_error()),
     }
 }
@@ -5543,6 +6703,12 @@ fn builtin_minmax_idx(args: &[Arg], min: bool) -> RtResult<Value> {
 fn builtin_integer(args: &[Arg]) -> RtResult<Value> {
     need_args("integer", args, 1)?;
     let v = val(args, 0)?;
+    if let Some(kind) = json_struct_kind(&v) {
+        if kind == "jsonNumber" {
+            return Ok(Value::Int(parse_i64_base(&json_field_str(&v, "number")?, 10)?));
+        }
+        return Err(json_illegal());
+    }
     let n = match v {
         Value::Int(n) => n,
         Value::BigInt(b) => b.to_i64().ok_or_else(range_error)?,
@@ -5597,6 +6763,12 @@ fn builtin_integer(args: &[Arg]) -> RtResult<Value> {
 fn builtin_bigint(args: &[Arg]) -> RtResult<Value> {
     need_args("bigInteger", args, 1)?;
     let v = val(args, 0)?;
+    if let Some(kind) = json_struct_kind(&v) {
+        if kind == "jsonNumber" {
+            return Ok(Value::BigInt(parse_bigint_base(&json_field_str(&v, "number")?, 10)?));
+        }
+        return Err(json_illegal());
+    }
     let b = match v {
         Value::BigInt(b) => b,
         Value::Int(n) => BigInt::from(n),
@@ -5626,6 +6798,12 @@ fn builtin_bigint(args: &[Arg]) -> RtResult<Value> {
 fn builtin_float(args: &[Arg]) -> RtResult<Value> {
     need_args("float", args, 1)?;
     let v = val(args, 0)?;
+    if let Some(kind) = json_struct_kind(&v) {
+        if kind == "jsonNumber" {
+            return Ok(Value::Float(parse_float_strict_pub(&json_field_str(&v, "number")?)?));
+        }
+        return Err(json_illegal());
+    }
     let f = match v {
         Value::Float(f) => f,
         Value::Int(n) => n as f64,
@@ -6619,7 +7797,7 @@ fn builtin_width(args: &[Arg]) -> RtResult<Value> {
     }
 }
 
-fn literal_escape_char(c: char) -> String {
+pub fn literal_escape_char(c: char) -> String {
     // Seed7 strLiteral rules (lib/str_rtl.c).
     let n = c as u32;
     match c {
@@ -6934,6 +8112,32 @@ fn builtin_keys_values(args: &[Arg], keys: bool) -> RtResult<Value> {
             } else {
                 let elems: Vec<Value> = b.elems.iter().map(|c| deep_clone(&c.borrow())).collect();
                 Ok(new_array_val(1, elems, &b.hint))
+            }
+        }
+        Value::Struct(_) => {
+            match (json_struct_kind(&v).as_deref(), keys) {
+                (Some("jsonObject"), true) => {
+                    match field_get(&v, "elementNames")? {
+                        Value::Array(a) => {
+                            let elems: Vec<Value> =
+                                a.borrow().elems.iter().map(|c| deep_clone(&c.borrow())).collect();
+                            Ok(new_array_val(1, elems, "string"))
+                        }
+                        _ => Err(type_error()),
+                    }
+                }
+                (Some("jsonArray"), false) => {
+                    match field_get(&v, "elements")? {
+                        Value::Array(a) => {
+                            let elems: Vec<Value> =
+                                a.borrow().elems.iter().map(|c| deep_clone(&c.borrow())).collect();
+                            Ok(new_array_val(1, elems, "jsonValue"))
+                        }
+                        _ => Err(type_error()),
+                    }
+                }
+                (Some(_), _) => Err(json_illegal()),
+                _ => Err(type_error()),
             }
         }
         _ => Err(type_error()),

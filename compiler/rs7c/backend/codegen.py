@@ -186,6 +186,13 @@ def _norm_type_key(tr: Any) -> str:
         return str(_g(tr, "name", "") or "")
     return str(raw or kind)
 
+_EXTRA_TYPE_NAMES = frozenset({
+    "jsonValue", "jsonValueMap", "jsonValueArray", "jsonCategory",
+    "jsonNull", "jsonBoolean", "jsonNumber", "jsonString", "jsonArray",
+    "jsonObject", "jsonBase", "structElement", "structElementArray",
+    "null_file", "time", "duration",
+})
+
 _SAFE_BUILTIN_RET = {
     "length": "integer", "ord": "integer", "chr": "char", "char": "char",
     "str": "string", "string": "string",
@@ -546,6 +553,8 @@ class Codegen:
         if not name:
             return False
         if name in self.types.decls or name in self.types.structs or name in BUILTIN_TYPES:
+            return True
+        if name in _EXTRA_TYPE_NAMES:
             return True
         for pfx in ("array", "hash", "set of", "subrange", "subtype"):
             if name.startswith(pfx):
@@ -1553,6 +1562,8 @@ class Codegen:
         cands = [fi for fi in self.funcs_by_name.get(name, []) if len(fi.params) == 0 and not fi.is_proc]
         if cands:
             return self._compile_call_value(name, [], expr)
+        if self.is_type_name(name):
+            return f"make_type_value({names.rs_str(name)})"
         return f"rs7_const_or_nullary(vm, {names.rs_str(name)})?"
 
     def _compile_unary(self, expr: Any) -> str:
@@ -1872,6 +1883,18 @@ class Codegen:
             ok = True
             for i in range(len(args)):
                 p = fi.params[i]
+                if _g(p, "mode", "") in ("attr", "marker"):
+                    # Type/symbol marker parameter: the argument is a type
+                    # name (or marker), not a value of the parameter type.
+                    # Require the type name to match for overload selection.
+                    if _cls(args[i]) == "Name":
+                        pty = self.resolve_tr(_g(p, "type"))
+                        if _g(args[i], "name", "") != pty.canon:
+                            ok = False
+                            break
+                        exact += 1
+                    compats.append("yes")
+                    continue
                 aty = self.infer_type(args[i])
                 pty = self.resolve_tr(_g(p, "type"))
                 c = self.types.compat(aty, pty)
@@ -1919,6 +1942,73 @@ class Codegen:
         body = self._compile_call_value(nm, [], node)
         return "&(|vm: &mut Vm, g: &mut Globals| -> RtResult<Value> { Ok(" + body + ") })"
 
+    def _json_desc_for_tr(self, tr: Any) -> str:
+        if tr is None:
+            return "?"
+        kind = _g(tr, "kind", "named")
+        if kind == "array":
+            return "array " + self._json_desc_for_tr(_g(tr, "elem"))
+        if kind == "hash":
+            return ("hash [" + self._json_desc_for_tr(_g(tr, "key")) + "] "
+                    + self._json_desc_for_tr(_g(tr, "elem")))
+        if kind == "set":
+            return "set of " + self._json_desc_for_tr(_g(tr, "elem"))
+        if kind == "subrange":
+            return "integer"
+        if kind == "named":
+            return self._json_desc_for_name(str(_g(tr, "name", "") or ""))
+        return str(_g(tr, "raw", "") or kind)
+
+    def _json_desc_for_ty(self, ty: Any) -> str:
+        kind = _g(ty, "kind", "")
+        if kind == "array":
+            return "array " + self._json_desc_for_ty(_g(ty, "elem"))
+        if kind == "hash":
+            return ("hash [" + self._json_desc_for_ty(_g(ty, "key")) + "] "
+                    + self._json_desc_for_ty(_g(ty, "elem")))
+        if kind == "set":
+            return "set of " + self._json_desc_for_ty(_g(ty, "elem"))
+        return self._json_desc_for_name(str(_g(ty, "name", "") or _g(ty, "canon", "") or ""))
+
+    def _json_desc_for_name(self, name: str) -> str:
+        if not name:
+            return "?"
+        if name in ("rational", "bigRational", "complex"):
+            return name
+        ty = self.resolve_type_string(name)
+        if ty is not None and _g(ty, "kind", "") in ("array", "hash", "set"):
+            return self._json_desc_for_ty(ty)
+        if name in self.types.enums:
+            return "enum:" + name
+        if name in self.types.structs:
+            fields = self.types.structs.get(name, []) or []
+            inner = ",".join(
+                str(_g(f, "name", "")) + ":" + self._json_desc_for_tr(_g(f, "type"))
+                for f in fields)
+            return "struct:" + name + "(" + inner + ")"
+        decl = self.types.decls.get(name)
+        if decl is not None:
+            tr = _g(decl, "type")
+            if tr is not None:
+                return self._json_desc_for_tr(tr)
+        return name
+
+    def _emit_json_builtin(self, name: str, args: list[Any], type_index: int, desc: str) -> str:
+        bind: list[str] = []
+        arg_codes: list[str] = []
+        for i, a in enumerate(args):
+            if i == type_index:
+                arg_codes.append(f"Arg::Val(Value::Str({names.rs_str(desc)}.to_string()))")
+            elif self.is_addressable(a):
+                bind.append(f"let rs7_b{i}: Cell = {self.compile_cell(a)};")
+                arg_codes.append(f"Arg::Cell(rs7_b{i})")
+            else:
+                bind.append(f"let rs7_b{i}: Value = {self.compile_expr(a)};")
+                arg_codes.append(f"Arg::Val(rs7_b{i})")
+        vec = "vec![" + ", ".join(arg_codes) + "]"
+        tail = f"call_builtin(vm, {names.rs_str(name)}, {vec})?"
+        return _block(bind + [tail])
+
     def _compile_call_value(self, name: str, args: list[Any], node: Any) -> str:
         if name == "float" and len(args) == 1 and self.infer_type(args[0]).canon == "bin16":
             ac = self.compile_expr(args[0])
@@ -1936,6 +2026,25 @@ class Codegen:
                     'Ok(_) => Ok(v_bool(false)), '
                     'Err(Signal::Exn(ref e)) if e == ' + names.rs_str(exc) + ' => Ok(v_bool(true)), '
                     'Err(rs7_e) => Err(rs7_e) } })()?')
+        if name in ("fromJson", "parseJson") and not self.funcs_by_name.get(name):
+            tindex = 1 if name == "fromJson" else 2
+            if len(args) > tindex and _cls(args[tindex]) == "Name":
+                tname = _g(args[tindex], "name", "")
+                if self.is_type_name(tname) and self.lookup(tname) is None:
+                    return self._emit_json_builtin(
+                        name, args, tindex, self._json_desc_for_name(tname))
+        if name == "elements" and len(args) == 1 and not self.funcs_by_name.get(name):
+            if _cls(args[0]) == "Name":
+                tname = _g(args[0], "name", "")
+                if tname in self.types.structs and self.lookup(tname) is None:
+                    elems = []
+                    for f in self.types.structs.get(tname, []) or []:
+                        fty = self.resolve_tr(_g(f, "type"))
+                        elems.append(
+                            f"make_struct_element({names.rs_str(_g(f, 'name', ''))}, "
+                            f"{names.rs_str(fty.canon)})")
+                    vec = "vec![" + ", ".join(elems) + "]"
+                    return f"new_array_val(1, {vec}, {names.rs_str('structElement')})"
         _tc = self._thunk_call_code(name)
         if _tc is not None:
             return _tc
@@ -2312,6 +2421,24 @@ class Codegen:
                         else self.default_expr_for_tr(_g(gi.decl, "type")))
             init_lines.append(f"        let rs7_init: Value = {code};")
             init_lines.append(f"        set(&g.{gi.field}, rs7_init);")
+        # JSON struct-element name mappings (mapStructElementName funcs).
+        for fi in self.funcs_by_name.get("mapStructElementName", []) or []:
+            if fi.captures or len(fi.params) != 2:
+                continue
+            first = fi.params[0]
+            if _g(first, "mode", "") != "attr":
+                continue
+            stype = self.resolve_tr(_g(first, "type")).canon
+            if stype not in self.types.structs:
+                continue
+            fname = names.func_name(fi.name, fi.index)
+            for f in self.types.structs.get(stype, []) or []:
+                field_name = _g(f, "name", "")
+                init_lines.append(
+                    f"        register_json_name_map({names.rs_str(stype)}, "
+                    f"{names.rs_str(field_name)}, &{fname}(vm, g, "
+                    f"cell_ro(make_type_value({names.rs_str(stype)})), "
+                    f"cell_ro(Value::Str({names.rs_str(field_name)}.to_string())))?);")
         if self.top_stmts:
             self.reset_ctx("init")
             for st in self.top_stmts:

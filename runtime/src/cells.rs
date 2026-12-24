@@ -408,6 +408,10 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
         "time" => Ok(default_time_value()),
         "duration" => Ok(make_duration(0)),
         "program" => Ok(Value::Enum("PROGRAM".to_string(), 0)),
+        "jsonValue" | "jsonNull" => Ok(Value::Struct(Rc::new(RefCell::new(StructVal {
+            type_name: "jsonNull".to_string(),
+            fields: Vec::new(),
+        })))),
         "point" | "color" => Ok(Value::Struct(Rc::new(RefCell::new(StructVal {
             type_name: t.to_string(),
             fields: Vec::new(),
@@ -578,7 +582,99 @@ fn to_index_i64(v: &Value, char_mode: bool) -> RtResult<i64> {
     }
 }
 
+/// A Seed7 `type` value: a struct of type "type" carrying the type name
+/// in field "name" and a default instance in field "value".
+pub fn make_type_value(name: &str) -> Value {
+    let default = default_value(name).unwrap_or(Value::Void);
+    make_struct("type", vec![
+        ("name", cell_new(Value::Str(name.to_string()))),
+        ("value", cell_new(default)),
+    ])
+}
+
+thread_local! {
+    static JSON_NAME_MAP: RefCell<std::collections::HashMap<(String, String), String>> =
+        RefCell::new(std::collections::HashMap::new());
+}
+
+/// Registers a struct field's JSON element name (from a user
+/// `mapStructElementName` function, evaluated by generated init code).
+pub fn register_json_name_map(struct_type: &str, field: &str, json_name: &Value) {
+    if let Value::Str(s) = json_name {
+        JSON_NAME_MAP.with(|m| {
+            m.borrow_mut()
+                .insert((struct_type.to_string(), field.to_string()), s.clone());
+        });
+    }
+}
+
+pub fn json_name_for_field(struct_type: &str, field: &str) -> String {
+    JSON_NAME_MAP.with(|m| {
+        m.borrow()
+            .get(&(struct_type.to_string(), field.to_string()))
+            .cloned()
+            .unwrap_or_else(|| field.to_string())
+    })
+}
+
+pub fn json_field_for_name(struct_type: &str, json_name: &str) -> Option<String> {
+    JSON_NAME_MAP.with(|m| {
+        let b = m.borrow();
+        for ((st, field), jn) in b.iter() {
+            if st == struct_type && jn == json_name {
+                return Some(field.clone());
+            }
+        }
+        None
+    })
+}
+
+pub fn make_struct_element(field_name: &str, type_name: &str) -> Value {
+    make_struct("structElement", vec![
+        ("name", cell_new(Value::Str(field_name.to_string()))),
+        ("type", cell_new(make_type_value(type_name))),
+    ])
+}
+
+pub fn type_value_name(v: &Value) -> Option<String> {
+    if let Value::Struct(st) = v {
+        let b = st.borrow();
+        if b.type_name == "type" {
+            for (n, c) in b.fields.iter() {
+                if n == "name" {
+                    if let Value::Str(s) = &*c.borrow() {
+                        return Some(s.clone());
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Struct type name if `v` is a JSON DOM value (jsonNull .. jsonObject).
+pub fn json_struct_kind(v: &Value) -> Option<String> {
+    if let Value::Struct(st) = v {
+        let t = st.borrow().type_name.clone();
+        if matches!(t.as_str(), "jsonNull" | "jsonBoolean" | "jsonNumber" | "jsonString" | "jsonArray" | "jsonObject") {
+            return Some(t);
+        }
+    }
+    None
+}
+
 pub fn index_get(base: &Value, idx: Value) -> RtResult<Value> {
+    if let Some(kind) = json_struct_kind(base) {
+        if kind == "jsonArray" {
+            let elems = field_get(base, "elements")?;
+            return index_get(&elems, idx);
+        }
+        if kind == "jsonObject" {
+            let elems = field_get(base, "elements")?;
+            return index_get(&elems, idx);
+        }
+        return Err(type_error());
+    }
     match base {
         Value::Array(a) => {
             let b = a.borrow();
