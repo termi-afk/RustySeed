@@ -1,132 +1,132 @@
-[  1/129] runtime_error         bifurk.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[  2/129] pass                  bigfiles.sd7 c0.4s r0.0s
-[  3/129] pass                  brainf7.sd7 c0.4s r0.0s
-[  4/129] runtime_error         calc7.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
-[  5/129] runtime_error         carddemo.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[  6/129] pass                  cat.sd7 c0.4s r0.0s
-[  7/129] runtime_error         cellauto.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[  8/129] pass                  celsius.sd7 c0.3s r0.0s
-[  9/129] runtime_error         chk_all.sd7 c0.7s r0.0s - exit code 1: *** Uncaught exception FILE_ERROR
-[ 10/129] runtime_error         castle.sd7 c3.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 11/129] pass                  bas7.sd7 c14.1s r0.0s
-[ 12/129] pass                  chkbin.sd7 c29.8s r0.0s
-[ 13/129] timeout               addup.sd7 c0.4s r45.0s - exceeded 45s
-[ 14/129] pass                  chkbool.sd7 c4.8s r0.0s
-[ 15/129] pass                  chkbst.sd7 c2.2s r0.0s
-[ 16/129] pass                  chkchr.sd7 c10.7s r0.0s
-[ 17/129] pass                  chkcmd.sd7 c1.8s r0.3s
-[ 18/129] pass                  chkbitdata.sd7 c23.2s r0.2s
-[ 19/129] pass                  chkdecl.sd7 c1.4s r0.0s
-[ 20/129] pass                  chkenum.sd7 c2.5s r0.0s
-[ 21/129] runtime_error         chkerr.sd7 c7.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:EOF_ENCOUNTERED
-[ 22/129] pass                  chkexc.sd7 c1.9s r0.0s
-[ 23/129] pass                  chkfil.sd7 c1.7s r0.7s
-[ 24/129] runtime_error         chkarr.sd7 c131.0s r0.0s - exit code 1: *** Uncaught exception RANGE_ERROR
-[ 25/129] pass                  chkhent.sd7 c0.4s r0.5s
-[ 26/129] pass                  chkhsh.sd7 c10.4s r0.1s
-[ 27/129] runtime_error         chkbig.sd7 c104.1s r43.6s - exit code 1: *** Uncaught exception RANGE_ERROR
-[ 28/129] pass                  chkdb.sd7 c95.1s r0.0s
-[ 29/129] pass                  chkjson.sd7 c4.1s r0.0s
-[ 30/129] pass                  chkflt.sd7 c95.6s r0.0s
-[ 31/129] pass                  chkprc.sd7 c12.7s r0.0s
-[ 32/129] runtime_error         chkscan.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception RANGE_ERROR
-[ 33/129] pass                  chkovf.sd7 c66.2s r0.0s
-[ 34/129] pass                  chkidx.sd7 c127.4s r0.1s
-[ 35/129] pass                  chktime.sd7 c7.2s r0.0s
-[ 36/129] pass                  chktoml.sd7 c3.3s r0.0s
-[ 37/129] runtime_error         clock.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
-[ 38/129] pass                  chkset.sd7 c104.4s r2.2s
-[ 39/129] runtime_error         clock3.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:White
-[ 40/129] pass                  cmpfil.sd7 c0.4s r0.0s
-[ 41/129] pass                  comanche.sd7 c0.4s r0.0s
-[ 42/129] pass                  confval.sd7 c0.8s r0.0s
-[ 43/129] runtime_error         db7.sd7 c0.8s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic
-[ 44/129] pass                  diff7.sd7 c0.6s r0.0s
-[ 45/129] runtime_error         dirtst.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openDirPath
-[ 46/129] pass                  dirx.sd7 c0.4s r0.0s
-[ 47/129] compile_error         dnafight.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/dnafight.sd7:99:29: error: expected 'attr' (found 'inout')
-[ 48/129] runtime_error         dragon.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 49/129] pass                  echo.sd7 c0.3s r0.0s
-[ 50/129] pass                  eliza.sd7 c0.5s r0.0s
-[ 51/129] compile_error         err.sd7 c0.1s r0.0s - rs7c exit 1: error: 'utf-8' codec can't decode byte 0xc0 in position 5672: invalid start byte
-[ 52/129] timeout               clock2.sd7 c0.3s r45.0s - exceeded 45s
-[ 53/129] pass                  fib.sd7 c0.3s r0.0s
+[  1/129] runtime_error         bifurk.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[  2/129] pass                  bigfiles.sd7 c0.5s r0.0s
+[  3/129] pass                  brainf7.sd7 c0.5s r0.0s
+[  4/129] runtime_error         calc7.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
+[  5/129] runtime_error         carddemo.sd7 c0.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[  6/129] pass                  cat.sd7 c0.5s r0.0s
+[  7/129] runtime_error         cellauto.sd7 c0.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[  8/129] pass                  celsius.sd7 c0.8s r0.0s
+[  9/129] runtime_error         chk_all.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception FILE_ERROR
+[ 10/129] runtime_error         castle.sd7 c6.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 11/129] pass                  bas7.sd7 c35.2s r0.0s
+[ 12/129] timeout               addup.sd7 c0.6s r45.0s - exceeded 45s
+[ 13/129] pass                  chkbitdata.sd7 c88.7s r0.4s
+[ 14/129] pass                  chkbool.sd7 c14.5s r0.0s
+[ 15/129] pass                  chkbin.sd7 c115.4s r0.1s
+[ 16/129] pass                  chkbst.sd7 c6.7s r0.0s
+[ 17/129] pass                  chkcmd.sd7 c6.9s r1.2s
+[ 18/129] compile_timeout        chkarr.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 19/129] compile_timeout        chkbig.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 20/129] pass                  chkchr.sd7 c37.7s r0.0s
+[ 21/129] pass                  chkdecl.sd7 c5.0s r0.0s
+[ 22/129] pass                  chkenum.sd7 c8.3s r0.0s
+[ 23/129] pass                  chkexc.sd7 c6.6s r0.0s
+[ 24/129] pass                  chkfil.sd7 c4.5s r1.9s
+[ 25/129] pass                  chkhent.sd7 c0.9s r1.1s
+[ 26/129] runtime_error         chkerr.sd7 c21.8s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:EOF_ENCOUNTERED
+[ 27/129] pass                  chkhsh.sd7 c18.0s r0.2s
+[ 28/129] compile_timeout        chkdb.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 29/129] pass                  chkjson.sd7 c13.5s r0.0s
+[ 30/129] compile_timeout        chkflt.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 31/129] compile_timeout        chkidx.sd7 c180.1s r0.0s - rs7c exceeded 180s
+[ 32/129] pass                  chkscan.sd7 c5.8s r0.0s
+[ 33/129] compile_timeout        chkint.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 34/129] pass                  chkprc.sd7 c41.3s r0.1s
+[ 35/129] pass                  chktime.sd7 c17.8s r0.0s
+[ 36/129] pass                  chktoml.sd7 c8.3s r0.0s
+[ 37/129] runtime_error         clock.sd7 c1.0s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[ 38/129] timeout               clock2.sd7 c1.0s r45.0s - exceeded 45s
+[ 39/129] runtime_error         clock3.sd7 c1.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:White
+[ 40/129] pass                  cmpfil.sd7 c0.6s r0.0s
+[ 41/129] pass                  comanche.sd7 c0.7s r0.0s
+[ 42/129] pass                  confval.sd7 c1.2s r0.0s
+[ 43/129] runtime_error         db7.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic
+[ 44/129] pass                  diff7.sd7 c0.8s r0.0s
+[ 45/129] runtime_error         dirtst.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openDirPath
+[ 46/129] pass                  dirx.sd7 c0.5s r0.0s
+[ 47/129] compile_error         dnafight.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/dnafight.sd7:99:29: error: expected 'attr' (found 'inout')
+[ 48/129] runtime_error         dragon.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 49/129] pass                  echo.sd7 c0.4s r0.0s
+[ 50/129] pass                  eliza.sd7 c0.6s r0.0s
+[ 51/129] compile_error         err.sd7 c0.2s r0.0s - rs7c exit 1: error: 'utf-8' codec can't decode byte 0xc0 in position 5672: invalid start byte
+[ 52/129] pass                  chkovf.sd7 c164.6s r0.0s
+[ 53/129] pass                  fib.sd7 c0.4s r0.0s
 [ 54/129] pass                  find7.sd7 c0.4s r0.0s
-[ 55/129] pass                  findchar.sd7 c0.4s r0.0s
-[ 56/129] runtime_error         fractree.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 57/129] pass                  ftp7.sd7 c0.6s r0.0s
+[ 55/129] pass                  findchar.sd7 c0.5s r0.0s
+[ 56/129] runtime_error         fractree.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 57/129] pass                  ftp7.sd7 c0.8s r0.0s
 [ 58/129] runtime_error         ftpserv.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
-[ 59/129] compile_timeout        chkint.sd7 c180.0s r0.0s - rs7c exceeded 180s
-[ 60/129] pass                  gcd.sd7 c0.4s r0.0s
+[ 59/129] pass                  gcd.sd7 c0.4s r0.0s
+[ 60/129] runtime_error         gkbd.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic
 [ 61/129] pass                  gtksvtst.sd7 c0.4s r0.0s
-[ 62/129] pass                  chkstr.sd7 c101.9s r0.1s
-[ 63/129] runtime_error         hal.sd7 c0.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow
-[ 64/129] runtime_error         gkbd.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic
-[ 65/129] pass                  hanoi.sd7 c0.3s r0.0s
-[ 66/129] pass                  hd.sd7 c0.4s r0.0s
-[ 67/129] pass                  hello.sd7 c0.3s r0.0s
-[ 68/129] runtime_error         hilbert.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 69/129] runtime_error         ide7.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:label
-[ 70/129] runtime_error         kbd.sd7 c0.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:keyDescription
-[ 71/129] runtime_error         klondike.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:cardBackside
-[ 72/129] pass                  lst80bas.sd7 c0.5s r0.0s
-[ 73/129] pass                  lst99bas.sd7 c0.5s r0.0s
-[ 74/129] runtime_error         lander.sd7 c2.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 75/129] compile_error         mahjong.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/mahjong.sd7:761:22: error: argument 1 of 'drawTile' must be an lvalue for 'inout' parameter
-[ 76/129] pass                  lstgwbas.sd7 c0.8s r0.0s
-[ 77/129] pass                  make7.sd7 c0.4s r0.0s
-[ 78/129] runtime_error         mandelbr.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 79/129] compile_error         mirror.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/mirror.sd7:118:9: error: assignment target is not an lvalue: Name
-[ 80/129] compile_error         ms.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/ms.sd7:628:5: error: assignment target is not an lvalue: Name
-[ 81/129] pass                  fannkuch.sd7 c0.4s r37.9s
-[ 82/129] runtime_error         pac.sd7 c0.8s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow
-[ 83/129] runtime_error         pairs.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:card_back_pic
-[ 84/129] runtime_error         panic.sd7 c2.5s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
-[ 85/129] runtime_error         percolation.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 86/129] runtime_error         planets.sd7 c1.8s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 87/129] pass                  portfwd7.sd7 c0.4s r0.0s
-[ 88/129] pass                  prime.sd7 c0.3s r0.0s
-[ 89/129] pass                  printpi1.sd7 c0.3s r1.2s
-[ 90/129] pass                  printpi2.sd7 c0.3s r0.3s
-[ 91/129] pass                  printpi3.sd7 c0.3s r0.4s
-[ 92/129] runtime_error         pv7.sd7 c0.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[ 93/129] timeout               hamu.sd7 c0.6s r45.0s - exceeded 45s
-[ 94/129] timeout               mind.sd7 c0.6s r45.0s - exceeded 45s
-[ 95/129] runtime_error         raytrace.sd7 c0.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:vector3d
-[ 96/129] timeout               nicoma.sd7 c0.4s r45.0s - exceeded 45s
-[ 97/129] pass                  roman.sd7 c0.3s r0.0s
+[ 62/129] runtime_error         hal.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow
+[ 63/129] pass                  fannkuch.sd7 c0.5s r42.7s
+[ 64/129] pass                  hanoi.sd7 c0.4s r0.0s
+[ 65/129] pass                  hd.sd7 c0.4s r0.0s
+[ 66/129] pass                  hello.sd7 c0.3s r0.0s
+[ 67/129] runtime_error         hilbert.sd7 c0.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 68/129] runtime_error         ide7.sd7 c0.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:label
+[ 69/129] runtime_error         kbd.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:keyDescription
+[ 70/129] runtime_error         klondike.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:cardBackside
+[ 71/129] runtime_error         lander.sd7 c4.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 72/129] pass                  lst80bas.sd7 c1.3s r0.0s
+[ 73/129] pass                  lst99bas.sd7 c1.4s r0.0s
+[ 74/129] pass                  lstgwbas.sd7 c2.1s r0.0s
+[ 75/129] runtime_error         mahjong.sd7 c5.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:light_blue
+[ 76/129] pass                  make7.sd7 c1.1s r0.0s
+[ 77/129] runtime_error         mandelbr.sd7 c1.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 78/129] timeout               hamu.sd7 c0.7s r45.0s - exceeded 45s
+[ 79/129] runtime_error         mirror.sd7 c1.8s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:isOkay
+[ 80/129] compile_timeout        chkset.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 81/129] runtime_error         ms.sd7 c2.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow
+[ 82/129] runtime_error         pac.sd7 c2.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow
+[ 83/129] compile_timeout        chkstr.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 84/129] runtime_error         pairs.sd7 c3.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:card_back_pic
+[ 85/129] runtime_error         percolation.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 86/129] runtime_error         panic.sd7 c5.3s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[ 87/129] runtime_error         planets.sd7 c3.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 88/129] pass                  portfwd7.sd7 c0.7s r0.0s
+[ 89/129] pass                  prime.sd7 c0.6s r0.0s
+[ 90/129] pass                  printpi2.sd7 c0.5s r0.4s
+[ 91/129] pass                  printpi3.sd7 c0.4s r0.4s
+[ 92/129] pass                  printpi1.sd7 c0.5s r1.6s
+[ 93/129] runtime_error         pv7.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 94/129] timeout               mind.sd7 c1.2s r45.0s - exceeded 45s
+[ 95/129] runtime_error         raytrace.sd7 c0.9s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:vector3d
+[ 96/129] timeout               nicoma.sd7 c1.4s r45.0s - exceeded 45s
+[ 97/129] pass                  roman.sd7 c0.4s r0.0s
 [ 98/129] compile_error         s7c.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/s7c.sd7:42:11: error: cannot find include file 'comp/config.s7i' (searched: /work/references/seed7/prg, /work/references/seed7/prg)
-[ 99/129] pass                  s7check.sd7 c0.3s r0.0s
-[100/129] pass                  savehd7.sd7 c1.2s r0.0s
-[101/129] pass                  self.sd7 c0.3s r0.0s
-[102/129] runtime_error         shisen.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:crown_pic
-[103/129] runtime_error         sl.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:cursor
-[104/129] runtime_error         snake.sd7 c0.7s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
-[105/129] runtime_error         sokoban.sd7 c0.8s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[106/129] timeout               queen.sd7 c0.4s r45.0s - exceeded 45s
-[107/129] pass                  sql7.sd7 c0.5s r0.0s
-[108/129] timeout               rand.sd7 c0.3s r45.0s - exceeded 45s
-[109/129] runtime_error         sudoku7.sd7 c2.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[110/129] pass                  sydir7.sd7 c0.6s r0.0s
-[111/129] compile_error         syntaxhl.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;)
-[112/129] pass                  tak.sd7 c0.3s r0.0s
-[113/129] pass                  tar7.sd7 c0.4s r0.0s
-[114/129] pass                  tch.sd7 c0.3s r0.0s
-[115/129] runtime_error         testfont.sd7 c0.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:stdFont10
-[116/129] timeout               rever.sd7 c0.9s r45.0s - exceeded 45s
-[117/129] runtime_error         tet.sd7 c0.6s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
-[118/129] runtime_error         tetg.sd7 c0.7s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
-[119/129] pass                  toutf8.sd7 c0.6s r0.0s
-[120/129] pass                  tst_cli.sd7 c0.3s r0.0s
-[121/129] runtime_error         wator.sd7 c1.0s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
-[122/129] pass                  which.sd7 c0.3s r0.0s
-[123/129] runtime_error         wiz.sd7 c2.0s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
-[124/129] pass                  wordcnt.sd7 c0.3s r0.0s
-[125/129] timeout               spigotpi.sd7 c0.3s r45.0s - exceeded 45s
-[126/129] pass                  wrinum.sd7 c0.3s r2.9s
-[127/129] timeout               startrek.sd7 c1.0s r45.0s - exceeded 45s
-[128/129] timeout               tst_srv.sd7 c0.3s r45.0s - exceeded 45s
-[129/129] timeout               wumpus.sd7 c0.5s r45.0s - exceeded 45s
-rs7c corpus official: 129 selected, 67 passed (51.94%), 62 failed, 0 cached, wall 480.6s
-  pass=67, compile_error=7, compile_timeout=1, runtime_error=42, timeout=12
+[ 99/129] pass                  s7check.sd7 c0.4s r0.0s
+[100/129] pass                  savehd7.sd7 c1.8s r0.0s
+[101/129] pass                  self.sd7 c0.4s r0.0s
+[102/129] runtime_error         shisen.sd7 c1.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:crown_pic
+[103/129] runtime_error         sl.sd7 c1.6s r0.1s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:cursor
+[104/129] runtime_error         snake.sd7 c1.6s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
+[105/129] runtime_error         sokoban.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[106/129] timeout               queen.sd7 c0.5s r45.0s - exceeded 45s
+[107/129] pass                  sql7.sd7 c0.9s r0.0s
+[108/129] timeout               rand.sd7 c0.8s r45.0s - exceeded 45s
+[109/129] runtime_error         sudoku7.sd7 c3.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[110/129] pass                  sydir7.sd7 c1.9s r0.0s
+[111/129] compile_error         syntaxhl.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;)
+[112/129] pass                  tak.sd7 c1.0s r0.1s
+[113/129] pass                  tar7.sd7 c1.2s r0.0s
+[114/129] pass                  tch.sd7 c1.1s r0.0s
+[115/129] runtime_error         testfont.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:stdFont10
+[116/129] runtime_error         tet.sd7 c1.9s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[117/129] runtime_error         tetg.sd7 c1.9s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[118/129] pass                  toutf8.sd7 c1.9s r0.0s
+[119/129] pass                  tst_cli.sd7 c0.8s r0.0s
+[120/129] timeout               rever.sd7 c1.1s r45.0s - exceeded 45s
+[121/129] runtime_error         wator.sd7 c3.0s r0.1s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[122/129] pass                  which.sd7 c1.0s r0.0s
+[123/129] runtime_error         wiz.sd7 c6.7s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[124/129] pass                  wordcnt.sd7 c1.0s r0.0s
+[125/129] pass                  wrinum.sd7 c0.9s r6.8s
+[126/129] timeout               spigotpi.sd7 c0.5s r45.0s - exceeded 45s
+[127/129] timeout               startrek.sd7 c1.5s r45.0s - exceeded 45s
+[128/129] timeout               tst_srv.sd7 c0.8s r45.0s - exceeded 45s
+[129/129] timeout               wumpus.sd7 c1.9s r45.0s - exceeded 45s
+rs7c corpus official: 129 selected, 63 passed (48.84%), 66 failed, 0 cached, wall 724.6s
+  pass=63, compile_error=4, compile_timeout=8, runtime_error=42, timeout=12
   reports: /work/reports/official.json , /work/reports/official.md

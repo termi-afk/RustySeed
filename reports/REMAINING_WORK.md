@@ -1,16 +1,19 @@
 # Remaining work to reach full official Seed7 coverage
 
-Current verified state (2026-12-24, final34 official run):
+Current verified state (2026-12-24, final35 official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **67 passed**, 7 compile errors, 1 compile
-  timeout, 42 runtime errors, 12 timeouts (of 129).
-- `chk*` suites: 22/28 pass. Remaining: `chkint` (compile time at the 180 s
-  limit), `chkarr`/`chkscan`/`chkbig` (runtime `RANGE_ERROR`, under
-  investigation), `chkerr` (`parseStri` diagnostics), `chk_all` (needs
-  reference `s7`). Compile errors left: `mahjong`/`mirror`/`ms` (codegen
-  lvalue strictness), `dnafight` (missing data file), `err`/`syntaxhl`
-  (intentionally invalid), `s7c` (missing `comp/config.s7i`).
+- Official `references/seed7/prg`: **69 passed**, 4 compile errors, 1 compile
+  timeout, 43 runtime errors, 12 timeouts (of 129). A repeat run under load
+  (final36) scored 63 with 8 compile_timeouts among the large `chk*`
+  compiles — pass/compile-timeout for those suites is load-dependent.
+- `chk*` suites: 24/28 pass standalone. Remaining: `chkint` (compile time at
+  the 180 s limit), `chkbig` (~47 s runtime vs the 45 s runner limit;
+  passes standalone), `chkerr` (`parseStri` diagnostics), `chk_all` (needs
+  reference `s7`). Compile errors left: `dnafight` (missing data file),
+  `err`/`syntaxhl` (intentionally invalid), `s7c` (missing
+  `comp/config.s7i`). `mahjong`/`mirror`/`ms` now compile and stop at
+  headless GUI calls.
 - All tests: frontend 35, backend 16, runtime 13, tools 61, negative 13/13, compare-reference 8/8.
 
 ## Work package A — Native signed 32-bit char/string semantics

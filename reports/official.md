@@ -1,18 +1,18 @@
 # rs7c corpus report: official
 
-Generated: 2026-12-24T14:23:07+00:00  
-Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap/rs7c -j 4 --timeout 45 --compile-timeout 180 --workdir /tmp/rs7-official-final34 --report-json reports/official.json --report-md reports/official.md`
+Generated: 2026-12-24T15:51:51+00:00  
+Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap36/rs7c -j 4 --timeout 45 --compile-timeout 180 --workdir /tmp/rs7-official-final36 --report-json reports/official.json --report-md reports/official.md`
 
-- Selected: **129**, passed: **67** (51.94% of attempted), failed: **62**, skipped: **0**, from cache: 0
-- Time: compile 1206.96s, run 631.11s (summed over workers)
+- Selected: **129**, passed: **63** (48.84% of attempted), failed: **66**, skipped: **0**, from cache: 0
+- Time: compile 2186.82s, run 598.19s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 67 |
-| compile_error | 7 |
-| compile_timeout | 1 |
+| pass | 63 |
+| compile_error | 4 |
+| compile_timeout | 8 |
 | runtime_error | 42 |
 | timeout | 12 |
 
@@ -20,27 +20,31 @@ Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap/rs7c -j 4 --timeou
 
 | category | total | pass | fail | skipped | pass % |
 |---|---:|---:|---:|---:|---:|
-| prg | 129 | 67 | 62 | 0 | 51.9 |
+| prg | 129 | 63 | 66 | 0 | 48.8 |
 
 ## Failures
 
-### compile_error (7)
+### compile_error (4)
 
 | program | exit | message |
 |---|---:|---|
 | dnafight.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/dnafight.sd7:99:29: error: expected 'attr' (found 'inout') |
 | err.sd7 | 1 | rs7c exit 1: error: 'utf-8' codec can't decode byte 0xc0 in position 5672: invalid start byte |
-| mahjong.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/mahjong.sd7:761:22: error: argument 1 of 'drawTile' must be an lvalue for 'inout' parameter |
-| mirror.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/mirror.sd7:118:9: error: assignment target is not an lvalue: Name |
-| ms.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/ms.sd7:628:5: error: assignment target is not an lvalue: Name |
 | s7c.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/s7c.sd7:42:11: error: cannot find include file 'comp/config.s7i' (searched: /work/references/seed7/prg, /work/references/seed7/prg) |
 | syntaxhl.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;) |
 
-### compile_timeout (1)
+### compile_timeout (8)
 
 | program | exit | message |
 |---|---:|---|
+| chkarr.sd7 |  | rs7c exceeded 180s |
+| chkbig.sd7 |  | rs7c exceeded 180s |
+| chkdb.sd7 |  | rs7c exceeded 180s |
+| chkflt.sd7 |  | rs7c exceeded 180s |
+| chkidx.sd7 |  | rs7c exceeded 180s |
 | chkint.sd7 |  | rs7c exceeded 180s |
+| chkset.sd7 |  | rs7c exceeded 180s |
+| chkstr.sd7 |  | rs7c exceeded 180s |
 
 ### runtime_error (42)
 
@@ -52,10 +56,7 @@ Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap/rs7c -j 4 --timeou
 | castle.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen |
 | cellauto.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen |
 | chk_all.sd7 | 1 | exit code 1: *** Uncaught exception FILE_ERROR |
-| chkarr.sd7 | 1 | exit code 1: *** Uncaught exception RANGE_ERROR |
-| chkbig.sd7 | 1 | exit code 1: *** Uncaught exception RANGE_ERROR |
 | chkerr.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:EOF_ENCOUNTERED |
-| chkscan.sd7 | 1 | exit code 1: *** Uncaught exception RANGE_ERROR |
 | clock.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
 | clock3.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:White |
 | db7.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic |
@@ -70,7 +71,10 @@ Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap/rs7c -j 4 --timeou
 | kbd.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:keyDescription |
 | klondike.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:cardBackside |
 | lander.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen |
+| mahjong.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:light_blue |
 | mandelbr.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen |
+| mirror.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:isOkay |
+| ms.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow |
 | pac.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow |
 | pairs.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:card_back_pic |
 | panic.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
