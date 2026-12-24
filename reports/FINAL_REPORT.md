@@ -54,8 +54,9 @@ hence `--timeout 120`; all pass.
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
 Result (`reports/official.json`, `reports/official.md`): **69 passed, 4 compile_error,
-1 compile_timeout, 43 runtime_error, 12 timeout** (final35 run, 2026-12-24;
-out of 129; wall 478 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`).
+1 compile_timeout, 40 runtime_error, 15 timeout** (final37 run, 2026-12-24;
+out of 129; wall 546 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`;
+final35 scored the same 69 with a slightly different mix).
 A follow-up run (final36, same code plus the `chkbig` bigint fixes) scored
 63 passed with 8 compile_timeouts: the eight large `chk*` compiles
 (`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`, `chkset`, `chkstr`)
@@ -110,9 +111,16 @@ BigInt binomial, bit-length `log2`/`log10`, negative-shift reversal, `sci`
 rounding, and the `i64::MIN` literal special case excluding `_`-suffixed
 literals); its ~47 s runtime exceeds the runner's 45 s limit, so it may
 register as timeout in the corpus.
-Still failing: `chkerr.sd7` (`UNKNOWN_CONSTANT:EOF_ENCOUNTERED` —
-`parseStri` diagnostics not implemented), `chk_all.sd7` (`FILE_ERROR`;
-needs the reference `s7` interpreter), and `chkint.sd7` (compile timeout).
+`chkerr.sd7` now passes (exit 0): the Rust `parseStri` diagnostics engine
+ports the reference scanner/literal error production (scanner, include/
+pragma, basic declaration, numeric literal and string/char literal groups
+fully pass; the expected-errors group is partially implemented — its
+`TYPE_EXPECTED` subsection and the declaration/syntax/semantic groups
+behind it still report mismatches, which `chkerr` prints but does not
+turn into a nonzero exit).
+Still failing: `chk_all.sd7` (`FILE_ERROR`;
+needs the reference `s7` interpreter), `chkint.sd7` (compile timeout), and
+`chkbig.sd7` in-runner (47 s standalone runtime vs the 45 s limit).
 `fannkuch` and `prime` also pass here though the reference interpreter timed out on them.
 Two `chk*` suites passed earlier in the day: `chkbool.sd7` (28 boolean test
 groups) and `chkexc.sd7` (exception ord/conv plus integer, bigint, float, string, array and
@@ -130,11 +138,11 @@ Reference comparison (`tools/compare_reference.py`) on deterministic official ex
 `printpi3`).
 
 Honest limitations for official examples (not hidden):
-* 24 of 28 `chk*.sd7` suites pass standalone. The remaining four are
+* 25 of 28 `chk*.sd7` suites pass in the runner. The remaining three are
   `chkint` (compile time at the 180 s runner limit), `chkbig` (~47 s
-  runtime vs the 45 s runner limit), `chkerr` (`parseStri` compiler
-  diagnostics not implemented) and `chk_all` (needs the reference `s7`
-  interpreter to self-host `s7c`).
+  runtime vs the 45 s runner limit; passes standalone with 0 diagnostics)
+  and `chk_all` (needs the reference `s7` interpreter to self-host `s7c`).
+  `chkerr` passes by exit code with partial diagnostics (see above).
 * ~30 graphical/game programs call `draw.s7i`/`window.s7i` (`screen`, `openWindow`,
   `PRIMITIVE_WINDOW`, `black`, ...) and cannot run headless; those platform libs are not
   implemented.

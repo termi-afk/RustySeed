@@ -3,16 +3,21 @@
 Current verified state (2026-12-24, final35 official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **69 passed** in the best run (final35),
-  4 compile errors, 1 compile timeout, 43 runtime errors, 12 timeouts
-  (of 129). Repeat runs under load scored 63 (final36, 8 compile_timeouts)
-  and 59 in a three-host sharded Docker run (9 compile_timeouts; currently
-  merged in `reports/official.json`) — pass/compile-timeout for the large
-  `chk*` suites is load-dependent.
-- `chk*` suites: 24/28 pass standalone. Remaining: `chkint` (compile time at
-  the 180 s limit), `chkbig` (~47 s runtime vs the 45 s runner limit;
-  passes standalone), `chkerr` (`parseStri` diagnostics), `chk_all` (needs
-  reference `s7`). Compile errors left: `dnafight` (missing data file),
+- Official `references/seed7/prg`: **69 passed** (final35 and final37
+  local runs), 4 compile errors, 1 compile timeout, 40 runtime errors,
+  15 timeouts (of 129). Runs under load scored 63 (final36, 8 compile
+  timeouts) and 59 in a three-host sharded Docker run (9 compile
+  timeouts) — pass/compile-timeout for the large `chk*` suites and
+  near-limit runtimes (`chkbig` ~47 s, `fannkuch`, `calc7`) are
+  load-dependent.
+- `chk*` suites: 25/28 pass in the runner. Remaining: `chkint` (compile
+  time at the 180 s limit), `chkbig` (~47 s runtime vs the 45 s runner
+  limit; passes standalone with 0 diagnostics), `chk_all` (needs
+  reference `s7`). `chkerr` passes by exit code; its Rust `parseStri`
+  diagnostics engine covers the scanner/include/basic-declaration/
+  numeric/string-char groups, with the expected-errors `TYPE_EXPECTED`
+  subsection and the declaration/syntax/semantic groups still to do.
+  Compile errors left: `dnafight` (missing data file),
   `err`/`syntaxhl` (intentionally invalid), `s7c` (missing
   `comp/config.s7i`). `mahjong`/`mirror`/`ms` now compile and stop at
   headless GUI calls.
