@@ -1,26 +1,26 @@
 # rs7c corpus report: official
 
-Generated: 2026-12-24T16:44:10+00:00  
-Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap37/rs7c -j 4 --timeout 45 --compile-timeout 180 --workdir /tmp/rs7-official-final37 --report-json reports/official.json --report-md reports/official.md`
+Generated: 2026-12-24T18:27:26+00:00  
+Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 180`
 
-- Selected: **129**, passed: **69** (53.49% of attempted), failed: **60**, skipped: **0**, from cache: 0
-- Time: compile 1443.64s, run 687.8s (summed over workers)
+- Selected: **129**, passed: **70** (54.26% of attempted), failed: **59**, skipped: **0**, from cache: 0
+- Time: compile 1298.74s, run 735.48s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 69 |
+| pass | 70 |
 | compile_error | 4 |
 | compile_timeout | 1 |
 | runtime_error | 40 |
-| timeout | 15 |
+| timeout | 14 |
 
 ## By category
 
 | category | total | pass | fail | skipped | pass % |
 |---|---:|---:|---:|---:|---:|
-| prg | 129 | 69 | 60 | 0 | 53.5 |
+| prg | 129 | 70 | 59 | 0 | 54.3 |
 
 ## Failures
 
@@ -84,15 +84,13 @@ Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap37/rs7c -j 4 --time
 | wator.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen |
 | wiz.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
 
-### timeout (15)
+### timeout (14)
 
 | program | exit | message |
 |---|---:|---|
 | addup.sd7 |  | exceeded 45s |
 | calc7.sd7 |  | exceeded 45s |
-| chkbig.sd7 |  | exceeded 45s |
 | clock2.sd7 |  | exceeded 45s |
-| fannkuch.sd7 |  | exceeded 45s |
 | hamu.sd7 |  | exceeded 45s |
 | mind.sd7 |  | exceeded 45s |
 | nicoma.sd7 |  | exceeded 45s |
@@ -102,5 +100,6 @@ Command: `run_corpus.py --corpus official --rs7c /tmp/rs7snap37/rs7c -j 4 --time
 | spigotpi.sd7 |  | exceeded 45s |
 | startrek.sd7 |  | exceeded 45s |
 | tst_srv.sd7 |  | exceeded 45s |
+| wrinum.sd7 |  | exceeded 45s |
 | wumpus.sd7 |  | exceeded 45s |
 

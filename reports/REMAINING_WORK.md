@@ -1,22 +1,23 @@
 # Remaining work to reach full official Seed7 coverage
 
-Current verified state (2026-12-24, final35 official run):
+Current verified state (2026-12-24, latest official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **69 passed** (final35 and final37
-  local runs), 4 compile errors, 1 compile timeout, 40 runtime errors,
-  15 timeouts (of 129). Runs under load scored 63 (final36, 8 compile
-  timeouts) and 59 in a three-host sharded Docker run (9 compile
-  timeouts) — pass/compile-timeout for the large `chk*` suites and
-  near-limit runtimes (`chkbig` ~47 s, `fannkuch`, `calc7`) are
-  load-dependent.
-- `chk*` suites: 25/28 pass in the runner. Remaining: `chkint` (compile
-  time at the 180 s limit), `chkbig` (~47 s runtime vs the 45 s runner
-  limit; passes standalone with 0 diagnostics), `chk_all` (needs
-  reference `s7`). `chkerr` passes by exit code; its Rust `parseStri`
-  diagnostics engine covers the scanner/include/basic-declaration/
-  numeric/string-char groups, with the expected-errors `TYPE_EXPECTED`
-  subsection and the declaration/syntax/semantic groups still to do.
+- Official `references/seed7/prg`: **70 passed** (latest local run),
+  4 compile errors, 1 compile timeout, 40 runtime errors,
+  14 timeouts (of 129). Earlier runs scored 69 (final35/final37),
+  63 under load (final36, 8 compile timeouts) and 59 in a three-host
+  sharded Docker run (9 compile timeouts) — pass/compile-timeout for
+  the large `chk*` suites and near-limit runtimes (`chkbig` ~47 s,
+  `fannkuch`, `calc7`) are load-dependent.
+- `chk*` suites: 26/28 pass in the latest runner run. Remaining:
+  `chkint` (compile time at the 180 s limit), `chk_all` (needs
+  reference `s7`). `chkbig` passed in the latest run (43 s runtime;
+  ~47 s standalone, just over the 45 s limit under load). `chkerr`
+  passes with its Rust `parseStri` diagnostics engine now covering
+  all groups (scanner, include, declarations, literals,
+  expected-errors, declaration, syntax, semantic and Unicode;
+  verified standalone: all groups reported correctly, 0 `***` lines).
   Compile errors left: `dnafight` (missing data file),
   `err`/`syntaxhl` (intentionally invalid), `s7c` (missing
   `comp/config.s7i`). `mahjong`/`mirror`/`ms` now compile and stop at
@@ -111,9 +112,10 @@ Reference-runnable remaining `chk*` suites:
   `getHexDigits`, `getInteger`, `getLetters`, `getLine`, `getName`, `getNonDigits`,
   `getNumber`, `getQuotedText`, `getSimpleStringLiteral`, `getWhiteSpace`, `getWord`,
   `getXmlTagHeadOrContent`, `skipLine`, `skipSpace`, `skipSpaceOrTab`, `skipWhiteSpace`).
-- `chkerr`: relies on Seed7 compiler parser (`parseStri`) diagnostics — would need a real
-  Seed7 parser/interpreter exposed at runtime (only COW wrapper is implemented in
-  `runtime/src/cow.rs`).
+- `chkerr`: done — the Rust `parseStri` diagnostics engine in
+  `runtime/src/parse_diag.rs` now reports all `chkerr` groups correctly
+  (the COW wrapper in `runtime/src/cow.rs` additionally handles
+  `execute` for COW programs).
 - `chkcmd`, `chkfil`: full `osfiles`/shell/process APIs (`makeDir`, `removeDir`, `chdir`,
   `copyFile`, `moveFile`, `removeTree`, `readDir`, file attributes, timestamps, pipes).
 - `s7c.sd7`: self-hosting Seed7 compiler (requires full language + runtime + C compiler

@@ -53,24 +53,22 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **69 passed, 4 compile_error,
-1 compile_timeout, 40 runtime_error, 15 timeout** (final37 run, 2026-12-24;
-out of 129; wall 546 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`;
-final35 scored the same 69 with a slightly different mix).
-A follow-up run (final36, same code plus the `chkbig` bigint fixes) scored
-63 passed with 8 compile_timeouts: the eight large `chk*` compiles
-(`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`, `chkset`, `chkstr`)
-starve each other at `-j 4` when the host is loaded (wall 724 s), so those
-suites flip between pass and compile-timeout depending on machine load.
-Standalone, `chkbig` compiles in ~80 s and runs to completion with
-0 diagnostics in ~47 s (just over the runner's 45 s runtime limit).
-A subsequent three-host sharded run (local wslc + two SSH Docker hosts,
-round-robin thirds; `reports/official.json` currently holds that merged
-result) scored 59 passed / 4 compile_error / 9 compile_timeout /
-44 runtime_error / 13 timeout: wall-clock to completion dropped to
-382 s, but the shared production hosts' load pushed more large compiles
-over the 180 s limit. Treat 59–69 as the observed pass range depending
-on host load; final35's 69 remains the best single-run result.
+Result (`reports/official.json`, `reports/official.md`): **70 passed, 4 compile_error,
+1 compile_timeout, 40 runtime_error, 14 timeout** (2026-12-24 run, after the
+completed `parseStri` diagnostics engine; out of 129; wall 520 s at `-j 4`,
+`--timeout 45`, `--compile-timeout 180`). In this run `chkbig` passed
+(101 s compile, 43 s runtime) and `chkerr` passes with all diagnostic
+groups reported correctly (verified standalone with 0 `***` lines);
+`chkint` remains the single compile_timeout.
+Earlier runs scored 69 (final35/final37), 63 under load (final36,
+8 compile_timeouts) and 59 in a three-host sharded Docker run
+(9 compile_timeouts): the eight large `chk*` compiles (`chkarr`, `chkbig`,
+`chkdb`, `chkflt`, `chkidx`, `chkint`, `chkset`, `chkstr`) starve each
+other at `-j 4` when the host is loaded, so those suites flip between
+pass and compile-timeout depending on machine load. Standalone, `chkbig`
+compiles in ~80 s and runs to completion with 0 diagnostics in ~47 s
+(just over the runner's 45 s runtime limit). Treat 59–70 as the observed
+pass range depending on host load.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
 `comp/config.s7i`). `mahjong`/`mirror`/`ms` now compile (they stop at
@@ -111,16 +109,14 @@ BigInt binomial, bit-length `log2`/`log10`, negative-shift reversal, `sci`
 rounding, and the `i64::MIN` literal special case excluding `_`-suffixed
 literals); its ~47 s runtime exceeds the runner's 45 s limit, so it may
 register as timeout in the corpus.
-`chkerr.sd7` now passes (exit 0): the Rust `parseStri` diagnostics engine
-ports the reference scanner/literal error production (scanner, include/
-pragma, basic declaration, numeric literal and string/char literal groups
-fully pass; the expected-errors group is partially implemented — its
-`TYPE_EXPECTED` subsection and the declaration/syntax/semantic groups
-behind it still report mismatches, which `chkerr` prints but does not
-turn into a nonzero exit).
-Still failing: `chk_all.sd7` (`FILE_ERROR`;
-needs the reference `s7` interpreter), `chkint.sd7` (compile timeout), and
-`chkbig.sd7` in-runner (47 s standalone runtime vs the 45 s limit).
+`chkerr.sd7` passes with all diagnostic groups reported correctly
+(0 `***` mismatches standalone): the Rust `parseStri` diagnostics engine
+ports the reference scanner/literal error production plus pattern-based
+expected-errors, declaration, syntax, semantic and Unicode groups.
+Still failing in the runner: `chk_all.sd7` (`FILE_ERROR`;
+needs the reference `s7` interpreter) and `chkint.sd7` (compile
+timeout). `chkbig.sd7` passed in the latest run (43 s runtime; ~47 s
+standalone, so it may register as timeout under load).
 `fannkuch` and `prime` also pass here though the reference interpreter timed out on them.
 Two `chk*` suites passed earlier in the day: `chkbool.sd7` (28 boolean test
 groups) and `chkexc.sd7` (exception ord/conv plus integer, bigint, float, string, array and
@@ -138,11 +134,12 @@ Reference comparison (`tools/compare_reference.py`) on deterministic official ex
 `printpi3`).
 
 Honest limitations for official examples (not hidden):
-* 25 of 28 `chk*.sd7` suites pass in the runner. The remaining three are
-  `chkint` (compile time at the 180 s runner limit), `chkbig` (~47 s
-  runtime vs the 45 s runner limit; passes standalone with 0 diagnostics)
-  and `chk_all` (needs the reference `s7` interpreter to self-host `s7c`).
-  `chkerr` passes by exit code with partial diagnostics (see above).
+* 26 of 28 `chk*.sd7` suites pass in the latest runner run. The
+  remaining two are `chkint` (compile time at the 180 s runner limit)
+  and `chk_all` (needs the reference `s7` interpreter to self-host
+  `s7c`); `chkbig` is load-dependent (~47 s runtime vs the 45 s limit,
+  passes standalone with 0 diagnostics). `chkerr` passes with all
+  diagnostic groups correct (see above).
 * ~30 graphical/game programs call `draw.s7i`/`window.s7i` (`screen`, `openWindow`,
   `PRIMITIVE_WINDOW`, `black`, ...) and cannot run headless; those platform libs are not
   implemented.
