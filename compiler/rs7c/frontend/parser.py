@@ -448,15 +448,77 @@ class Parser:
         if is_const and self.at_id("type") and self.peek().kind == "op" and self.peek().value == ":":
             items.append(self.parse_type_decl(kw))
             return
+        if is_const and self._looks_like_typed_func():
+            ret = self.parse_type()
+            self.expect_op(":")
+            name_tok = self.ident("function name")
+            elements = [("sym", name_tok)]
+            while not self.at_id("is"):
+                tk = self.tok
+                if tk.kind == "op" and tk.value == "(":
+                    elements.append(("group", self.parse_param_group()))
+                elif tk.kind == "op" and tk.value == ";":
+                    self.advance()  # ';' separator before 'is' (e.g. in mahjong.sd7)
+                elif tk.kind in ("id", "op") and not (tk.kind == "op" and tk.value in (";", ")")):
+                    elements.append(("sym", tk))
+                    self.advance()
+                else:
+                    self.error("expected function name, parameters or 'is'")
+            name, params, is_op, op = self._interpret_signature(elements)
+            d = FuncDecl(name=name, is_proc=False, ret_type=ret, params=params,
+                         is_operator=is_op, operator=op, line=kw.line, col=kw.col)
+            self.expect_id("is")
+            self._nested_stack.append([])
+            self._local_stack.append([])
+            try:
+                self.parse_func_body(d)
+            finally:
+                d.nested = self._nested_stack.pop()
+                d.locals.extend(self._local_stack.pop())
+            items.append(d)
+            return
         items.extend(self.parse_var_decls(kw, is_const))
+
+    def _looks_like_typed_func(self) -> bool:
+        # `const TYPE: name (params) is ...` shorthand function declaration.
+        save = self.i
+        try:
+            self.parse_type()
+            if not self.at_op(":"):
+                self.i = save
+                return False
+            self.advance()
+            if self.tok.kind != "id":
+                self.i = save
+                return False
+            self.advance()
+            result = self.at_op("(")
+            self.i = save
+            return result
+        except Exception:
+            self.i = save
+            return False
+
+    def _decl_name(self) -> Token:
+        # `(attr TYPE).value` declares the default value of TYPE.
+        if self.at_op("("):
+            start = self.tok
+            self.advance()
+            self.expect_id("attr")
+            aty = _type_text(self.parse_type())
+            self.expect_op(")")
+            self.expect_op(".")
+            attr = self.ident("attribute name").value
+            return Token("id", f"{aty}.{attr}", start.line, start.col)
+        return self.ident("variable name")
 
     def parse_var_decls(self, kw: Token, is_const: bool) -> list:
         ty = self.parse_type()
         self.expect_op(":")
-        names = [self.ident("variable name")]
+        names = [self._decl_name()]
         while self.at_op(","):
             self.advance()
-            names.append(self.ident("variable name"))
+            names.append(self._decl_name())
         init = None
         is_default = False
         is_forward = False
@@ -682,6 +744,8 @@ class Parser:
             tk = self.tok
             if tk.kind == "op" and tk.value == "(":
                 elements.append(("group", self.parse_param_group()))
+            elif tk.kind == "op" and tk.value == ";":
+                self.advance()  # ';' separator before 'is' (e.g. in mahjong.sd7)
             elif tk.kind in ("id", "op") and not (tk.kind == "op" and tk.value in (";", ")")):
                 elements.append(("sym", tk))
                 self.advance()
@@ -936,6 +1000,9 @@ class Parser:
                 self.parse_type()
                 self.expect_op(":")
             var = self.ident("loop variable").value
+            if self.at_op("."):
+                self.advance()
+                var = var + "." + self.ident("loop variable field").value
             if self.at_id("key"):
                 self.advance()
                 key_var = self.ident("loop key variable").value
@@ -1095,10 +1162,29 @@ class Parser:
             if t.value == "conj":
                 self.advance()
                 return Unary(op="conj", expr=self.parse_binary(5), line=t.line, col=t.col)
+            if t.value == "symb":
+                # Prefix operator: `symb expr` converts to a symbol parameter.
+                self.advance()
+                operand = self.parse_binary(5)
+                return Call(name="symb", args=[operand], line=t.line, col=t.col)
             if t.value == "not":
                 self.advance()
                 return Unary(op="not", expr=self.parse_binary(13), line=t.line, col=t.col)
         return self.parse_postfix(self.parse_primary())
+
+    def _at_type_arg_start(self) -> bool:
+        # Composite type used as a call argument, e.g. fromJson(s, array string).
+        t = self.tok
+        if t.kind != "id":
+            return False
+        p = self.peek()
+        if t.value == "array":
+            return p.kind == "id" or (p.kind == "op" and p.value == "[")
+        if t.value == "hash":
+            return p.kind == "op" and p.value == "["
+        if t.value == "set":
+            return p.kind == "id" and p.value == "of"
+        return False
 
     def parse_postfix(self, e):
         while True:
@@ -1187,7 +1273,12 @@ class Parser:
                 args = []
                 if not self.at_op(")"):
                     while True:
-                        args.append(self.parse_expr_assign())
+                        if self._at_type_arg_start():
+                            lt = self.tok
+                            tr = self.parse_type()
+                            args.append(Name(name=_type_text(tr), line=lt.line, col=lt.col))
+                        else:
+                            args.append(self.parse_expr_assign())
                         if self.at_op(","):
                             self.advance()
                             continue

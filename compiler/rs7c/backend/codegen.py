@@ -1217,7 +1217,16 @@ class Codegen:
         existing = self.lookup(var)
         global_info = self.global_by_name.get(var) if existing is None else None
         shadow = existing is None and global_info is None
-        if existing is not None:
+        dotted_cell = None
+        if "." in var:
+            bname, fname = var.split(".", 1)
+            bvi = self.lookup(bname)
+            if bvi is not None:
+                dotted_cell = f"field_cell(&({bvi.cell}.clone()), {names.rs_str(fname)})?"
+                shadow = False
+        if dotted_cell is not None:
+            cell_expr = dotted_cell
+        elif existing is not None:
             cell_expr = f"{existing.cell}.clone()"
         elif global_info is not None:
             cell_expr = f"g.{global_info.field}.clone()"
@@ -1722,6 +1731,9 @@ class Codegen:
         fname = _g(expr, "name", "")
         if _cls(base) == "Name":
             bname = _g(base, "name", "")
+            gi = self.global_by_name.get(bname + "." + fname)
+            if gi is not None and self.lookup(bname) is None:
+                return f"read(&g.{gi.field})"
             if self.lookup(bname) is None and bname not in self.global_by_name:
                 if fname == "value":
                     if bname in self.types.enums:
