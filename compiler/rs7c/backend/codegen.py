@@ -478,7 +478,7 @@ class Codegen:
         # 3b. implicit standard-stream globals (stdio.s7i / console.s7i / keybd.s7i)
         # These are ordinary mutable Seed7 file variables (IN, OUT, KEYBOARD, STD_CONSOLE).
         for std_name, std_init in (("IN", "STD_IN"), ("OUT", "STD_OUT"),
-                                   ("KEYBOARD", "STD_IN"), ("STD_CONSOLE", "STD_OUT"),
+                                   ("KEYBOARD", "KEYBOARD"), ("STD_CONSOLE", "STD_OUT"),
                                    ("STD_IN", "STD_IN"), ("STD_OUT", "STD_OUT"),
                                    ("STD_ERR", "STD_ERR"), ("STD_NULL", "STD_NULL")):
             if std_name not in self.global_by_name:

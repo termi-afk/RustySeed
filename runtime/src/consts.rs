@@ -88,9 +88,11 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         | "STD_UTF32_OUT" | "STD_UTF32LE_OUT" | "STD_UTF32BE_OUT" | "STD_CTRL" => {
             return Ok(io::std_out())
         }
-        "STD_UTF8_IN" | "CONSOLE_KEYBOARD" | "GRAPH_KEYBOARD" | "KEYBOARD" => {
+        "STD_UTF8_IN" | "CONSOLE_KEYBOARD" => {
             return Ok(io::std_in())
         }
+        "KEYBOARD" => return Ok(io::keyboard()),
+        "GRAPH_KEYBOARD" => return Ok(io::graph_keyboard()),
         "STD_UTF8_ERR" => return Ok(io::std_err()),
         "STD_UTF8_IN" | "STD_UTF16_IN" | "STD_UTF16LE_IN" | "STD_UTF16BE_IN"
         | "STD_UTF32_IN" | "STD_UTF32LE_IN" | "STD_UTF32BE_IN" | "CONSOLE_KEYBOARD" => {
@@ -170,6 +172,38 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         // loops exit on end-of-file stdin.
         "KEY_CLOSE" => return Ok(Value::Char(io::EOF_CHAR)),
         "KEY_ESC" => return Ok(Value::Char('\u{1b}')),
+        "KEY_TAB" => return Ok(Value::Char('\t')),
+        "KEY_BACKTAB" => return Ok(Value::Char('\u{E130}')),
+        "KEY_SFT_TAB" => return Ok(Value::Char('\u{E130}')),
+        "KEY_NL" => return Ok(Value::Char('\n')),
+        "KEY_CR" => return Ok(Value::Char('\r')),
+        "KEY_BS" => return Ok(Value::Char('\u{8}')),
+        "KEY_CTL_A" => return Ok(Value::Char('\u{1}')),
+        "KEY_CTL_B" => return Ok(Value::Char('\u{2}')),
+        "KEY_CTL_C" => return Ok(Value::Char('\u{3}')),
+        "KEY_CTL_D" => return Ok(Value::Char('\u{4}')),
+        "KEY_CTL_E" => return Ok(Value::Char('\u{5}')),
+        "KEY_CTL_F" => return Ok(Value::Char('\u{6}')),
+        "KEY_CTL_G" => return Ok(Value::Char('\u{7}')),
+        "KEY_CTL_H" => return Ok(Value::Char('\u{8}')),
+        "KEY_CTL_I" => return Ok(Value::Char('\t')),
+        "KEY_CTL_J" => return Ok(Value::Char('\n')),
+        "KEY_CTL_K" => return Ok(Value::Char('\u{b}')),
+        "KEY_CTL_L" => return Ok(Value::Char('\u{c}')),
+        "KEY_CTL_M" => return Ok(Value::Char('\r')),
+        "KEY_CTL_N" => return Ok(Value::Char('\u{e}')),
+        "KEY_CTL_O" => return Ok(Value::Char('\u{f}')),
+        "KEY_CTL_P" => return Ok(Value::Char('\u{10}')),
+        "KEY_CTL_Q" => return Ok(Value::Char('\u{11}')),
+        "KEY_CTL_R" => return Ok(Value::Char('\u{12}')),
+        "KEY_CTL_S" => return Ok(Value::Char('\u{13}')),
+        "KEY_CTL_T" => return Ok(Value::Char('\u{14}')),
+        "KEY_CTL_U" => return Ok(Value::Char('\u{15}')),
+        "KEY_CTL_V" => return Ok(Value::Char('\u{16}')),
+        "KEY_CTL_W" => return Ok(Value::Char('\u{17}')),
+        "KEY_CTL_X" => return Ok(Value::Char('\u{18}')),
+        "KEY_CTL_Y" => return Ok(Value::Char('\u{19}')),
+        "KEY_CTL_Z" => return Ok(Value::Char('\u{1a}')),
         "KEY_MOUSE1" => return Ok(Value::Char('\u{E001}')),
         "KEY_MOUSE2" => return Ok(Value::Char('\u{E002}')),
         "KEY_MOUSE3" => return Ok(Value::Char('\u{E003}')),
@@ -177,6 +211,78 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         "KEY_MOUSE5" => return Ok(Value::Char('\u{E005}')),
         "KEY_MOUSE_FWD" => return Ok(Value::Char('\u{E006}')),
         "KEY_MOUSE_BACK" => return Ok(Value::Char('\u{E007}')),
+        // Arrow/navigation and modified-mouse keys (keybd.s7i
+        // KEYCODE_BASE values are beyond Unicode; mapped to
+        // distinct private-use chars for headless comparisons).
+        "KEY_LEFT" | "KEY_RIGHT" | "KEY_UP" | "KEY_DOWN" | "KEY_HOME"
+        | "KEY_END" | "KEY_PGUP" | "KEY_PGDN" | "KEY_INS" | "KEY_DEL"
+        | "KEY_INSLN" | "KEY_DELLN" | "KEY_SFT_MOUSE1" | "KEY_SFT_MOUSE2"
+        | "KEY_SFT_MOUSE3" | "KEY_SFT_MOUSE4" | "KEY_SFT_MOUSE5"
+        | "KEY_SFT_MOUSE_FWD" | "KEY_SFT_MOUSE_BACK" | "KEY_CTL_MOUSE1"
+        | "KEY_CTL_MOUSE2" | "KEY_CTL_MOUSE3" | "KEY_CTL_MOUSE4"
+        | "KEY_CTL_MOUSE5" | "KEY_CTL_MOUSE_FWD" | "KEY_CTL_MOUSE_BACK"
+        | "KEY_ALT_MOUSE1" | "KEY_ALT_MOUSE2" | "KEY_ALT_MOUSE3"
+        | "KEY_ALT_MOUSE4" | "KEY_ALT_MOUSE5" | "KEY_ALT_MOUSE_FWD"
+        | "KEY_ALT_MOUSE_BACK" | "KEY_F1" | "KEY_F2" | "KEY_F3" | "KEY_F4"
+        | "KEY_F5" | "KEY_F6" | "KEY_F7" | "KEY_F8" | "KEY_F9" | "KEY_F10"
+        | "KEY_F11" | "KEY_F12" | "KEY_SFT_F1" | "KEY_SFT_F2" | "KEY_SFT_F3"
+        | "KEY_SFT_F4" | "KEY_SFT_F5" | "KEY_SFT_F6" | "KEY_SFT_F7"
+        | "KEY_SFT_F8" | "KEY_SFT_F9" | "KEY_SFT_F10" | "KEY_SFT_F11"
+        | "KEY_SFT_F12" | "KEY_CTL_F1" | "KEY_CTL_F2" | "KEY_CTL_F3"
+        | "KEY_CTL_F4" | "KEY_CTL_F5" | "KEY_CTL_F6" | "KEY_CTL_F7"
+        | "KEY_CTL_F8" | "KEY_CTL_F9" | "KEY_CTL_F10" | "KEY_CTL_F11"
+        | "KEY_CTL_F12" | "KEY_ALT_F1" | "KEY_ALT_F2" | "KEY_ALT_F3"
+        | "KEY_ALT_F4" | "KEY_ALT_F5" | "KEY_ALT_F6" | "KEY_ALT_F7"
+        | "KEY_ALT_F8" | "KEY_ALT_F9" | "KEY_ALT_F10" | "KEY_ALT_F11"
+        | "KEY_ALT_F12" | "KEY_ALT_A" | "KEY_ALT_B" | "KEY_ALT_C"
+        | "KEY_ALT_D" | "KEY_ALT_E" | "KEY_ALT_F" | "KEY_ALT_G" | "KEY_ALT_H"
+        | "KEY_ALT_I" | "KEY_ALT_J" | "KEY_ALT_K" | "KEY_ALT_L" | "KEY_ALT_M"
+        | "KEY_ALT_N" | "KEY_ALT_O" | "KEY_ALT_P" | "KEY_ALT_Q" | "KEY_ALT_R"
+        | "KEY_ALT_S" | "KEY_ALT_T" | "KEY_ALT_U" | "KEY_ALT_V" | "KEY_ALT_W"
+        | "KEY_ALT_X" | "KEY_ALT_Y" | "KEY_ALT_Z" | "KEY_CTL_0" | "KEY_CTL_1"
+        | "KEY_CTL_2" | "KEY_CTL_3" | "KEY_CTL_4" | "KEY_CTL_5" | "KEY_CTL_6"
+        | "KEY_CTL_7" | "KEY_CTL_8" | "KEY_CTL_9" | "KEY_ALT_0" | "KEY_ALT_1"
+        | "KEY_ALT_2" | "KEY_ALT_3" | "KEY_ALT_4" | "KEY_ALT_5" | "KEY_ALT_6"
+        | "KEY_ALT_7" | "KEY_ALT_8" | "KEY_ALT_9" => {
+            const NAMES: &[&str] = &[
+                "KEY_LEFT", "KEY_RIGHT", "KEY_UP", "KEY_DOWN", "KEY_HOME",
+                "KEY_END", "KEY_PGUP", "KEY_PGDN", "KEY_INS", "KEY_DEL",
+                "KEY_INSLN", "KEY_DELLN", "KEY_SFT_MOUSE1", "KEY_SFT_MOUSE2",
+                "KEY_SFT_MOUSE3", "KEY_SFT_MOUSE4", "KEY_SFT_MOUSE5",
+                "KEY_SFT_MOUSE_FWD", "KEY_SFT_MOUSE_BACK", "KEY_CTL_MOUSE1",
+                "KEY_CTL_MOUSE2", "KEY_CTL_MOUSE3", "KEY_CTL_MOUSE4",
+                "KEY_CTL_MOUSE5", "KEY_CTL_MOUSE_FWD", "KEY_CTL_MOUSE_BACK",
+                "KEY_ALT_MOUSE1", "KEY_ALT_MOUSE2", "KEY_ALT_MOUSE3",
+                "KEY_ALT_MOUSE4", "KEY_ALT_MOUSE5", "KEY_ALT_MOUSE_FWD",
+                "KEY_ALT_MOUSE_BACK", "KEY_F1", "KEY_F2", "KEY_F3", "KEY_F4",
+                "KEY_F5", "KEY_F6", "KEY_F7", "KEY_F8", "KEY_F9", "KEY_F10",
+                "KEY_F11", "KEY_F12", "KEY_SFT_F1", "KEY_SFT_F2",
+                "KEY_SFT_F3", "KEY_SFT_F4", "KEY_SFT_F5", "KEY_SFT_F6",
+                "KEY_SFT_F7", "KEY_SFT_F8", "KEY_SFT_F9", "KEY_SFT_F10",
+                "KEY_SFT_F11", "KEY_SFT_F12", "KEY_CTL_F1", "KEY_CTL_F2",
+                "KEY_CTL_F3", "KEY_CTL_F4", "KEY_CTL_F5", "KEY_CTL_F6",
+                "KEY_CTL_F7", "KEY_CTL_F8", "KEY_CTL_F9", "KEY_CTL_F10",
+                "KEY_CTL_F11", "KEY_CTL_F12", "KEY_ALT_F1", "KEY_ALT_F2",
+                "KEY_ALT_F3", "KEY_ALT_F4", "KEY_ALT_F5", "KEY_ALT_F6",
+                "KEY_ALT_F7", "KEY_ALT_F8", "KEY_ALT_F9", "KEY_ALT_F10",
+                "KEY_ALT_F11", "KEY_ALT_F12", "KEY_ALT_A", "KEY_ALT_B",
+                "KEY_ALT_C", "KEY_ALT_D", "KEY_ALT_E", "KEY_ALT_F",
+                "KEY_ALT_G", "KEY_ALT_H", "KEY_ALT_I", "KEY_ALT_J",
+                "KEY_ALT_K", "KEY_ALT_L", "KEY_ALT_M", "KEY_ALT_N",
+                "KEY_ALT_O", "KEY_ALT_P", "KEY_ALT_Q", "KEY_ALT_R",
+                "KEY_ALT_S", "KEY_ALT_T", "KEY_ALT_U", "KEY_ALT_V",
+                "KEY_ALT_W", "KEY_ALT_X", "KEY_ALT_Y", "KEY_ALT_Z",
+                "KEY_CTL_0", "KEY_CTL_1", "KEY_CTL_2", "KEY_CTL_3",
+                "KEY_CTL_4", "KEY_CTL_5", "KEY_CTL_6", "KEY_CTL_7",
+                "KEY_CTL_8", "KEY_CTL_9", "KEY_ALT_0", "KEY_ALT_1",
+                "KEY_ALT_2", "KEY_ALT_3", "KEY_ALT_4", "KEY_ALT_5",
+                "KEY_ALT_6", "KEY_ALT_7", "KEY_ALT_8", "KEY_ALT_9",
+            ];
+            let i = NAMES.iter().position(|x| *x == n).unwrap_or(0);
+            return Ok(Value::Char(
+                char::from_u32(0xE100 + i as u32).unwrap_or('\u{E100}'),
+            ));
+        }
         "KEY_RESIZE" => return Ok(Value::Char(io::EOF_CHAR)),
         "vecFont10" | "vecFont18" | "cronos27" => {
             return Ok(make_struct(

@@ -5097,7 +5097,20 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             let f = get_file(&val(&args, 0)?)?;
             if !f.borrow().can_read { return Err(Signal::exn("FILE_ERROR")); }
             let ch = f.borrow_mut().getc();
-            Ok(Value::Char(ch.unwrap_or(io::EOF_CHAR)))
+            let ch = match ch {
+                Some(c) => c,
+                None => {
+                    // Headless simulated keypress on the graph
+                    // keyboard (RS7_QUIT_KEY, set by the corpus
+                    // runner): event loops see a quit key at EOF.
+                    if matches!(f.borrow().path.as_str(), "GRAPH_KEYBOARD" | "KEYBOARD") {
+                        io::quit_key_char().unwrap_or(io::EOF_CHAR)
+                    } else {
+                        io::EOF_CHAR
+                    }
+                }
+            };
+            Ok(Value::Char(ch))
         }
         "getln" => {
             need_args(name, &args, 1)?;
@@ -6133,7 +6146,7 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         "getPixel" | "hashCode" | "compare" => Ok(Value::Int(0)),
         "getPixelData" => Ok(Value::Str(String::new())),
         "getPixelArray" => Ok(new_array_val(1, Vec::new(), "pixel")),
-        "openWindow" | "openPixmapFontFile" => Ok(crate::io::std_out()),
+        "openWindow" | "openPixmapFontFile" | "openTee" => Ok(crate::io::std_out()),
         _ => return None,
     })
 }

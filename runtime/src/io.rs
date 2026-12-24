@@ -483,6 +483,8 @@ impl FileVal {
 
 thread_local! {
     static STD_IN: Rc<RefCell<FileVal>> = Rc::new(RefCell::new(FileVal::new(FileKind::Stdin, "STD_IN")));
+    static GRAPH_KEYBOARD: Rc<RefCell<FileVal>> = Rc::new(RefCell::new(FileVal::new(FileKind::Stdin, "GRAPH_KEYBOARD")));
+    static KEYBOARD_FILE: Rc<RefCell<FileVal>> = Rc::new(RefCell::new(FileVal::new(FileKind::Stdin, "KEYBOARD")));
     static STD_OUT: Rc<RefCell<FileVal>> = Rc::new(RefCell::new(FileVal::new(FileKind::Stdout, "STD_OUT")));
     static STD_ERR: Rc<RefCell<FileVal>> = Rc::new(RefCell::new(FileVal::new(FileKind::Stderr, "STD_ERR")));
     static STD_NULL: Rc<RefCell<FileVal>> = Rc::new(RefCell::new(FileVal::new(FileKind::Null, "STD_NULL")));
@@ -490,6 +492,25 @@ thread_local! {
 
 pub fn std_in() -> Value {
     Value::File(STD_IN.with(|f| f.clone()))
+}
+pub fn graph_keyboard() -> Value {
+    Value::File(GRAPH_KEYBOARD.with(|f| f.clone()))
+}
+pub fn keyboard() -> Value {
+    Value::File(KEYBOARD_FILE.with(|f| f.clone()))
+}
+
+/// Simulated quit key for headless runs: when RS7_QUIT_KEY is set
+/// (e.g. by the corpus runner), getc on the graph keyboard at EOF
+/// returns this char instead of the EOF char, so event loops that
+/// quit on 'q' terminate as they would when a user presses q.
+pub fn quit_key_char() -> Option<char> {
+    static QUIT: std::sync::OnceLock<Option<char>> = std::sync::OnceLock::new();
+    *QUIT.get_or_init(|| {
+        std::env::var("RS7_QUIT_KEY")
+            .ok()
+            .and_then(|s| s.chars().next())
+    })
 }
 pub fn std_out() -> Value {
     Value::File(STD_OUT.with(|f| f.clone()))
