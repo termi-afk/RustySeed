@@ -1,0 +1,245 @@
+//! Zero-argument constants accessible through `const_value`.
+
+use crate::cells::*;
+use crate::io;
+use crate::ops::*;
+use crate::value::*;
+use num_bigint::BigInt;
+use num_rational::BigRational;
+
+fn enum_val(type_name: &str, ord: i64) -> Value {
+    Value::Enum(type_name.to_string(), ord)
+}
+
+fn int_const(n: i64) -> Value {
+    Value::Int(n)
+}
+
+fn fail(name: &str) -> Signal {
+    Signal::exn(&format!("UNKNOWN_CONSTANT:{}", name))
+}
+
+pub fn const_value(name: &str) -> RtResult<Value> {
+    let n = name.trim();
+    // Dotted constants such as integer.first, float.value, hashType.EMPTY_HASH.
+    if let Some((prefix, attr)) = n.rsplit_once('.') {
+        match attr {
+            "value" => {
+                if let Ok(v) = typed_attr(prefix, attr) {
+                    return Ok(v);
+                }
+                return default_value(prefix);
+            }
+            "first" | "last" => return typed_attr(prefix, attr),
+            "EMPTY_SET" => return Ok(make_set_empty()),
+            "EMPTY_HASH" => return Ok(make_hash("", "")),
+            "EMPTY_ARRAY" => return Ok(new_array_val(1, Vec::new(), "")),
+            "EMPTY_STRING" => return Ok(Value::Str(String::new())),
+            _ => return Err(fail(n)),
+        }
+    }
+    match n {
+        "TRUE" => return Ok(Value::Bool(true)),
+        "FALSE" => return Ok(Value::Bool(false)),
+        "EOF" => return Ok(Value::Char(io::EOF_CHAR)),
+        "STD_IN" => return Ok(io::std_in()),
+        "STD_OUT" => return Ok(io::std_out()),
+        "STD_ERR" => return Ok(io::std_err()),
+        "STD_NULL" | "NULL" => return Ok(io::std_null()),
+        "CLIB_NULL_FILE" => return Ok(io::clib_null()),
+        "CLIB_INPUT" => return Ok(io::std_in()),
+        "CLIB_OUTPUT" => return Ok(io::std_out()),
+        "CLIB_ERROR" => return Ok(io::std_err()),
+        "PROGRAM" => return Ok(enum_val("PROGRAM", 0)),
+        "ROMAN" => return Ok(enum_val("ROMAN", 0)),
+        "ENGLISH" => return Ok(enum_val("ENGLISH", 0)),
+        "GERMAN" => return Ok(enum_val("GERMAN", 0)),
+        "CONSOLE" => return Ok(enum_val("CONSOLE", 0)),
+        "STD_UTF8_OUT" | "STD_UTF16_OUT" | "STD_UTF16LE_OUT" | "STD_UTF16BE_OUT"
+        | "STD_UTF32_OUT" | "STD_UTF32LE_OUT" | "STD_UTF32BE_OUT" | "STD_CTRL" => {
+            return Ok(io::std_out())
+        }
+        "STD_UTF8_IN" | "CONSOLE_KEYBOARD" | "GRAPH_KEYBOARD" | "KEYBOARD" => {
+            return Ok(io::std_in())
+        }
+        "STD_UTF8_ERR" => return Ok(io::std_err()),
+        "STD_UTF8_IN" | "STD_UTF16_IN" | "STD_UTF16LE_IN" | "STD_UTF16BE_IN"
+        | "STD_UTF32_IN" | "STD_UTF32LE_IN" | "STD_UTF32BE_IN" | "CONSOLE_KEYBOARD" => {
+            return Ok(io::std_in())
+        }
+        "STD_CONSOLE" => return Ok(io::std_out()),
+        "listener" => {
+            return Ok(make_struct("listener", vec![("value", cell_new(Value::Void))]))
+        }
+        "program" | "parseError" | "parseOptions" | "fileSys" | "process" | "sqlStatement"
+        | "console_file" | "keyboard_file" | "console_keybd_file" => {
+            return Ok(make_struct(n, vec![("value", cell_new(Value::Void))]))
+        }
+        "stringHash" => {
+            return Ok(make_struct("stringHash", vec![("value", cell_new(make_hash("string", "string")))]))
+        }
+        "propertyDataType" => return Ok(make_hash("string", "string")),
+        "ccConf" => return Ok(make_struct("ccConf", vec![])),
+        "makeFlags" => {
+            return Ok(make_struct("makeFlags", vec![("value", cell_new(make_set_empty()))]))
+        }
+        "makeFlag" => return Ok(make_set_empty()),
+        "SINGLE" => return Ok(Value::Str("SINGLE".to_string())),
+        "DOUBLE" => return Ok(Value::Str("DOUBLE".to_string())),
+        "floatElements" => {
+            return Ok(make_struct("floatElements", vec![("value", cell_new(crate::builtins::make_float_elements(0.0)))]))
+        }
+        "NO_DB" => return Ok(enum_val("driver", 0)),
+        "_GENERATE_EMPTY_CLIB_FILE" | "_GENERATE_EMPTY_CLIB_FILE8" => return Ok(io::clib_null()),
+        "black" | "white" | "red" | "green" | "blue" | "yellow" | "cyan" | "magenta"
+        | "gray" | "grey" | "brown" | "orange" | "pink" | "purple" | "lightGray"
+        | "darkGray" => return Ok(Value::Int(0)),
+        "alphanum_char" => {
+            let mut acc = make_set_empty();
+            for (a, b) in [('a', 'z'), ('A', 'Z'), ('0', '9')] {
+                let part = make_set_range(Value::Char(a), Value::Char(b))?;
+                acc = op_bin("|", acc, part)?;
+            }
+            return Ok(acc);
+        }
+        "database" | "httpServer" | "httpServerRequest" | "httpResponseData"
+        | "fileSys" | "osFileSys" | "ftpFileSys" | "emptyFileSys" | "databaseFileSys"
+        | "sqlStatement" | "driver" | "htmlEntityType" | "bitmapFont" | "fontType" => {
+            return Ok(make_struct(n, vec![("value", cell_new(Value::Void))]))
+        }
+        "htdocsDefault" => return Ok(Value::Str("htdocs".to_string())),
+        "cgiDirDefault" => return Ok(Value::Str("cgi-bin".to_string())),
+        "cgiNameDefault" => return Ok(Value::Str("cgi".to_string())),
+        "defaultFtpControlPort" => return Ok(Value::Int(21)),
+        "NOW" => return Ok(enum_val("NOW", 0)),
+        "REVERSE" => return Ok(enum_val("sortOrder", 1)),
+        "SCIENTIFIC" => return Ok(enum_val("floatNotation", 1)),
+        "EMPTY_SET" => return Ok(make_set_empty()),
+        "EMPTY_HASH" => return Ok(make_hash("", "")),
+        "NIL" => return Ok(Value::Void),
+        "PI" => return Ok(Value::Float(std::f64::consts::PI)),
+        "E" => return Ok(Value::Float(std::f64::consts::E)),
+        "Infinity" | "INFINITY" => return Ok(Value::Float(f64::INFINITY)),
+        "NaN" | "NAN" => return Ok(Value::Float(f64::NAN)),
+        "UNSIGNED" => return Ok(enum_val("signedness", 0)),
+        "SIGNED" => return Ok(enum_val("signedness", 1)),
+        "LE" => return Ok(enum_val("endianness", 0)),
+        "BE" => return Ok(enum_val("endianness", 1)),
+        "NO_WAIT" => return Ok(enum_val("waitMode", 0)),
+        "WAIT" => return Ok(enum_val("waitMode", 1)),
+        "KEY_NONE" => return Ok(Value::Char(io::EOF_CHAR)),
+        "NO_DIGEST" => return Ok(enum_val("digestAlgorithm", 0)),
+        "MD4" => return Ok(enum_val("digestAlgorithm", 1)),
+        "MD5" => return Ok(enum_val("digestAlgorithm", 2)),
+        "RIPEMD160" => return Ok(enum_val("digestAlgorithm", 3)),
+        "SHA1" => return Ok(enum_val("digestAlgorithm", 4)),
+        "SHA224" => return Ok(enum_val("digestAlgorithm", 5)),
+        "SHA256" => return Ok(enum_val("digestAlgorithm", 6)),
+        "SHA384" => return Ok(enum_val("digestAlgorithm", 7)),
+        "SHA512" => return Ok(enum_val("digestAlgorithm", 8)),
+        "FILE_ABSENT" => return Ok(enum_val("fileType", 0)),
+        "FILE_UNKNOWN" => return Ok(enum_val("fileType", 1)),
+        "FILE_REGULAR" => return Ok(enum_val("fileType", 2)),
+        "FILE_DIR" | "FILE_DIRECTORY" => return Ok(enum_val("fileType", 3)),
+        "FILE_CHAR" => return Ok(enum_val("fileType", 4)),
+        "FILE_BLOCK" => return Ok(enum_val("fileType", 5)),
+        "FILE_FIFO" => return Ok(enum_val("fileType", 6)),
+        "FILE_SYMLINK" => return Ok(enum_val("fileType", 7)),
+        "FILE_SOCKET" => return Ok(enum_val("fileType", 8)),
+        "SYMLINK" => return Ok(Value::Str("SYMLINK".to_string())),
+        "ABSOLUTE" => return Ok(Value::Str("ABSOLUTE".to_string())),
+        "EXEC_OTHER" => return Ok(enum_val("filePermission", 0)),
+        "WRITE_OTHER" => return Ok(enum_val("filePermission", 1)),
+        "READ_OTHER" => return Ok(enum_val("filePermission", 2)),
+        "EXEC_GROUP" => return Ok(enum_val("filePermission", 3)),
+        "WRITE_GROUP" => return Ok(enum_val("filePermission", 4)),
+        "READ_GROUP" => return Ok(enum_val("filePermission", 5)),
+        "EXEC_USER" => return Ok(enum_val("filePermission", 6)),
+        "WRITE_USER" => return Ok(enum_val("filePermission", 7)),
+        "READ_USER" => return Ok(enum_val("filePermission", 8)),
+        "environment" => {
+            let elems: Vec<Value> = std::env::vars().map(|(k, _)| Value::Str(k)).collect();
+            return Ok(new_array_val(1, elems, "string"));
+        }
+        "PI_" => return Err(fail(n)),
+        _ => {}
+    }
+    if let Some(ord) = exception_ord(n) {
+        return Ok(enum_val("EXCEPTION", ord));
+    }
+    if n.ends_with("_ERROR") {
+        return Ok(Value::Str(n.to_string()));
+    }
+    let nl = n.to_lowercase();
+    if nl.starts_with("hashset") {
+        return Ok(new_set_val(false));
+    }
+    if nl.starts_with("bitset") {
+        return Ok(new_set_val(true));
+    }
+    if nl.starts_with("array") {
+        return default_value(n);
+    }
+    if nl.starts_with("hash") {
+        return Ok(make_hash("", ""));
+    }
+    if nl.starts_with("set of") {
+        return default_value(n);
+    }
+    // Maybe a bare type used as value? Return its default value.
+    match n {
+        "integer" | "int" | "float" | "boolean" | "char" | "string" | "bigInteger"
+        | "rational" | "bigRational" | "complex" | "bin64" | "bin32" | "bitset"
+        | "set" | "hash" | "array" | "file" | "text" | "time" | "duration" | "void" => {
+            return default_value(n)
+        }
+        _ => {}
+    }
+    Err(fail(n))
+}
+
+fn typed_attr(prefix: &str, attr: &str) -> RtResult<Value> {
+    match (prefix, attr) {
+        ("integer", "value") => Ok(int_const(0)),
+        ("integer", "first") => Ok(int_const(i64::MIN)),
+        ("integer", "last") => Ok(int_const(i64::MAX)),
+        ("boolean", "value") | ("boolean", "first") => Ok(Value::Bool(false)),
+        ("boolean", "last") => Ok(Value::Bool(true)),
+        ("char", "value") => Ok(Value::Char(' ')),
+        ("char", "first") => Ok(Value::Char('\0')),
+        ("char", "last") => Ok(Value::Char('\u{10FFFF}')),
+        ("string", "value") => Ok(Value::Str(String::new())),
+        ("float", "value") => Ok(Value::Float(0.0)),
+        ("float", "first") => Ok(Value::Float(-f64::MAX)),
+        ("float", "last") => Ok(Value::Float(f64::MAX)),
+        ("void", "value") => Ok(Value::Void),
+        ("bigInteger", "value") => Ok(Value::BigInt(BigInt::from(0))),
+        ("rational", "value") | ("bigRational", "value") => {
+            Ok(Value::Rational(BigRational::from_integer(BigInt::from(0))))
+        }
+        ("complex", "value") => Ok(Value::Complex { re: 0.0, im: 0.0 }),
+        ("bin64", "value") => Ok(Value::Bin64(0)),
+        ("bin64", "first") => Ok(Value::Bin64(0)),
+        ("bin64", "last") => Ok(Value::Bin64(u64::MAX)),
+        ("bin32", "value") => Ok(Value::Bin32(0)),
+        ("bin32", "first") => Ok(Value::Bin32(0)),
+        ("bin32", "last") => Ok(Value::Bin32(u32::MAX as i64)),
+        ("bitset", "value") | ("set", "value") => Ok(make_set_empty()),
+        ("fileMode", "value") => Ok(make_set_empty()),
+        ("file", "value") | ("text", "value") => Ok(io::std_null()),
+        ("clib_file", "value") => Ok(io::clib_null()),
+        ("time", "value") => Ok(default_time_value()),
+        ("duration", "value") => Ok(make_duration(0)),
+        ("array", "value") => Ok(new_array_val(1, Vec::new(), "")),
+        ("hash", "value") => Ok(make_hash("", "")),
+        ("program", "value") => Ok(enum_val("PROGRAM", 0)),
+        (p, _) if p.starts_with("hashset") => Ok(new_set_val(false)),
+        (p, _) if p.starts_with("bitset") => Ok(new_set_val(true)),
+        (p, _) if p.starts_with("array") => {
+            let hint = p.split_whitespace().last().unwrap_or("");
+            Ok(new_array_val(1, Vec::new(), if hint == "array" { "" } else { hint }))
+        }
+        (p, _) if p.starts_with("hash") => Ok(make_hash("", "")),
+        _ => Err(fail(&format!("{}.{}", prefix, attr))),
+    }
+}

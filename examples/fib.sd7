@@ -1,0 +1,32 @@
+$ include "seed7_05.s7i";
+
+const func integer: fib (in integer: n) is func
+  result
+    var integer: result is 0;
+  local
+    var integer: a is 0;
+    var integer: b is 1;
+    var integer: i is 0;
+  begin
+    for i range 1 to n do
+      result := a + b;
+      a := b;
+      b := result;
+    end for;
+    if n = 0 then
+      result := 0;
+    elsif n = 1 then
+      result := 1;
+    else
+      result := a;
+    end if;
+  end func;
+
+const proc: main is func
+  local
+    var integer: n is 0;
+  begin
+    for n range 0 to 10 do
+      writeln(fib(n));
+    end for;
+  end func;

@@ -1,0 +1,9 @@
+       2       3       5       7      11kbd_init: tcgetattr(0, ...) failed, errno=25
+EBADF=9  EINTR=4  EINVAL=22  ENOTTY=25  EIO=5
+
+*** Uncaught exception FILE_ERROR raised at kbd_poll.c(682) with
+inputReady(CONSOLE_KEYBOARD)
+
+Stack:
+in inputReady (ref file: inFile) at /tmp/seed7ref/lib/keybd.s7i(140)
+in main at prime.sd7(71)

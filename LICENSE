@@ -1,0 +1,24 @@
+RustySeed is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 2 of the License, or (at your option)
+any later version.
+
+The RustySeed runtime library (the rs7_runtime crate in runtime/) is
+additionally available under the GNU Lesser General Public License as
+published by the Free Software Foundation, either version 2.1 of the
+License, or (at your option) any later version, so that programs compiled
+with RustySeed can link against the runtime under LGPL terms.
+
+Full license texts are included in the LICENSES directory:
+  LICENSES/GPL-2.0.txt    GNU General Public License, version 2
+  LICENSES/LGPL-2.1.txt   GNU Lesser General Public License, version 2.1
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+Note: This license covers the compiler and runtime code in this
+repository. External test corpora (Seed7 distribution examples and
+TheAlgorithms-Seed7) are not included in this repository and remain
+under their own upstream licenses.

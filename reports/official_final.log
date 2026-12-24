@@ -1,0 +1,132 @@
+[  1/129] runtime_error         bifurk.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[  2/129] pass                  bigfiles.sd7 c1.1s r0.0s
+[  3/129] runtime_error         calc7.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
+[  4/129] pass                  brainf7.sd7 c1.2s r0.0s
+[  5/129] runtime_error         carddemo.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[  6/129] pass                  cat.sd7 c1.0s r0.0s
+[  7/129] runtime_error         cellauto.sd7 c1.0s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[  8/129] runtime_error         castle.sd7 c3.9s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:itemType.first
+[  9/129] pass                  celsius.sd7 c1.0s r0.0s
+[ 10/129] compile_error         chkarr.sd7 c0.7s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkarr.sd7:814:5: error: unexpected keyword in statement (found 'const')
+[ 11/129] runtime_error         chk_all.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:commandPath
+[ 12/129] pass                  bas7.sd7 c14.7s r0.0s
+[ 13/129] timeout               addup.sd7 c1.2s r45.0s - exceeded 45s
+[ 14/129] pass                  chkbin.sd7 c43.4s r0.0s
+[ 15/129] compile_error         chkbst.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkbst.sd7:29:84: error: expected ';' (found str literal '"BST_APPEND"')
+[ 16/129] pass                  chkbool.sd7 c5.8s r0.0s
+[ 17/129] pass                  chkbitdata.sd7 c38.3s r0.2s
+[ 18/129] compile_error         chkdb.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkdb.sd7:109:5: error: unexpected keyword in statement (found 'const')
+[ 19/129] compile_error         chkdecl.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkdecl.sd7:74:23: error: expected expression (found 'func')
+[ 20/129] pass                  chkcmd.sd7 c2.5s r0.4s
+[ 21/129] pass                  chkenum.sd7 c3.6s r0.0s
+[ 22/129] pass                  chkexc.sd7 c2.8s r0.0s
+[ 23/129] pass                  chkfil.sd7 c2.2s r0.6s
+[ 24/129] pass                  chkchr.sd7 c11.8s r0.0s
+[ 25/129] runtime_error         chkerr.sd7 c9.0s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:EOF_ENCOUNTERED
+[ 26/129] compile_error         chkhsh.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkhsh.sd7:4400:66: error: expected ']' (found ':')
+[ 27/129] pass                  chkhent.sd7 c1.0s r0.4s
+[ 28/129] compile_error         chkidx.sd7 c1.1s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkidx.sd7:19064:35: error: expected ')' (found '@:=')
+[ 29/129] compile_error         chkjson.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkjson.sd7:1182:42: error: expected ')' (found 'structElement')
+[ 30/129] pass                  chkovf.sd7 c78.1s r0.0s
+[ 31/129] pass                  chkprc.sd7 c15.4s r0.0s
+[ 32/129] pass                  chkscan.sd7 c2.0s r0.0s
+[ 33/129] pass                  chkflt.sd7 c118.8s r0.1s
+[ 34/129] compile_error         chkstr.sd7 c1.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkstr.sd7:24806:23: error: expected ';' (found '(')
+[ 35/129] runtime_error         chkbig.sd7 c138.9s r44.0s - exit code 1: *** Uncaught exception RANGE_ERROR
+[ 36/129] pass                  chktime.sd7 c8.4s r0.0s
+[ 37/129] runtime_error         clock.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[ 38/129] pass                  chktoml.sd7 c5.2s r0.0s
+[ 39/129] runtime_error         clock3.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:White
+[ 40/129] pass                  cmpfil.sd7 c1.1s r0.0s
+[ 41/129] pass                  comanche.sd7 c1.2s r0.0s
+[ 42/129] pass                  confval.sd7 c1.4s r0.0s
+[ 43/129] runtime_error         db7.sd7 c1.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic
+[ 44/129] pass                  diff7.sd7 c1.4s r0.0s
+[ 45/129] runtime_error         dirtst.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openDirPath
+[ 46/129] pass                  dirx.sd7 c1.2s r0.0s
+[ 47/129] compile_error         dnafight.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/white.dna:28:23: error: expected ':' and parameter name (found ')')
+[ 48/129] runtime_error         dragon.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 49/129] pass                  echo.sd7 c1.2s r0.0s
+[ 50/129] pass                  eliza.sd7 c1.3s r0.0s
+[ 51/129] compile_error         err.sd7 c0.2s r0.0s - rs7c exit 1: error: 'utf-8' codec can't decode byte 0xc0 in position 5672: invalid start byte
+[ 52/129] timeout               clock2.sd7 c1.1s r45.0s - exceeded 45s
+[ 53/129] pass                  fib.sd7 c1.1s r0.0s
+[ 54/129] pass                  find7.sd7 c1.2s r0.0s
+[ 55/129] pass                  findchar.sd7 c1.3s r0.0s
+[ 56/129] runtime_error         fractree.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 57/129] compile_timeout        chkint.sd7 c180.0s r0.0s - rs7c exceeded 180s
+[ 58/129] pass                  ftp7.sd7 c1.2s r0.0s
+[ 59/129] runtime_error         ftpserv.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception INDEX_ERROR
+[ 60/129] pass                  gcd.sd7 c1.1s r0.0s
+[ 61/129] pass                  gtksvtst.sd7 c1.1s r0.0s
+[ 62/129] runtime_error         gkbd.sd7 c2.0s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:exit_pic
+[ 63/129] runtime_error         hal.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:openWindow
+[ 64/129] pass                  fannkuch.sd7 c1.1s r37.8s
+[ 65/129] pass                  hanoi.sd7 c1.1s r0.0s
+[ 66/129] pass                  hd.sd7 c1.2s r0.0s
+[ 67/129] pass                  hello.sd7 c1.1s r0.0s
+[ 68/129] runtime_error         hilbert.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 69/129] runtime_error         ide7.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:label
+[ 70/129] compile_error         klondike.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/klondike.sd7:70:18: error: expected variable name (found '(')
+[ 71/129] runtime_error         kbd.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:keyDescription
+[ 72/129] pass                  lst80bas.sd7 c1.2s r0.0s
+[ 73/129] runtime_error         lander.sd7 c3.0s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 74/129] pass                  lst99bas.sd7 c1.2s r0.0s
+[ 75/129] compile_error         mahjong.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/mahjong.sd7:927:12: error: expected 'range' (found '.')
+[ 76/129] pass                  make7.sd7 c1.2s r0.0s
+[ 77/129] pass                  lstgwbas.sd7 c1.6s r0.0s
+[ 78/129] runtime_error         mandelbr.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 79/129] compile_error         mirror.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/mirror.sd7:118:9: error: assignment target is not an lvalue: Name
+[ 80/129] compile_error         ms.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/ms.sd7:628:5: error: assignment target is not an lvalue: Name
+[ 81/129] timeout               hamu.sd7 c1.5s r45.0s - exceeded 45s
+[ 82/129] compile_error         pac.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/pac.sd7:58:19: error: expected ';' (found '(')
+[ 83/129] pass                  chkset.sd7 c133.1s r2.0s
+[ 84/129] runtime_error         pairs.sd7 c2.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:card_back_pic
+[ 85/129] runtime_error         percolation.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 86/129] compile_error         planets.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/planets.sd7:454:43: error: expected ';' (found '(')
+[ 87/129] pass                  portfwd7.sd7 c1.0s r0.0s
+[ 88/129] runtime_error         panic.sd7 c3.6s r0.0s - exit code 1: *** Uncaught exception TYPE_ERROR
+[ 89/129] pass                  prime.sd7 c1.0s r0.0s
+[ 90/129] pass                  printpi2.sd7 c1.0s r0.3s
+[ 91/129] pass                  printpi1.sd7 c1.1s r1.1s
+[ 92/129] pass                  printpi3.sd7 c1.1s r0.3s
+[ 93/129] timeout               mind.sd7 c1.3s r45.0s - exceeded 45s
+[ 94/129] runtime_error         pv7.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[ 95/129] timeout               nicoma.sd7 c1.1s r45.0s - exceeded 45s
+[ 96/129] compile_error         rever.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/rever.sd7:39:19: error: expected variable name (found '(')
+[ 97/129] runtime_error         raytrace.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:vector3d
+[ 98/129] compile_error         s7c.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/s7c.sd7:42:11: error: cannot find include file 'comp/config.s7i' (searched: /work/references/seed7/prg, /work/references/seed7/prg)
+[ 99/129] pass                  roman.sd7 c1.2s r0.0s
+[100/129] pass                  s7check.sd7 c1.1s r0.0s
+[101/129] pass                  self.sd7 c1.0s r0.0s
+[102/129] pass                  savehd7.sd7 c2.2s r0.0s
+[103/129] runtime_error         shisen.sd7 c2.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:crown_pic
+[104/129] compile_error         snake.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/snake.sd7:75:24: error: expected ':' and parameter name (found ',')
+[105/129] runtime_error         sl.sd7 c2.1s r0.1s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:cursor
+[106/129] runtime_error         sokoban.sd7 c1.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[107/129] pass                  sql7.sd7 c1.4s r0.0s
+[108/129] timeout               queen.sd7 c1.3s r45.0s - exceeded 45s
+[109/129] timeout               rand.sd7 c1.2s r45.0s - exceeded 45s
+[110/129] pass                  sydir7.sd7 c1.4s r0.0s
+[111/129] compile_error         syntaxhl.sd7 c0.2s r0.0s - rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;)
+[112/129] pass                  tak.sd7 c1.1s r0.0s
+[113/129] runtime_error         sudoku7.sd7 c3.6s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[114/129] pass                  tar7.sd7 c1.5s r0.0s
+[115/129] pass                  tch.sd7 c1.4s r0.0s
+[116/129] compile_error         tet.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/tet.sd7:59:22: error: expected ';' (found '(')
+[117/129] compile_error         tetg.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/tetg.sd7:65:22: error: expected ';' (found '(')
+[118/129] runtime_error         testfont.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:stdFont10
+[119/129] pass                  tst_cli.sd7 c1.3s r0.0s
+[120/129] timeout               spigotpi.sd7 c1.1s r45.0s - exceeded 45s
+[121/129] pass                  toutf8.sd7 c1.7s r0.0s
+[122/129] pass                  which.sd7 c1.4s r0.0s
+[123/129] runtime_error         wator.sd7 c2.4s r0.1s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:screen
+[124/129] pass                  wordcnt.sd7 c1.2s r0.0s
+[125/129] timeout               startrek.sd7 c2.1s r45.0s - exceeded 45s
+[126/129] runtime_error         wiz.sd7 c3.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:objectType
+[127/129] pass                  wrinum.sd7 c1.2s r3.0s
+[128/129] timeout               tst_srv.sd7 c1.4s r45.0s - exceeded 45s
+[129/129] timeout               wumpus.sd7 c1.5s r45.0s - exceeded 45s
+rs7c corpus official: 129 selected, 61 passed (47.29%), 68 failed, 0 cached, wall 406.6s
+  pass=61, compile_error=22, compile_timeout=1, runtime_error=34, timeout=11
+  reports: /work/reports/official.json , /work/reports/official.md

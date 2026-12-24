@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Frontend tests
+        run: |
+          PYTHONPATH=compiler python3 -m unittest discover -s compiler/rs7c/frontend/tests
+
+      - name: Backend tests
+        run: |
+          PYTHONPATH=compiler python3 -m unittest discover -s compiler/rs7c/backend/tests
+
+      - name: Runtime tests
+        working-directory: runtime
+        run: cargo test
+
+      - name: Runtime release build
+        working-directory: runtime
+        run: cargo build --release
+
+      - name: "Smoke: hello example"
+        run: |
+          out=$(./rs7c run --cache-dir /tmp/rs7cache examples/hello.sd7)
+          echo "$out"
+          test "$out" = "Hello, world!"
+
+      - name: "Smoke: fib example"
+        run: |
+          out=$(./rs7c run --cache-dir /tmp/rs7cache examples/fib.sd7)
+          echo "$out"
+          test "$out" = "$(printf '0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n55')"
+
+      - name: "Smoke: bubble_sort example"
+        run: |
+          out=$(./rs7c run --cache-dir /tmp/rs7cache examples/bubble_sort.sd7)
+          echo "$out"
+          test "$out" = "1 2 3 5 7 9"

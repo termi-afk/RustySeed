@@ -1,0 +1,132 @@
+[  1/129] compile_error         bifurk.sd7 c0.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/bifurk.sd7:68:5: error: assignment target is not an lvalue: Name
+[  2/129] compile_error         bigfiles.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/bigfiles.sd7:100:5: error: assignment target is not an lvalue: Name
+[  3/129] compile_error         addup.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/addup.sd7:132:5: error: assignment target is not an lvalue: Name
+[  4/129] compile_error         chk_all.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chk_all.sd7:594:26: error: expected ')' (found ':=')
+[  5/129] compile_error         calc7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/calc7.sd7:43:5: error: assignment target is not an lvalue: Name
+[  6/129] compile_error         carddemo.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/carddemo.sd7:120:5: error: assignment target is not an lvalue: Name
+[  7/129] compile_error         brainf7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/brainf7.sd7:82:30: error: argument 2 of 'brainF' must be an lvalue for 'inout' parameter
+[  8/129] compile_error         castle.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/castle.sd7:73:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_io')
+[  9/129] compile_error         cellauto.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/cellauto.sd7:74:5: error: assignment target is not an lvalue: Name
+[ 10/129] compile_error         bas7.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/bas7.sd7:141:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_output')
+[ 11/129] compile_error         chkbst.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkbst.sd7:29:84: error: expected ';' (found str literal '"BST_APPEND"')
+[ 12/129] compile_error         chkchr.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkchr.sd7:157:10: error: numeric escape out of range
+[ 13/129] compile_error         chkbool.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkbool.sd7:841:24: error: argument 1 of 'check_eq_ref_param' must be an lvalue for 'ref' parameter
+[ 14/129] compile_error         chkdecl.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkdecl.sd7:74:23: error: expected expression (found 'func')
+[ 15/129] compile_error         chkbin.sd7 c0.6s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkbin.sd7:68:5: error: unexpected keyword in statement (found 'const')
+[ 16/129] compile_error         chkdb.sd7 c0.6s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkdb.sd7:109:5: error: unexpected keyword in statement (found 'const')
+[ 17/129] compile_error         chkenum.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkenum.sd7:48:5: error: unexpected keyword in statement (found 'const')
+[ 18/129] compile_error         chkerr.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkerr.sd7:4020:22: error: numeric escape out of range
+[ 19/129] compile_error         chkbig.sd7 c1.0s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkbig.sd7:59:5: error: unexpected keyword in statement (found 'const')
+[ 20/129] compile_error         chkfil.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkfil.sd7:354:43: error: numeric escape out of range
+[ 21/129] compile_error         chkarr.sd7 c1.1s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkarr.sd7:92:5: error: unexpected keyword in statement (found 'const')
+[ 22/129] pass                  celsius.sd7 c1.5s r0.0s
+[ 23/129] runtime_error         cat.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[ 24/129] compile_error         chkflt.sd7 c1.0s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkflt.sd7:55:5: error: unexpected keyword in statement (found 'const')
+[ 25/129] compile_error         chkovf.sd7 c0.7s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkovf.sd7:465:52: error: numeric escape out of range
+[ 26/129] compile_error         chkjson.sd7 c0.8s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkjson.sd7:39:1: error: expected declaration ('const', 'var', 'include', ...) (found 'declare_json_serde')
+[ 27/129] compile_error         chkhsh.sd7 c0.8s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkhsh.sd7:252:5: error: unexpected keyword in statement (found 'const')
+[ 28/129] compile_error         chkprc.sd7 c0.8s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkprc.sd7:34:1: error: expected declaration ('const', 'var', 'include', ...) (found 'CASE_DECLS')
+[ 29/129] compile_error         chkint.sd7 c1.0s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkint.sd7:9881:28: error: numeric escape out of range
+[ 30/129] runtime_error         chkhent.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:encodeHtmlEntities
+[ 31/129] compile_error         chkstr.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkstr.sd7:200:14: error: numeric escape out of range
+[ 32/129] compile_error         chktime.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chktime.sd7:32:5: error: unexpected keyword in statement (found 'const')
+[ 33/129] compile_error         chktoml.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/chktoml.sd7:33:5: error: unexpected keyword in statement (found 'const')
+[ 34/129] compile_error         chkidx.sd7 c1.3s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkidx.sd7:45:5: error: unexpected keyword in statement (found 'const')
+[ 35/129] compile_error         chkset.sd7 c0.7s r0.0s - rs7c exit 1: /work/references/seed7/prg/chkset.sd7:91:5: error: unexpected keyword in statement (found 'const')
+[ 36/129] compile_error         clock3.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/clock3.sd7:47:5: error: assignment target is not an lvalue: Name
+[ 37/129] compile_error         confval.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/confval.sd7:43:5: error: assignment target is not an lvalue: Name
+[ 38/129] compile_error         db7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/db7.sd7:77:31: error: expected ')' (found ':=')
+[ 39/129] compile_error         chkexc.sd7 c2.2s r0.0s - rs7c exit 1: error[E0618]: expected function, found `Rc<RefCell<rs7_runtime::Value>>`
+[ 40/129] compile_error         dirx.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/dirx.sd7:87:5: error: assignment target is not an lvalue: Name
+[ 41/129] compile_error         dnafight.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/dna_base.s7i:40:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_output')
+[ 42/129] runtime_error         clock.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:truncToSecond
+[ 43/129] runtime_error         clock2.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:KEYBOARD
+[ 44/129] compile_error         dragon.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/dragon.sd7:69:5: error: assignment target is not an lvalue: Name
+[ 45/129] compile_error         echo.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/echo.sd7:33:5: error: assignment target is not an lvalue: Name
+[ 46/129] runtime_error         cmpfil.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[ 47/129] compile_error         err.sd7 c0.4s r0.0s - rs7c exit 1: error: 'utf-8' codec can't decode byte 0xc0 in position 5672: invalid start byte
+[ 48/129] runtime_error         comanche.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:propertyDataType
+[ 49/129] runtime_error         dirtst.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[ 50/129] compile_error         findchar.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/findchar.sd7:100:5: error: assignment target is not an lvalue: Name
+[ 51/129] compile_error         find7.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/find7.sd7:103:5: error: assignment target is not an lvalue: Name
+[ 52/129] compile_error         fractree.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/fractree.sd7:51:5: error: assignment target is not an lvalue: Name
+[ 53/129] pass                  diff7.sd7 c1.7s r0.0s
+[ 54/129] runtime_error         chkscan.sd7 c2.9s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:getDigits
+[ 55/129] compile_error         ftp7.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/ftp7.sd7:218:45: error: argument 3 of 'copyFtpFile' must be an lvalue for 'inout' parameter
+[ 56/129] compile_error         gkbd.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/gkbd.sd7:206:5: error: assignment target is not an lvalue: Name
+[ 57/129] runtime_error         chkcmd.sd7 c4.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:makeDir
+[ 58/129] pass                  fib.sd7 c1.2s r0.1s
+[ 59/129] runtime_error         eliza.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[ 60/129] compile_error         hilbert.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/hilbert.sd7:104:5: error: assignment target is not an lvalue: Name
+[ 61/129] runtime_error         ftpserv.sd7 c1.5s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:ftpServer
+[ 62/129] runtime_error         gtksvtst.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:set_gtk_logging
+[ 63/129] pass                  gcd.sd7 c1.5s r0.1s
+[ 64/129] compile_error         kbd.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/kbd.sd7:35:5: error: assignment target is not an lvalue: Name
+[ 65/129] pass                  hanoi.sd7 c1.4s r0.0s
+[ 66/129] compile_error         klondike.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/klondike.sd7:68:1: error: expected declaration ('const', 'var', 'include', ...) (found 'type_implements_interface')
+[ 67/129] runtime_error         hal.sd7 c1.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:CONSOLE
+[ 68/129] pass                  hd.sd7 c1.5s r0.0s
+[ 69/129] pass                  hello.sd7 c1.4s r0.0s
+[ 70/129] compile_error         lander.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/lander.sd7:1526:5: error: assignment target is not an lvalue: Name
+[ 71/129] runtime_error         hamu.sd7 c1.9s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[ 72/129] compile_error         mahjong.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/mahjong.sd7:927:12: error: expected 'range' (found '.')
+[ 73/129] compile_error         mandelbr.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/mandelbr.sd7:181:5: error: assignment target is not an lvalue: Name
+[ 74/129] runtime_error         ide7.sd7 c1.7s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:label
+[ 75/129] compile_error         mirror.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/mirror.sd7:104:5: error: assignment target is not an lvalue: Name
+[ 76/129] compile_error         ms.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/ms.sd7:628:5: error: assignment target is not an lvalue: Name
+[ 77/129] compile_error         pac.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/pac.sd7:45:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_output')
+[ 78/129] compile_error         panic.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/panic.sd7:67:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_output')
+[ 79/129] compile_error         pairs.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/pairs.sd7:1963:5: error: assignment target is not an lvalue: Name
+[ 80/129] compile_error         percolation.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/percolation.sd7:67:1: error: expected declaration ('const', 'var', 'include', ...) (found 'type_implements_interface')
+[ 81/129] pass                  lst80bas.sd7 c1.5s r0.0s
+[ 82/129] compile_error         planets.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/planets.sd7:454:43: error: expected ';' (found '(')
+[ 83/129] pass                  lst99bas.sd7 c1.6s r0.0s
+[ 84/129] runtime_error         make7.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:stringHash
+[ 85/129] runtime_error         nicoma.sd7 c1.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:succeeds
+[ 86/129] compile_error         pv7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/pv7.sd7:248:5: error: assignment target is not an lvalue: Name
+[ 87/129] pass                  lstgwbas.sd7 c2.1s r0.0s
+[ 88/129] compile_error         raytrace.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/raytrace.sd7:41:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_output')
+[ 89/129] compile_error         rever.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/rever.sd7:39:19: error: expected variable name (found '(')
+[ 90/129] pass                  portfwd7.sd7 c1.3s r0.0s
+[ 91/129] runtime_error         prime.sd7 c1.3s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:KEYBOARD
+[ 92/129] compile_error         savehd7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/savehd7.sd7:56:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_io')
+[ 93/129] compile_error         s7c.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/s7c.sd7:42:11: error: cannot find include file 'comp/config.s7i' (searched: /work/references/seed7/prg, /work/references/seed7/prg)
+[ 94/129] pass                  printpi2.sd7 c1.3s r0.4s
+[ 95/129] runtime_error         rand.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:KEYBOARD
+[ 96/129] pass                  printpi3.sd7 c1.2s r0.5s
+[ 97/129] compile_error         shisen.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/shisen.sd7:1379:5: error: assignment target is not an lvalue: Name
+[ 98/129] runtime_error         roman.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:ROMAN
+[ 99/129] compile_error         snake.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/snake.sd7:58:1: error: expected declaration ('const', 'var', 'include', ...) (found 'APPLE')
+[100/129] compile_error         sokoban.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/sokoban.sd7:879:5: error: assignment target is not an lvalue: Name
+[101/129] runtime_error         s7check.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:program
+[102/129] compile_error         sql7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/sql7.sd7:206:5: error: assignment target is not an lvalue: Name
+[103/129] pass                  printpi1.sd7 c1.3s r1.4s
+[104/129] compile_error         sudoku7.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/sudoku7.sd7:2607:5: error: assignment target is not an lvalue: Name
+[105/129] pass                  self.sd7 c1.1s r0.0s
+[106/129] compile_error         syntaxhl.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;)
+[107/129] compile_error         tar7.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/tar7.sd7:44:5: error: assignment target is not an lvalue: Name
+[108/129] runtime_error         spigotpi.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:OUT
+[109/129] compile_error         testfont.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/testfont.sd7:57:5: error: assignment target is not an lvalue: Name
+[110/129] compile_error         tet.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/tet.sd7:59:22: error: expected ';' (found '(')
+[111/129] compile_error         tetg.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/tetg.sd7:65:22: error: expected ';' (found '(')
+[112/129] runtime_error         tak.sd7 c1.1s r0.1s - exit code 1: *** Uncaught exception TYPE_ERROR
+[113/129] pass                  tch.sd7 c1.1s r0.0s
+[114/129] pass                  sydir7.sd7 c1.7s r0.0s
+[115/129] compile_error         wator.sd7 c0.4s r0.0s - rs7c exit 1: /work/references/seed7/prg/wator.sd7:232:26: error: expected ')' (found ':=')
+[116/129] runtime_error         startrek.sd7 c2.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[117/129] runtime_error         sl.sd7 c2.7s r0.1s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:CONSOLE
+[118/129] compile_error         wiz.sd7 c0.5s r0.0s - rs7c exit 1: /work/references/seed7/prg/wiz.sd7:50:1: error: expected declaration ('const', 'var', 'include', ...) (found 'enable_output')
+[119/129] runtime_error         tst_cli.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception WRONG_ARGUMENTS:openInetSocket
+[120/129] runtime_error         tst_srv.sd7 c1.2s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:listener
+[121/129] pass                  toutf8.sd7 c1.6s r0.0s
+[122/129] pass                  which.sd7 c1.2s r0.0s
+[123/129] runtime_error         wordcnt.sd7 c1.1s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:IN
+[124/129] runtime_error         wrinum.sd7 c1.0s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:ENGLISH
+[125/129] timeout               fannkuch.sd7 c1.4s r10.0s - exceeded 10s
+[126/129] timeout               mind.sd7 c1.7s r10.0s - exceeded 10s
+[127/129] timeout               queen.sd7 c1.3s r10.0s - exceeded 10s
+[128/129] timeout               wumpus.sd7 c1.3s r10.0s - exceeded 10s
+[129/129] runtime_error         chkbitdata.sd7 c35.4s r0.0s - exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:lsbInBitStream
+rs7c corpus official: 129 selected, 19 passed (14.73%), 110 failed, 0 cached, wall 36.0s
+  pass=19, compile_error=76, runtime_error=30, timeout=4
+  reports: /work/reports/official_run1.json , /work/reports/official_run1.md

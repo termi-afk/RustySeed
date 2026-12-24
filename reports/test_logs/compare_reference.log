@@ -1,0 +1,9 @@
+[1/8] pass               hello.sd7
+[2/8] pass               celsius.sd7
+[3/8] pass               hanoi.sd7
+[4/8] pass               fib.sd7
+[5/8] pass               printpi3.sd7
+[6/8] pass               roman.sd7
+[7/8] pass               printpi2.sd7
+[8/8] pass               printpi1.sd7
+compare_reference: 8 selected, 8 matched, 0 not matched (pass=8)

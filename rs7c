@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Launcher for the rustySeed Seed7 -> Rust compiler.
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! command -v rustc >/dev/null 2>&1 && ! command -v cargo >/dev/null 2>&1; then
+  export PATH="/usr/local/cargo/bin:$PATH"
+fi
+export PYTHONPATH="$DIR/compiler${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m rs7c "$@"

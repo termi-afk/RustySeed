@@ -1,0 +1,4 @@
+$ include "seed7_05.s7i";
+ include "socket.s7i";
+(* socket if *)
+const proc: main is func begin writeln("socket http if"); end func;

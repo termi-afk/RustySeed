@@ -1,0 +1,90 @@
+{
+ "generated_at": "2026-12-23T23:31:56+00:00",
+ "corpus": "algorithms",
+ "command": "run_corpus.py --corpus algorithms --exclude-network --filter file_transfer --workdir /work/tools/build/corpus-network-smoke --report-json /work/tools/build/corpus-network-smoke.json --report-md /work/tools/build/corpus-network-smoke.md",
+ "config": {
+  "jobs": 16,
+  "timeout": 30.0,
+  "compile_timeout": 60.0,
+  "rs7c": "python3 -m rs7c",
+  "includes": [
+   "/work/references/TheAlgorithms-Seed7/lib"
+  ],
+  "require_pass_line": true,
+  "workdir": "/work/tools/build/corpus-network-smoke",
+  "exclude_network": true,
+  "extra_args": []
+ },
+ "summary": {
+  "total": 2,
+  "attempted": 0,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 2,
+  "pass_rate": 0.0,
+  "cached": 0,
+  "interrupted": false,
+  "counts": {
+   "skipped": 2
+  },
+  "by_category": {
+   "file_transfer": {
+    "total": 2,
+    "pass": 0,
+    "fail": 0,
+    "skipped": 2,
+    "statuses": {
+     "skipped": 2
+    }
+   }
+  },
+  "timing": {
+   "compile_total_s": 0.0,
+   "run_total_s": 0.0,
+   "slowest": [
+    {
+     "id": "file_transfer/receive_file.sd7",
+     "compile_s": 0.0,
+     "run_s": 0.0
+    },
+    {
+     "id": "file_transfer/send_file.sd7",
+     "compile_s": 0.0,
+     "run_s": 0.0
+    }
+   ]
+  }
+ },
+ "results": [
+  {
+   "id": "file_transfer/receive_file.sd7",
+   "path": "/work/references/TheAlgorithms-Seed7/file_transfer/receive_file.sd7",
+   "category": "file_transfer",
+   "status": "skipped",
+   "passed": false,
+   "exit_code": null,
+   "compile_seconds": 0.0,
+   "run_seconds": 0.0,
+   "message": "skipped (--exclude-network): network program",
+   "compile_tail": "",
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "cached": false
+  },
+  {
+   "id": "file_transfer/send_file.sd7",
+   "path": "/work/references/TheAlgorithms-Seed7/file_transfer/send_file.sd7",
+   "category": "file_transfer",
+   "status": "skipped",
+   "passed": false,
+   "exit_code": null,
+   "compile_seconds": 0.0,
+   "run_seconds": 0.0,
+   "message": "skipped (--exclude-network): network program",
+   "compile_tail": "",
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "cached": false
+  }
+ ]
+}

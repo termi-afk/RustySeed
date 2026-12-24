@@ -1,0 +1,6 @@
+run_corpus: sources without a cached result are reported as cli_missing
+...................
+----------------------------------------------------------------------
+Ran 61 tests in 10.706s
+
+OK

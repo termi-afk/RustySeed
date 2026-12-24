@@ -1,0 +1,27 @@
+$ include "seed7_05.s7i";
+
+const proc: main is func
+  local
+    var array integer: values is 1 times 0;
+    var integer: i is 0;
+    var integer: j is 0;
+    var integer: tmp is 0;
+  begin
+    values := [] (5, 2, 9, 1, 7, 3);
+    for i range 1 to length(values) - 1 do
+      for j range 1 to length(values) - i do
+        if values[j] > values[j + 1] then
+          tmp := values[j];
+          values[j] := values[j + 1];
+          values[j + 1] := tmp;
+        end if;
+      end for;
+    end for;
+    for i range 1 to length(values) do
+      write(values[i]);
+      if i < length(values) then
+        write(" ");
+      end if;
+    end for;
+    writeln;
+  end func;

@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "entries": {
+  "/work/references/seed7/prg/fib.sd7": {
+   "key": {
+    "mtime_ns": 1798067027522320000,
+    "size": 1967,
+    "rs7c": "python3 -m rs7c",
+    "extra_args": [],
+    "includes": [],
+    "timeout": 30.0,
+    "compile_timeout": 60.0,
+    "require_pass_line": false
+   },
+   "result": {
+    "id": "fib.sd7",
+    "path": "/work/references/seed7/prg/fib.sd7",
+    "category": "prg",
+    "status": "compile_error",
+    "passed": false,
+    "exit_code": 1,
+    "compile_seconds": 0.117,
+    "run_seconds": 0.0,
+    "message": "rs7c exit 1: error: cannot import name 'generate_rust' from 'rs7c.backend' (unknown location)",
+    "compile_tail": "error: cannot import name 'generate_rust' from 'rs7c.backend' (unknown location)\n",
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "cached": false
+   }
+  },
+  "/work/references/seed7/prg/hello.sd7": {
+   "key": {
+    "mtime_ns": 1798067027543846300,
+    "size": 1617,
+    "rs7c": "python3 -m rs7c",
+    "extra_args": [],
+    "includes": [],
+    "timeout": 30.0,
+    "compile_timeout": 60.0,
+    "require_pass_line": false
+   },
+   "result": {
+    "id": "hello.sd7",
+    "path": "/work/references/seed7/prg/hello.sd7",
+    "category": "prg",
+    "status": "compile_error",
+    "passed": false,
+    "exit_code": 1,
+    "compile_seconds": 0.117,
+    "run_seconds": 0.0,
+    "message": "rs7c exit 1: error: cannot import name 'generate_rust' from 'rs7c.backend' (unknown location)",
+    "compile_tail": "error: cannot import name 'generate_rust' from 'rs7c.backend' (unknown location)\n",
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "cached": false
+   }
+  }
+ }
+}

@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build runtime (release)
+        working-directory: runtime
+        run: cargo build --release
+
+      - name: Smoke test bundled examples
+        run: |
+          ./rs7c run --cache-dir /tmp/rs7cache examples/hello.sd7
+          ./rs7c run --cache-dir /tmp/rs7cache examples/fib.sd7
+          ./rs7c run --cache-dir /tmp/rs7cache examples/bubble_sort.sd7
+
+      - name: Create source bundle
+        run: |
+          mkdir -p dist/rustyseed-src
+          cp -r compiler runtime/src runtime/Cargo.toml tools scripts docs examples \
+                PLAN.md README.md LICENSE rs7c rs7c.cmd dist/rustyseed-src/
+          tar -czf "rustyseed-${GITHUB_REF_NAME}.tar.gz" -C dist rustyseed-src
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rustyseed-*.tar.gz
+          generate_release_notes: true

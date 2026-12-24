@@ -1,0 +1,15 @@
+# External test corpora (fetched separately, see README "Test corpora")
+/references/
+# Build outputs and caches
+/runtime/target/
+.rs7cache-*/
+.rs7cache/
+__pycache__/
+*.pyc
+# Generated Rust / binaries from local runs
+*.rs.bk
+remove_file_test/
+# Editor noise
+.vscode/
+.idea/
+.DS_Store

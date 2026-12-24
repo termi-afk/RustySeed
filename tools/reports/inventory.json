@@ -1,0 +1,7800 @@
+{
+ "generated": "2026-12-23T23:31:14+00:00",
+ "library_names_known": 2856,
+ "totals": {
+  "algorithms": {
+   "files": 1298,
+   "lines": 137629,
+   "code_lines": 115432,
+   "median_lines": 83.0,
+   "max_lines": 1124,
+   "files_with_includes": 1298
+  },
+  "official": {
+   "files": 129,
+   "lines": 316831,
+   "code_lines": 295045,
+   "median_lines": 295,
+   "max_lines": 41933,
+   "files_with_includes": 129
+  }
+ },
+ "categories": {
+  "algorithms": {
+   "audio_filters": {
+    "files": 4,
+    "lines": 1505,
+    "code_lines": 1299
+   },
+   "backtracking": {
+    "files": 24,
+    "lines": 2524,
+    "code_lines": 2004
+   },
+   "bit_manipulation": {
+    "files": 36,
+    "lines": 2065,
+    "code_lines": 1557
+   },
+   "blockchain": {
+    "files": 6,
+    "lines": 671,
+    "code_lines": 551
+   },
+   "boolean_algebra": {
+    "files": 12,
+    "lines": 729,
+    "code_lines": 559
+   },
+   "cellular_automata": {
+    "files": 7,
+    "lines": 1240,
+    "code_lines": 1054
+   },
+   "ciphers": {
+    "files": 54,
+    "lines": 6856,
+    "code_lines": 5660
+   },
+   "computer_vision": {
+    "files": 11,
+    "lines": 1894,
+    "code_lines": 1622
+   },
+   "conversions": {
+    "files": 42,
+    "lines": 3031,
+    "code_lines": 2380
+   },
+   "data_compression": {
+    "files": 9,
+    "lines": 1124,
+    "code_lines": 918
+   },
+   "data_structures": {
+    "files": 130,
+    "lines": 17859,
+    "code_lines": 15025
+   },
+   "digital_image_processing": {
+    "files": 20,
+    "lines": 2419,
+    "code_lines": 2005
+   },
+   "divide_and_conquer": {
+    "files": 13,
+    "lines": 1573,
+    "code_lines": 1393
+   },
+   "dynamic_programming": {
+    "files": 54,
+    "lines": 4043,
+    "code_lines": 3261
+   },
+   "electronics": {
+    "files": 23,
+    "lines": 1817,
+    "code_lines": 1456
+   },
+   "file_transfer": {
+    "files": 2,
+    "lines": 154,
+    "code_lines": 126
+   },
+   "financial": {
+    "files": 17,
+    "lines": 1202,
+    "code_lines": 960
+   },
+   "fractals": {
+    "files": 8,
+    "lines": 898,
+    "code_lines": 720
+   },
+   "fuzzy_logic": {
+    "files": 2,
+    "lines": 346,
+    "code_lines": 300
+   },
+   "genetic_algorithm": {
+    "files": 2,
+    "lines": 700,
+    "code_lines": 611
+   },
+   "geodesy": {
+    "files": 3,
+    "lines": 349,
+    "code_lines": 295
+   },
+   "geometry": {
+    "files": 10,
+    "lines": 1450,
+    "code_lines": 1235
+   },
+   "graphics": {
+    "files": 6,
+    "lines": 507,
+    "code_lines": 417
+   },
+   "graphs": {
+    "files": 71,
+    "lines": 10309,
+    "code_lines": 8815
+   },
+   "greedy_methods": {
+    "files": 12,
+    "lines": 941,
+    "code_lines": 756
+   },
+   "hashes": {
+    "files": 14,
+    "lines": 1399,
+    "code_lines": 1162
+   },
+   "interpreters": {
+    "files": 1,
+    "lines": 328,
+    "code_lines": 256
+   },
+   "knapsack": {
+    "files": 3,
+    "lines": 243,
+    "code_lines": 208
+   },
+   "linear_algebra": {
+    "files": 14,
+    "lines": 2336,
+    "code_lines": 2038
+   },
+   "linear_programming": {
+    "files": 1,
+    "lines": 305,
+    "code_lines": 285
+   },
+   "machine_learning": {
+    "files": 45,
+    "lines": 8761,
+    "code_lines": 7763
+   },
+   "maths": {
+    "files": 216,
+    "lines": 16097,
+    "code_lines": 13199
+   },
+   "matrix": {
+    "files": 24,
+    "lines": 2873,
+    "code_lines": 2501
+   },
+   "networking_flow": {
+    "files": 4,
+    "lines": 657,
+    "code_lines": 599
+   },
+   "neural_network": {
+    "files": 24,
+    "lines": 1986,
+    "code_lines": 1677
+   },
+   "other": {
+    "files": 31,
+    "lines": 3272,
+    "code_lines": 2696
+   },
+   "physics": {
+    "files": 50,
+    "lines": 3672,
+    "code_lines": 2834
+   },
+   "project_euler": {
+    "files": 100,
+    "lines": 9577,
+    "code_lines": 8871
+   },
+   "quantum": {
+    "files": 1,
+    "lines": 121,
+    "code_lines": 98
+   },
+   "scheduling": {
+    "files": 10,
+    "lines": 1423,
+    "code_lines": 1291
+   },
+   "searches": {
+    "files": 17,
+    "lines": 2167,
+    "code_lines": 1781
+   },
+   "sorts": {
+    "files": 58,
+    "lines": 5735,
+    "code_lines": 4586
+   },
+   "strings": {
+    "files": 72,
+    "lines": 5895,
+    "code_lines": 4995
+   },
+   "web_programming": {
+    "files": 35,
+    "lines": 4576,
+    "code_lines": 3613
+   }
+  },
+  "official": {
+   "prg": {
+    "files": 129,
+    "lines": 316831,
+    "code_lines": 295045
+   }
+  }
+ },
+ "includes": {
+  "by_occurrence": [
+   [
+    "seed7_05.s7i",
+    1427
+   ],
+   [
+    "test.s7i",
+    1293
+   ],
+   [
+    "array.s7i",
+    540
+   ],
+   [
+    "float.s7i",
+    401
+   ],
+   [
+    "math.s7i",
+    220
+   ],
+   [
+    "stdio.s7i",
+    55
+   ],
+   [
+    "keybd.s7i",
+    47
+   ],
+   [
+    "bin64.s7i",
+    39
+   ],
+   [
+    "bigint.s7i",
+    39
+   ],
+   [
+    "time.s7i",
+    31
+   ],
+   [
+    "draw.s7i",
+    30
+   ],
+   [
+    "osfiles.s7i",
+    29
+   ],
+   [
+    "duration.s7i",
+    27
+   ],
+   [
+    "console.s7i",
+    24
+   ],
+   [
+    "complex.s7i",
+    14
+   ],
+   [
+    "window.s7i",
+    13
+   ],
+   [
+    "pixmap_file.s7i",
+    12
+   ],
+   [
+    "dialog.s7i",
+    11
+   ],
+   [
+    "getf.s7i",
+    10
+   ],
+   [
+    "editline.s7i",
+    9
+   ],
+   [
+    "bin32.s7i",
+    8
+   ],
+   [
+    "bytedata.s7i",
+    8
+   ],
+   [
+    "bigrat.s7i",
+    7
+   ],
+   [
+    "pic32.s7i",
+    7
+   ],
+   [
+    "bstring.s7i",
+    7
+   ],
+   [
+    "strifile.s7i",
+    7
+   ],
+   [
+    "stdfont9.s7i",
+    7
+   ],
+   [
+    "msgdigest.s7i",
+    6
+   ],
+   [
+    "socket.s7i",
+    6
+   ],
+   [
+    "utf8.s7i",
+    6
+   ],
+   [
+    "progs.s7i",
+    5
+   ],
+   [
+    "rational.s7i",
+    5
+   ],
+   [
+    "line.s7i",
+    5
+   ],
+   [
+    "chartype.s7i",
+    5
+   ],
+   [
+    "text.s7i",
+    5
+   ],
+   [
+    "listener.s7i",
+    4
+   ],
+   [
+    "hash.s7i",
+    4
+   ],
+   [
+    "echo.s7i",
+    4
+   ],
+   [
+    "scanstri.s7i",
+    4
+   ],
+   [
+    "unicode.s7i",
+    4
+   ],
+   [
+    "hashsetof.s7i",
+    3
+   ],
+   [
+    "scanfile.s7i",
+    3
+   ],
+   [
+    "graph_file.s7i",
+    3
+   ],
+   [
+    "keydescr.s7i",
+    3
+   ],
+   [
+    "process.s7i",
+    3
+   ],
+   [
+    "shell.s7i",
+    3
+   ],
+   [
+    "cc_conf.s7i",
+    3
+   ],
+   [
+    "sql_base.s7i",
+    3
+   ],
+   [
+    "bigfile.s7i",
+    3
+   ],
+   [
+    "vecfont10.s7i",
+    3
+   ],
+   [
+    "cronos27.s7i",
+    3
+   ],
+   [
+    "pic_util.s7i",
+    3
+   ],
+   [
+    "wrinum.s7i",
+    3
+   ],
+   [
+    "gethttp.s7i",
+    2
+   ],
+   [
+    "gethttps.s7i",
+    2
+   ],
+   [
+    "tee.s7i",
+    2
+   ],
+   [
+    "wildcard.s7i",
+    2
+   ],
+   [
+    "cards.s7i",
+    2
+   ],
+   [
+    "image.s7i",
+    2
+   ],
+   [
+    "cgidialog.s7i",
+    2
+   ],
+   [
+    "browser.s7i",
+    2
+   ],
+   [
+    "bmp.s7i",
+    2
+   ],
+   [
+    "stdfont12.s7i",
+    2
+   ],
+   [
+    "stdfont24.s7i",
+    2
+   ],
+   [
+    "des.s7i",
+    1
+   ],
+   [
+    "cow.s7i",
+    1
+   ],
+   [
+    "bitset.s7i",
+    1
+   ],
+   [
+    "reverse.s7i",
+    1
+   ],
+   [
+    "upper.s7i",
+    1
+   ],
+   [
+    "lower.s7i",
+    1
+   ],
+   [
+    "more.s7i",
+    1
+   ],
+   [
+    "logfile.s7i",
+    1
+   ],
+   [
+    "font8x8.s7i",
+    1
+   ],
+   [
+    "bin16.s7i",
+    1
+   ],
+   [
+    "bitdata.s7i",
+    1
+   ],
+   [
+    "db_prop.s7i",
+    1
+   ],
+   [
+    "iobuffer.s7i",
+    1
+   ],
+   [
+    "html_ent.s7i",
+    1
+   ],
+   [
+    "graph.s7i",
+    1
+   ],
+   [
+    "leb128.s7i",
+    1
+   ],
+   [
+    "scanjson.s7i",
+    1
+   ],
+   [
+    "json.s7i",
+    1
+   ],
+   [
+    "json_serde.s7i",
+    1
+   ],
+   [
+    "scantoml.s7i",
+    1
+   ],
+   [
+    "propertyfile.s7i",
+    1
+   ],
+   [
+    "httpserv.s7i",
+    1
+   ],
+   [
+    "x509cert.s7i",
+    1
+   ],
+   [
+    "http_srv_resp.s7i",
+    1
+   ],
+   [
+    "dir.s7i",
+    1
+   ],
+   [
+    "field.s7i",
+    1
+   ],
+   [
+    "dna_base.s7i",
+    1
+   ],
+   [
+    "white.dna",
+    1
+   ],
+   [
+    "violet.dna",
+    1
+   ],
+   [
+    "indigo.dna",
+    1
+   ],
+   [
+    "blue.dna",
+    1
+   ],
+   [
+    "green.dna",
+    1
+   ],
+   [
+    "orange.dna",
+    1
+   ],
+   [
+    "red.dna",
+    1
+   ],
+   [
+    "tan.dna",
+    1
+   ],
+   [
+    "qwtry",
+    1
+   ],
+   [
+    "\\\\a",
+    1
+   ],
+   [
+    "fileutil.s7i",
+    1
+   ],
+   [
+    "ftp.s7i",
+    1
+   ],
+   [
+    "ftpserv.s7i",
+    1
+   ],
+   [
+    "enable_io.s7i",
+    1
+   ],
+   [
+    "gtkserver.s7i",
+    1
+   ],
+   [
+    "cgi.s7i",
+    1
+   ],
+   [
+    "mahjng32.s7i",
+    1
+   ],
+   [
+    "make.s7i",
+    1
+   ],
+   [
+    "stdfont8.s7i",
+    1
+   ],
+   [
+    "unionfnd.s7i",
+    1
+   ],
+   [
+    "stars.s7i",
+    1
+   ],
+   [
+    "imagefile.s7i",
+    1
+   ],
+   [
+    "magic.s7i",
+    1
+   ],
+   [
+    "vector3d.s7i",
+    1
+   ],
+   [
+    "inifile.s7i",
+    1
+   ],
+   [
+    "comp/config.s7i",
+    1
+   ],
+   [
+    "comp/type.s7i",
+    1
+   ],
+   [
+    "comp/expr.s7i",
+    1
+   ],
+   [
+    "comp/debug.s7i",
+    1
+   ],
+   [
+    "comp/literal.s7i",
+    1
+   ],
+   [
+    "comp/destr.s7i",
+    1
+   ],
+   [
+    "comp/create.s7i",
+    1
+   ],
+   [
+    "comp/copy.s7i",
+    1
+   ],
+   [
+    "comp/expr_utl.s7i",
+    1
+   ],
+   [
+    "comp/stat.s7i",
+    1
+   ],
+   [
+    "comp/error.s7i",
+    1
+   ],
+   [
+    "comp/borrow.s7i",
+    1
+   ],
+   [
+    "comp/inline.s7i",
+    1
+   ],
+   [
+    "comp/const.s7i",
+    1
+   ],
+   [
+    "comp/intrange.s7i",
+    1
+   ],
+   [
+    "comp/library.s7i",
+    1
+   ],
+   [
+    "comp/action.s7i",
+    1
+   ],
+   [
+    "sokoban1.s7i",
+    1
+   ],
+   [
+    "pic16.s7i",
+    1
+   ],
+   [
+    "color.s7i",
+    1
+   ],
+   [
+    "tar_cmds.s7i",
+    1
+   ],
+   [
+    "stdfont10.s7i",
+    1
+   ],
+   [
+    "stdfont14.s7i",
+    1
+   ],
+   [
+    "stdfont16.s7i",
+    1
+   ],
+   [
+    "stdfont18.s7i",
+    1
+   ],
+   [
+    "stdfont20.s7i",
+    1
+   ],
+   [
+    "vecfont18.s7i",
+    1
+   ],
+   [
+    "cronos16.s7i",
+    1
+   ],
+   [
+    "charsets.s7i",
+    1
+   ]
+  ],
+  "by_file": [
+   [
+    "seed7_05.s7i",
+    1427
+   ],
+   [
+    "test.s7i",
+    1293
+   ],
+   [
+    "array.s7i",
+    540
+   ],
+   [
+    "float.s7i",
+    401
+   ],
+   [
+    "math.s7i",
+    220
+   ],
+   [
+    "stdio.s7i",
+    55
+   ],
+   [
+    "keybd.s7i",
+    47
+   ],
+   [
+    "bin64.s7i",
+    39
+   ],
+   [
+    "bigint.s7i",
+    39
+   ],
+   [
+    "time.s7i",
+    31
+   ],
+   [
+    "draw.s7i",
+    30
+   ],
+   [
+    "osfiles.s7i",
+    29
+   ],
+   [
+    "duration.s7i",
+    27
+   ],
+   [
+    "console.s7i",
+    24
+   ],
+   [
+    "complex.s7i",
+    14
+   ],
+   [
+    "window.s7i",
+    13
+   ],
+   [
+    "pixmap_file.s7i",
+    12
+   ],
+   [
+    "dialog.s7i",
+    11
+   ],
+   [
+    "getf.s7i",
+    10
+   ],
+   [
+    "editline.s7i",
+    9
+   ],
+   [
+    "bin32.s7i",
+    8
+   ],
+   [
+    "bytedata.s7i",
+    8
+   ],
+   [
+    "bigrat.s7i",
+    7
+   ],
+   [
+    "strifile.s7i",
+    7
+   ],
+   [
+    "pic32.s7i",
+    7
+   ],
+   [
+    "bstring.s7i",
+    7
+   ],
+   [
+    "stdfont9.s7i",
+    7
+   ],
+   [
+    "msgdigest.s7i",
+    6
+   ],
+   [
+    "socket.s7i",
+    6
+   ],
+   [
+    "utf8.s7i",
+    6
+   ],
+   [
+    "progs.s7i",
+    5
+   ],
+   [
+    "rational.s7i",
+    5
+   ],
+   [
+    "line.s7i",
+    5
+   ],
+   [
+    "chartype.s7i",
+    5
+   ],
+   [
+    "text.s7i",
+    5
+   ],
+   [
+    "listener.s7i",
+    4
+   ],
+   [
+    "hash.s7i",
+    4
+   ],
+   [
+    "echo.s7i",
+    4
+   ],
+   [
+    "scanstri.s7i",
+    4
+   ],
+   [
+    "unicode.s7i",
+    4
+   ],
+   [
+    "hashsetof.s7i",
+    3
+   ],
+   [
+    "scanfile.s7i",
+    3
+   ],
+   [
+    "keydescr.s7i",
+    3
+   ],
+   [
+    "graph_file.s7i",
+    3
+   ],
+   [
+    "cc_conf.s7i",
+    3
+   ],
+   [
+    "shell.s7i",
+    3
+   ],
+   [
+    "process.s7i",
+    3
+   ],
+   [
+    "sql_base.s7i",
+    3
+   ],
+   [
+    "bigfile.s7i",
+    3
+   ],
+   [
+    "vecfont10.s7i",
+    3
+   ],
+   [
+    "cronos27.s7i",
+    3
+   ],
+   [
+    "pic_util.s7i",
+    3
+   ],
+   [
+    "wrinum.s7i",
+    3
+   ],
+   [
+    "gethttp.s7i",
+    2
+   ],
+   [
+    "gethttps.s7i",
+    2
+   ],
+   [
+    "tee.s7i",
+    2
+   ],
+   [
+    "wildcard.s7i",
+    2
+   ],
+   [
+    "cards.s7i",
+    2
+   ],
+   [
+    "image.s7i",
+    2
+   ],
+   [
+    "bmp.s7i",
+    2
+   ],
+   [
+    "cgidialog.s7i",
+    2
+   ],
+   [
+    "browser.s7i",
+    2
+   ],
+   [
+    "stdfont12.s7i",
+    2
+   ],
+   [
+    "stdfont24.s7i",
+    2
+   ],
+   [
+    "des.s7i",
+    1
+   ],
+   [
+    "cow.s7i",
+    1
+   ],
+   [
+    "bitset.s7i",
+    1
+   ],
+   [
+    "more.s7i",
+    1
+   ],
+   [
+    "upper.s7i",
+    1
+   ],
+   [
+    "reverse.s7i",
+    1
+   ],
+   [
+    "lower.s7i",
+    1
+   ],
+   [
+    "font8x8.s7i",
+    1
+   ],
+   [
+    "logfile.s7i",
+    1
+   ],
+   [
+    "bin16.s7i",
+    1
+   ],
+   [
+    "bitdata.s7i",
+    1
+   ],
+   [
+    "db_prop.s7i",
+    1
+   ],
+   [
+    "iobuffer.s7i",
+    1
+   ],
+   [
+    "html_ent.s7i",
+    1
+   ],
+   [
+    "graph.s7i",
+    1
+   ],
+   [
+    "leb128.s7i",
+    1
+   ],
+   [
+    "scanjson.s7i",
+    1
+   ],
+   [
+    "json_serde.s7i",
+    1
+   ],
+   [
+    "json.s7i",
+    1
+   ],
+   [
+    "scantoml.s7i",
+    1
+   ],
+   [
+    "propertyfile.s7i",
+    1
+   ],
+   [
+    "http_srv_resp.s7i",
+    1
+   ],
+   [
+    "x509cert.s7i",
+    1
+   ],
+   [
+    "httpserv.s7i",
+    1
+   ],
+   [
+    "dir.s7i",
+    1
+   ],
+   [
+    "white.dna",
+    1
+   ],
+   [
+    "green.dna",
+    1
+   ],
+   [
+    "dna_base.s7i",
+    1
+   ],
+   [
+    "indigo.dna",
+    1
+   ],
+   [
+    "violet.dna",
+    1
+   ],
+   [
+    "red.dna",
+    1
+   ],
+   [
+    "field.s7i",
+    1
+   ],
+   [
+    "orange.dna",
+    1
+   ],
+   [
+    "blue.dna",
+    1
+   ],
+   [
+    "tan.dna",
+    1
+   ],
+   [
+    "\\\\a",
+    1
+   ],
+   [
+    "qwtry",
+    1
+   ],
+   [
+    "fileutil.s7i",
+    1
+   ],
+   [
+    "ftp.s7i",
+    1
+   ],
+   [
+    "ftpserv.s7i",
+    1
+   ],
+   [
+    "gtkserver.s7i",
+    1
+   ],
+   [
+    "enable_io.s7i",
+    1
+   ],
+   [
+    "cgi.s7i",
+    1
+   ],
+   [
+    "mahjng32.s7i",
+    1
+   ],
+   [
+    "make.s7i",
+    1
+   ],
+   [
+    "stdfont8.s7i",
+    1
+   ],
+   [
+    "unionfnd.s7i",
+    1
+   ],
+   [
+    "stars.s7i",
+    1
+   ],
+   [
+    "imagefile.s7i",
+    1
+   ],
+   [
+    "magic.s7i",
+    1
+   ],
+   [
+    "vector3d.s7i",
+    1
+   ],
+   [
+    "comp/copy.s7i",
+    1
+   ],
+   [
+    "comp/borrow.s7i",
+    1
+   ],
+   [
+    "comp/stat.s7i",
+    1
+   ],
+   [
+    "comp/intrange.s7i",
+    1
+   ],
+   [
+    "comp/destr.s7i",
+    1
+   ],
+   [
+    "comp/inline.s7i",
+    1
+   ],
+   [
+    "inifile.s7i",
+    1
+   ],
+   [
+    "comp/const.s7i",
+    1
+   ],
+   [
+    "comp/action.s7i",
+    1
+   ],
+   [
+    "comp/literal.s7i",
+    1
+   ],
+   [
+    "comp/type.s7i",
+    1
+   ],
+   [
+    "comp/library.s7i",
+    1
+   ],
+   [
+    "comp/config.s7i",
+    1
+   ],
+   [
+    "comp/create.s7i",
+    1
+   ],
+   [
+    "comp/expr_utl.s7i",
+    1
+   ],
+   [
+    "comp/error.s7i",
+    1
+   ],
+   [
+    "comp/expr.s7i",
+    1
+   ],
+   [
+    "comp/debug.s7i",
+    1
+   ],
+   [
+    "sokoban1.s7i",
+    1
+   ],
+   [
+    "pic16.s7i",
+    1
+   ],
+   [
+    "color.s7i",
+    1
+   ],
+   [
+    "tar_cmds.s7i",
+    1
+   ],
+   [
+    "stdfont18.s7i",
+    1
+   ],
+   [
+    "cronos16.s7i",
+    1
+   ],
+   [
+    "stdfont10.s7i",
+    1
+   ],
+   [
+    "vecfont18.s7i",
+    1
+   ],
+   [
+    "stdfont16.s7i",
+    1
+   ],
+   [
+    "stdfont20.s7i",
+    1
+   ],
+   [
+    "stdfont14.s7i",
+    1
+   ],
+   [
+    "charsets.s7i",
+    1
+   ]
+  ]
+ },
+ "keywords": [
+  [
+   "or",
+   135790
+  ],
+  [
+   "not",
+   51964
+  ],
+  [
+   "if",
+   42927
+  ],
+  [
+   "end",
+   36992
+  ],
+  [
+   "is",
+   34877
+  ],
+  [
+   "var",
+   23541
+  ],
+  [
+   "then",
+   22601
+  ],
+  [
+   "func",
+   21237
+  ],
+  [
+   "in",
+   12839
+  ],
+  [
+   "const",
+   11387
+  ],
+  [
+   "for",
+   9929
+  ],
+  [
+   "and",
+   9036
+  ],
+  [
+   "mod",
+   8902
+  ],
+  [
+   "begin",
+   8003
+  ],
+  [
+   "times",
+   7385
+  ],
+  [
+   "array",
+   7167
+  ],
+  [
+   "do",
+   6461
+  ],
+  [
+   "local",
+   5400
+  ],
+  [
+   "result",
+   5078
+  ],
+  [
+   "include",
+   4529
+  ],
+  [
+   "to",
+   4404
+  ],
+  [
+   "div",
+   4031
+  ],
+  [
+   "else",
+   3764
+  ],
+  [
+   "proc",
+   3670
+  ],
+  [
+   "mdiv",
+   3518
+  ],
+  [
+   "when",
+   3220
+  ],
+  [
+   "rem",
+   3094
+  ],
+  [
+   "while",
+   2994
+  ],
+  [
+   "mult",
+   2395
+  ],
+  [
+   "inout",
+   1849
+  ],
+  [
+   "elsif",
+   1784
+  ],
+  [
+   "case",
+   1670
+  ],
+  [
+   "sci",
+   1332
+  ],
+  [
+   "type",
+   1120
+  ],
+  [
+   "of",
+   1011
+  ],
+  [
+   "block",
+   948
+  ],
+  [
+   "return",
+   776
+  ],
+  [
+   "struct",
+   600
+  ],
+  [
+   "catch",
+   593
+  ],
+  [
+   "exception",
+   474
+  ],
+  [
+   "until",
+   412
+  ],
+  [
+   "otherwise",
+   410
+  ],
+  [
+   "raise",
+   376
+  ],
+  [
+   "new",
+   322
+  ],
+  [
+   "hash",
+   315
+  ],
+  [
+   "repeat",
+   309
+  ],
+  [
+   "lpad",
+   293
+  ],
+  [
+   "downto",
+   212
+  ],
+  [
+   "rpad",
+   182
+  ],
+  [
+   "set",
+   176
+  ],
+  [
+   "noop",
+   76
+  ],
+  [
+   "enum",
+   70
+  ],
+  [
+   "key",
+   67
+  ],
+  [
+   "ref",
+   55
+  ],
+  [
+   "forward",
+   38
+  ],
+  [
+   "out",
+   18
+  ],
+  [
+   "assert",
+   12
+  ],
+  [
+   "val",
+   7
+  ]
+ ],
+ "operators": [
+  [
+   "-",
+   122308
+  ],
+  [
+   "<>",
+   91657
+  ],
+  [
+   ".",
+   85127
+  ],
+  [
+   ":=",
+   64855
+  ],
+  [
+   ":",
+   52163
+  ],
+  [
+   "=",
+   28053
+  ],
+  [
+   "&:=",
+   23349
+  ],
+  [
+   "*",
+   13995
+  ],
+  [
+   "+",
+   12641
+  ],
+  [
+   "**",
+   12127
+  ],
+  [
+   "..",
+   9793
+  ],
+  [
+   "&",
+   9482
+  ],
+  [
+   "@:=",
+   5470
+  ],
+  [
+   "<&",
+   4642
+  ],
+  [
+   "<",
+   4187
+  ],
+  [
+   ">",
+   3693
+  ],
+  [
+   "<<",
+   3411
+  ],
+  [
+   "<=",
+   3230
+  ],
+  [
+   "+:=",
+   3059
+  ],
+  [
+   ">=",
+   3005
+  ],
+  [
+   "*:=",
+   2956
+  ],
+  [
+   "-:=",
+   2753
+  ],
+  [
+   "!",
+   2426
+  ],
+  [
+   "\\",
+   2328
+  ],
+  [
+   "/",
+   2215
+  ],
+  [
+   ">>",
+   1610
+  ],
+  [
+   "?",
+   1118
+  ],
+  [
+   "|",
+   875
+  ],
+  [
+   "|:=",
+   857
+  ],
+  [
+   "><",
+   831
+  ],
+  [
+   "><:=",
+   796
+  ],
+  [
+   "<<:=",
+   772
+  ],
+  [
+   ">>:=",
+   277
+  ],
+  [
+   "/:=",
+   188
+  ],
+  [
+   "->",
+   17
+  ],
+  [
+   "~",
+   1
+  ],
+  [
+   "::=",
+   1
+  ],
+  [
+   "<->",
+   1
+  ],
+  [
+   "<-",
+   1
+  ],
+  [
+   "\\>",
+   1
+  ]
+ ],
+ "declarations": {
+  "const func decls": 5197,
+  "const proc decls": 3651,
+  "const type decls": 933,
+  "forward decls": 28,
+  "operator decls": 7,
+  "var decls (var keyword)": 23541,
+  "local blocks": 5400
+ },
+ "type_kinds": [
+  [
+   "array",
+   303
+  ],
+  [
+   "new struct",
+   283
+  ],
+  [
+   "hash",
+   273
+  ],
+  [
+   "new enum",
+   35
+  ],
+  [
+   "alias",
+   26
+  ],
+  [
+   "set",
+   9
+  ],
+  [
+   "new object",
+   2
+  ],
+  [
+   "new interface",
+   2
+  ]
+ ],
+ "type_names_declared": 645,
+ "features": {
+  "new struct": {
+   "files": 211,
+   "occurrences": 283,
+   "files_list": [
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "bas7.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "blockchain/simple_proof_of_work.sd7",
+    "castle.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkjson.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/elgamal_key_generator.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/rsa_key_generator.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "data_compression/burrows_wheeler.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lz77.sd7",
+    "data_compression/run_length_encoding.sd7",
+    "data_structures/alternate_disjoint_set.sd7",
+    "data_structures/avl_tree.sd7",
+    "data_structures/basic_binary_tree.sd7",
+    "data_structures/binary_search_tree.sd7",
+    "data_structures/binary_search_tree_recursive.sd7",
+    "data_structures/binary_tree_maximum_path_sum.sd7",
+    "data_structures/binary_tree_node_sum.sd7",
+    "data_structures/binary_tree_path_sum.sd7",
+    "data_structures/binary_tree_traversals.sd7",
+    "data_structures/binomial_heap.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/circular_queue.sd7",
+    "data_structures/diameter_of_binary_tree.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/disjoint_set.sd7",
+    "data_structures/distribute_coins.sd7",
+    "data_structures/double_hash.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/flatten_binarytree_to_linkedlist.sd7",
+    "data_structures/floor_and_ceiling.sd7",
+    "data_structures/hash_map.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/hash_table_with_linked_list.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/inorder_tree_traversal_2022.sd7",
+    "data_structures/is_sorted.sd7",
+    "data_structures/is_sum_tree.sd7",
+    "data_structures/kd_node.sd7",
+    "data_structures/lazy_segment_tree.sd7",
+    "data_structures/max_heap.sd7",
+    "data_structures/maximum_fenwick_tree.sd7",
+    "data_structures/maximum_sum_bst.sd7",
+    "data_structures/merge_two_binary_trees.sd7",
+    "data_structures/merge_two_lists.sd7",
+    "data_structures/middle_element_of_linked_list.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/mirror_binary_tree.sd7",
+    "data_structures/non_recursive_segment_tree.sd7",
+    "data_structures/persistent_segment_tree.sd7",
+    "data_structures/prefix_sum.sd7",
+    "data_structures/priority_queue.sd7",
+    "data_structures/quadratic_probing.sd7",
+    "data_structures/queue_by_two_stacks.sd7",
+    "data_structures/radix_tree.sd7",
+    "data_structures/randomized_heap.sd7",
+    "data_structures/red_black_tree.sd7",
+    "data_structures/reverse_k_group.sd7",
+    "data_structures/segment_tree.sd7",
+    "data_structures/segment_tree_other.sd7",
+    "data_structures/serialize_deserialize_binary_tree.sd7",
+    "data_structures/skew_heap.sd7",
+    "data_structures/splay_tree.sd7",
+    "data_structures/suffix_tree_node.sd7",
+    "data_structures/symmetric_tree.sd7",
+    "data_structures/treap.sd7",
+    "data_structures/trie.sd7",
+    "data_structures/wavelet_tree.sd7",
+    "divide_and_conquer/closest_pair_of_points.sd7",
+    "divide_and_conquer/convex_hull.sd7",
+    "divide_and_conquer/inversions.sd7",
+    "divide_and_conquer/max_subarray.sd7",
+    "dnafight.sd7",
+    "electronics/carrier_concentration.sd7",
+    "electronics/coulombs_law.sd7",
+    "electronics/electric_conductivity.sd7",
+    "electronics/electric_power.sd7",
+    "electronics/electrical_impedance.sd7",
+    "electronics/full_wave_rectifier.sd7",
+    "electronics/half_wave_rectifier.sd7",
+    "electronics/ind_reactance.sd7",
+    "electronics/ohms_law.sd7",
+    "electronics/resistor_color_code.sd7",
+    "electronics/resonant_frequency.sd7",
+    "fractals/mandelbrot.sd7",
+    "fuzzy_logic/fuzzy_operations.sd7",
+    "genetic_algorithm/basic_string.sd7",
+    "genetic_algorithm/travelling_salesman_problem.sd7",
+    "geodesy/radar_target_calculation.sd7",
+    "graphics/vector3_for_2d_rendering.sd7",
+    "graphs/a_star.sd7",
+    "graphs/bellman_ford.sd7",
+    "graphs/boruvka.sd7",
+    "graphs/breadth_first_search_zero_one_shortest_path.sd7",
+    "graphs/bridges.sd7",
+    "graphs/dijkstra_algorithm.sd7",
+    "graphs/dijkstra_binary_grid.sd7",
+    "graphs/dinic.sd7",
+    "graphs/directed_and_undirected_weighted_graph.sd7",
+    "graphs/finding_bridges.sd7",
+    "graphs/graph_adjacency_list.sd7",
+    "graphs/graph_adjacency_matrix.sd7",
+    "graphs/graph_centrality.sd7",
+    "graphs/graph_list.sd7",
+    "graphs/graph_peripherality.sd7",
+    "graphs/greedy_best_first.sd7",
+    "graphs/karger.sd7",
+    "graphs/kruskal.sd7",
+    "graphs/minimum_spanning_tree_boruvka.sd7",
+    "graphs/minimum_spanning_tree_kruskal.sd7",
+    "graphs/minimum_spanning_tree_kruskal2.sd7",
+    "graphs/minimum_spanning_tree_prims.sd7",
+    "graphs/minimum_spanning_tree_prims2.sd7",
+    "graphs/multi_heuristic_astar.sd7",
+    "graphs/page_rank.sd7",
+    "graphs/prim.sd7",
+    "graphs/travelling_salesman_problem.sd7",
+    "greedy_methods/activity_selection.sd7",
+    "greedy_methods/fractional_cover_problem.sd7",
+    "greedy_methods/fractional_knapsack.sd7",
+    "greedy_methods/fractional_knapsack_2.sd7",
+    "greedy_methods/gas_station.sd7",
+    "interpreters/cow/cow.sd7",
+    "klondike.sd7",
+    "lander.sd7",
+    "linear_programming/simplex.sd7",
+    "machine_learning/astar.sd7",
+    "machine_learning/automatic_differentiation.sd7",
+    "machine_learning/decision_tree.sd7",
+    "machine_learning/frequent_pattern_growth.sd7",
+    "machine_learning/gaussian_naive_bayes.sd7",
+    "machine_learning/gradient_boosting_classifier.sd7",
+    "machine_learning/gradient_boosting_regressor.sd7",
+    "machine_learning/mab.sd7",
+    "machine_learning/principle_component_analysis.sd7",
+    "machine_learning/random_forest_classifier.sd7",
+    "machine_learning/random_forest_regressor.sd7",
+    "mahjong.sd7",
+    "maths/dual_number_automatic_differentiation.sd7",
+    "maths/first_fundamental_form.sd7",
+    "matrix/similar_matrices.sd7",
+    "mind.sd7",
+    "mirror.sd7",
+    "ms.sd7",
+    "networking_flow/dinic.sd7",
+    "networking_flow/minimum_cut.sd7",
+    "networking_flow/push_relabel.sd7",
+    "other/graham_scan.sd7",
+    "other/greedy.sd7",
+    "other/least_recently_used.sd7",
+    "other/lfu_cache.sd7",
+    "other/linear_congruential_generator.sd7",
+    "other/lru_cache.sd7",
+    "other/number_container_system.sd7",
+    "other/token_bucket.sd7",
+    "other/word_search.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "percolation.sd7",
+    "planets.sd7",
+    "pv7.sd7",
+    "quantum/shor_algorithm.sd7",
+    "raytrace.sd7",
+    "rever.sd7",
+    "savehd7.sd7",
+    "scheduling/cpuschedulingalgorithms.sd7",
+    "scheduling/job_sequence_with_deadline.sd7",
+    "scheduling/job_sequencing_with_deadline.sd7",
+    "scheduling/multi_level_feedback_queue.sd7",
+    "scheduling/weighted_interval_scheduling.sd7",
+    "searches/hill_climbing.sd7",
+    "searches/simulated_annealing.sd7",
+    "searches/tabu_search.sd7",
+    "shisen.sd7",
+    "sl.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "strings/autocomplete_using_trie.sd7"
+   ]
+  },
+  "new enum": {
+   "files": 19,
+   "occurrences": 35,
+   "files_list": [
+    "castle.sd7",
+    "chkenum.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkprc.sd7",
+    "dnafight.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "rever.sd7",
+    "savehd7.sd7",
+    "shisen.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "syntaxhl.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "wiz.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "hash literal/type": {
+   "files": 55,
+   "occurrences": 315,
+   "files_list": [
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/word_ladder.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "carddemo.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/lempel_ziv_decompress.sd7",
+    "data_structures/binary_tree_mirror.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/prefix_sum.sd7",
+    "data_structures/priority_queue.sd7",
+    "dynamic_programming/viterbi.sd7",
+    "gkbd.sd7",
+    "graphs/breadth_first_search_2.sd7",
+    "graphs/kahns_algorithm_topo.sd7",
+    "graphs/minimum_spanning_tree_prims2.sd7",
+    "greedy_methods/sliding_window.sd7",
+    "lst99bas.sd7",
+    "machine_learning/naive_bayes_text_classification.sd7",
+    "make7.sd7",
+    "maths/entropy.sd7",
+    "maths/joint_probability_distribution.sd7",
+    "maths/pythagorean_triples.sd7",
+    "maths/two_sum.sd7",
+    "other/davis_putnam_logemann_loveland.sd7",
+    "other/majority_vote_algorithm.sd7",
+    "other/number_container_system.sd7",
+    "physics/boyles_law.sd7",
+    "portfwd7.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "strings/aho_corasick.sd7",
+    "strings/anagrams.sd7",
+    "strings/bpe_tokenizer.sd7",
+    "strings/can_string_be_rearranged_as_palindrome.sd7",
+    "strings/detecting_english_programmatically.sd7",
+    "strings/is_contains_unique_chars.sd7",
+    "strings/is_isomorphic.sd7",
+    "strings/min_window_substring.sd7",
+    "strings/suffix_automaton.sd7",
+    "strings/top_k_frequent_words.sd7",
+    "strings/word_occurrence.sd7",
+    "strings/word_patterns.sd7",
+    "syntaxhl.sd7",
+    "web_programming/currency_converter.sd7",
+    "web_programming/reddit.sd7",
+    "web_programming/search_books_by_isbn.sd7",
+    "wordcnt.sd7"
+   ]
+  },
+  "array type/literal": {
+   "files": 1002,
+   "occurrences": 6454,
+   "files_list": [
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/all_subsequences.sd7",
+    "backtracking/coloring.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/generate_parentheses.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "backtracking/hamiltonian_cycle.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/m_coloring_problem.sd7",
+    "backtracking/minimax.sd7",
+    "backtracking/n_queens.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/rat_in_maze.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sudoku.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_break.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/missing_number.sd7",
+    "bit_manipulation/single_number.sd7",
+    "bit_manipulation/xor_swap_two_integers.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "boolean_algebra/and_gate.sd7",
+    "boolean_algebra/imply_gate.sd7",
+    "boolean_algebra/karnaugh_map_simplification.sd7",
+    "boolean_algebra/nor_gate.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "brainf7.sd7",
+    "castle.sd7",
+    "cellauto.sd7",
+    "cellular_automata/conways_game_of_life.sd7",
+    "cellular_automata/elementary_cellular_automaton.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkdb.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkhent.sd7",
+    "chkhsh.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/brute_force_caesar_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rabin_miller.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/rsa_factorization.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "ciphers/xtea.sd7",
+    "comanche.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/intensity_based_segmentation.sd7",
+    "computer_vision/mean_threshold.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "confval.sd7",
+    "conversions/convert_number_to_words.sd7",
+    "conversions/decimal_to_hex.sd7",
+    "conversions/decimal_to_hexadecimal.sd7",
+    "conversions/ipv4_conversion.sd7",
+    "conversions/prefix_conversions.sd7",
+    "conversions/prefix_conversions_string.sd7",
+    "conversions/rectangular_to_polar.sd7",
+    "conversions/rgb_cmyk_conversion.sd7",
+    "conversions/rgb_hsv_conversion.sd7",
+    "conversions/roman_numerals.sd7",
+    "data_compression/burrows_wheeler.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/lempel_ziv_decompress.sd7",
+    "data_compression/lz77.sd7",
+    "data_compression/move_to_front.sd7",
+    "data_compression/peak_signal_to_noise_ratio.sd7",
+    "data_compression/run_length_encoding.sd7",
+    "data_structures/alternate_disjoint_set.sd7",
+    "data_structures/avl_tree.sd7",
+    "data_structures/basic_binary_tree.sd7",
+    "data_structures/binary_search_tree.sd7",
+    "data_structures/binary_search_tree_recursive.sd7",
+    "data_structures/binary_tree_maximum_path_sum.sd7",
+    "data_structures/binary_tree_mirror.sd7",
+    "data_structures/binary_tree_node_sum.sd7",
+    "data_structures/binary_tree_path_sum.sd7",
+    "data_structures/binary_tree_traversals.sd7",
+    "data_structures/binomial_heap.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/build_kdtree.sd7",
+    "data_structures/circular_linked_list.sd7",
+    "data_structures/circular_queue.sd7",
+    "data_structures/circular_queue_linked_list.sd7",
+    "data_structures/deque_doubly.sd7",
+    "data_structures/diameter_of_binary_tree.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/dijkstras_two_stack_algorithm.sd7",
+    "data_structures/disjoint_set.sd7",
+    "data_structures/distribute_coins.sd7",
+    "data_structures/double_ended_queue.sd7",
+    "data_structures/double_hash.sd7",
+    "data_structures/doubly_linked_list.sd7",
+    "data_structures/doubly_linked_list_two.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/equilibrium_index_in_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/find_triplets_with_0_sum.sd7",
+    "data_structures/flatten_binarytree_to_linkedlist.sd7",
+    "data_structures/floor_and_ceiling.sd7",
+    "data_structures/floyds_cycle_detection.sd7",
+    "data_structures/from_sequence.sd7",
+    "data_structures/gas_station.sd7",
+    "data_structures/has_loop.sd7",
+    "data_structures/hash_map.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/hash_table_with_linked_list.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/index_2d_array_in_1d.sd7",
+    "data_structures/infix_to_postfix_conversion.sd7",
+    "data_structures/infix_to_prefix_conversion.sd7",
+    "data_structures/inorder_tree_traversal_2022.sd7",
+    "data_structures/is_palindrome.sd7",
+    "data_structures/is_sorted.sd7",
+    "data_structures/is_sum_tree.sd7",
+    "data_structures/kd_node.sd7",
+    "data_structures/kd_tree_example_usage.sd7",
+    "data_structures/kth_element_from_end.sd7",
+    "data_structures/kth_largest_element.sd7",
+    "data_structures/kth_next_greater_element.sd7",
+    "data_structures/largest_rectangle_histogram.sd7",
+    "data_structures/lazy_segment_tree.sd7",
+    "data_structures/lexicographical_numbers.sd7",
+    "data_structures/linked_queue.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/max_heap.sd7",
+    "data_structures/maximum_fenwick_tree.sd7",
+    "data_structures/maximum_sum_bst.sd7",
+    "data_structures/median_two_array.sd7",
+    "data_structures/merge_intervals.sd7",
+    "data_structures/merge_sort_linked_list.sd7",
+    "data_structures/merge_sorted.sd7"
+   ]
+  },
+  "set of": {
+   "files": 10,
+   "occurrences": 176,
+   "files_list": [
+    "bas7.sd7",
+    "castle.sd7",
+    "chkjson.sd7",
+    "chkset.sd7",
+    "gkbd.sd7",
+    "pv7.sd7",
+    "s7c.sd7",
+    "sudoku7.sd7",
+    "syntaxhl.sd7",
+    "wiz.sd7"
+   ]
+  },
+  "case statement": {
+   "files": 66,
+   "occurrences": 1670,
+   "files_list": [
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "brainf7.sd7",
+    "castle.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "chkprc.sd7",
+    "conversions/roman_numerals.sd7",
+    "data_structures/dijkstras_two_stack_algorithm.sd7",
+    "data_structures/infix_to_prefix_conversion.sd7",
+    "data_structures/non_recursive_segment_tree.sd7",
+    "data_structures/segment_tree_other.sd7",
+    "digital_image_processing/index_calculation.sd7",
+    "digital_image_processing/laplacian_filter.sd7",
+    "dirx.sd7",
+    "dnafight.sd7",
+    "electronics/resistor_color_code.sd7",
+    "find7.sd7",
+    "findchar.sd7",
+    "fractals/barnsley_fern.sd7",
+    "fractals/mandelbrot.sd7",
+    "gkbd.sd7",
+    "graphics/vector3_for_2d_rendering.sd7",
+    "hal.sd7",
+    "hamu.sd7",
+    "klondike.sd7",
+    "lander.sd7",
+    "lst80bas.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "machine_learning/automatic_differentiation.sd7",
+    "machine_learning/q_learning.sd7",
+    "machine_learning/sequential_minimum_optimization.sd7",
+    "mahjong.sd7",
+    "mandelbr.sd7",
+    "maths/area_under_curve.sd7",
+    "maths/euler_method.sd7",
+    "maths/euler_modified.sd7",
+    "maths/line_length.sd7",
+    "maths/monte_carlo.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "planets.sd7",
+    "project_euler/problem_054.sd7",
+    "project_euler/problem_089.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "sl.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "sorts/topological_sort.sd7",
+    "startrek.sd7",
+    "strings/dna.sd7",
+    "strings/palindrome.sd7",
+    "strings/string_is_valid_number.sd7",
+    "sudoku7.sd7",
+    "sydir7.sd7",
+    "syntaxhl.sd7",
+    "tar7.sd7",
+    "wator.sd7",
+    "web_programming/fetch_github_info.sd7",
+    "web_programming/fetch_quotes.sd7",
+    "web_programming/instagram_crawler.sd7",
+    "web_programming/slack_message.sd7",
+    "wiz.sd7"
+   ]
+  },
+  "block/exception": {
+   "files": 78,
+   "occurrences": 948,
+   "files_list": [
+    "addup.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/binary_count_setbits.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkenum.sd7",
+    "chkerr.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkhsh.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "chktime.sd7",
+    "chktoml.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/autokey.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/cryptomath_module.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "comanche.sd7",
+    "conversions/hexadecimal_to_decimal.sd7",
+    "db7.sd7",
+    "digital_image_processing/rotation/rotation.sd7",
+    "find7.sd7",
+    "ftp7.sd7",
+    "ftpserv.sd7",
+    "hamu.sd7",
+    "ide7.sd7",
+    "interpreters/cow/cow.sd7",
+    "make7.sd7",
+    "maths/catalan_number.sd7",
+    "matrix/similar_matrices.sd7",
+    "mind.sd7",
+    "portfwd7.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "sokoban.sd7",
+    "sql7.sd7",
+    "startrek.sd7",
+    "strings/hamming_distance.sd7",
+    "strings/is_isogram.sd7",
+    "sydir7.sd7",
+    "syntaxhl.sd7",
+    "toutf8.sd7",
+    "wiz.sd7"
+   ]
+  },
+  "catch": {
+   "files": 78,
+   "occurrences": 593,
+   "files_list": [
+    "addup.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/binary_count_setbits.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkenum.sd7",
+    "chkerr.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkhsh.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "chktime.sd7",
+    "chktoml.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/autokey.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/cryptomath_module.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "comanche.sd7",
+    "conversions/hexadecimal_to_decimal.sd7",
+    "db7.sd7",
+    "digital_image_processing/rotation/rotation.sd7",
+    "find7.sd7",
+    "ftp7.sd7",
+    "ftpserv.sd7",
+    "hamu.sd7",
+    "ide7.sd7",
+    "interpreters/cow/cow.sd7",
+    "make7.sd7",
+    "maths/catalan_number.sd7",
+    "matrix/similar_matrices.sd7",
+    "mind.sd7",
+    "portfwd7.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "sokoban.sd7",
+    "sql7.sd7",
+    "startrek.sd7",
+    "strings/hamming_distance.sd7",
+    "strings/is_isogram.sd7",
+    "sydir7.sd7",
+    "syntaxhl.sd7",
+    "toutf8.sd7",
+    "wiz.sd7"
+   ]
+  },
+  "raise": {
+   "files": 178,
+   "occurrences": 376,
+   "files_list": [
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/minimax.sd7",
+    "backtracking/power_sum.sd7",
+    "bas7.sd7",
+    "bit_manipulation/binary_count_setbits.sd7",
+    "bit_manipulation/binary_count_trailing_zeros.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "blockchain/simple_proof_of_work.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/autokey.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base32.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/cryptomath_module.sd7",
+    "ciphers/des_ecb.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/elgamal_key_generator.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/mono_alphabetic_ciphers.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rabin_miller.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/rsa_key_generator.sd7",
+    "ciphers/running_key_cipher.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "ciphers/vernam_cipher.sd7",
+    "ciphers/vigenere_cipher.sd7",
+    "ciphers/xtea.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "conversions/binary_to_decimal.sd7",
+    "conversions/decimal_to_binary.sd7",
+    "conversions/hex_to_decimal.sd7",
+    "conversions/hexadecimal_to_decimal.sd7",
+    "conversions/roman_numerals.sd7",
+    "digital_image_processing/bilateral_filter.sd7",
+    "digital_image_processing/change_brightness.sd7",
+    "digital_image_processing/change_contrast.sd7",
+    "digital_image_processing/index_calculation.sd7",
+    "digital_image_processing/laplacian_filter.sd7",
+    "digital_image_processing/resize.sd7",
+    "digital_image_processing/rotation/rotation.sd7",
+    "dynamic_programming/catalan_numbers.sd7",
+    "dynamic_programming/climbing_stairs.sd7",
+    "dynamic_programming/factorial.sd7",
+    "dynamic_programming/fast_fibonacci.sd7",
+    "dynamic_programming/fizz_buzz.sd7",
+    "dynamic_programming/integer_partition.sd7",
+    "dynamic_programming/iterating_through_submasks.sd7",
+    "dynamic_programming/minimum_squares_to_represent_a_number.sd7",
+    "dynamic_programming/minimum_steps_to_one.sd7",
+    "dynamic_programming/minimum_tickets_cost.sd7",
+    "dynamic_programming/needleman_wunsch.sd7",
+    "dynamic_programming/trapped_water.sd7",
+    "dynamic_programming/viterbi.sd7",
+    "dynamic_programming/word_break.sd7",
+    "electronics/builtin_voltage.sd7",
+    "electronics/capacitor_equivalence.sd7",
+    "electronics/carrier_concentration.sd7",
+    "electronics/charging_capacitor.sd7",
+    "electronics/charging_inductor.sd7",
+    "electronics/coulombs_law.sd7",
+    "electronics/electric_conductivity.sd7",
+    "electronics/electric_power.sd7",
+    "electronics/electrical_impedance.sd7",
+    "electronics/full_wave_rectifier.sd7",
+    "electronics/half_wave_rectifier.sd7",
+    "electronics/ic_555_timer.sd7",
+    "electronics/ind_reactance.sd7",
+    "electronics/ohms_law.sd7",
+    "electronics/power_factor_correction.sd7",
+    "electronics/real_and_reactive_power.sd7",
+    "electronics/resistor_color_code.sd7",
+    "electronics/resistor_equivalence.sd7",
+    "electronics/resonant_frequency.sd7",
+    "electronics/star_delta_conversions.sd7",
+    "electronics/wheatstone_bridge.sd7",
+    "err.sd7",
+    "file_transfer/receive_file.sd7",
+    "file_transfer/send_file.sd7",
+    "financial/equated_monthly_installments.sd7",
+    "financial/expected_shortfall.sd7",
+    "financial/exponential_moving_average.sd7",
+    "financial/fractional_differentiation.sd7",
+    "financial/interest.sd7",
+    "financial/kelly_criterion.sd7",
+    "financial/macaulay_duration.sd7",
+    "financial/present_value.sd7",
+    "financial/sharpe_ratio.sd7",
+    "financial/simple_moving_average.sd7",
+    "financial/straight_line_depreciation.sd7",
+    "financial/streaming_moving_average.sd7",
+    "financial/value_at_risk.sd7",
+    "fractals/barnsley_fern.sd7",
+    "fractals/sierpinski_carpet.sd7",
+    "geodesy/lamberts_ellipsoidal_distance.sd7",
+    "graphics/bezier_curve.sd7",
+    "graphics/vector3_for_2d_rendering.sd7",
+    "lst80bas.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "maths/catalan_number.sd7",
+    "maths/first_fundamental_form.sd7",
+    "matrix/similar_matrices.sd7",
+    "other/activity_selection.sd7",
+    "other/fizzbuzz.sd7",
+    "physics/altitude_pressure.sd7",
+    "physics/archimedes_principle_of_buoyant_force.sd7",
+    "physics/basic_orbital_capture.sd7",
+    "physics/boyles_law.sd7",
+    "physics/bragg_angle.sd7",
+    "physics/casimir_effect.sd7",
+    "physics/center_of_mass.sd7",
+    "physics/centripetal_force.sd7",
+    "physics/coulombs_law.sd7",
+    "physics/de_broglie.sd7",
+    "physics/doppler_frequency.sd7",
+    "physics/escape_velocity.sd7",
+    "physics/faraday_lenz_law.sd7",
+    "physics/first_law_of_thermodynamics.sd7",
+    "physics/fresnel_diffract.sd7",
+    "physics/grahams_law.sd7",
+    "physics/hamiltonian.sd7",
+    "physics/hookes_law.sd7",
+    "physics/horizontal_projectile_motion.sd7",
+    "physics/hubble_parameter.sd7",
+    "physics/ideal_gas_law.sd7",
+    "physics/in_static_equilibrium.sd7",
+    "physics/kinetic_energy.sd7",
+    "physics/lens_formulae.sd7",
+    "physics/light_aberration.sd7",
+    "physics/lorentz_transformation_four_vector.sd7",
+    "physics/magnetic_flux.sd7",
+    "physics/malus_law.sd7",
+    "physics/mass_energy_equivalence.sd7",
+    "physics/maxwells_equations.sd7",
+    "physics/mirror_formulae.sd7",
+    "s7c.sd7",
+    "sokoban.sd7",
+    "startrek.sd7",
+    "strings/hamming_distance.sd7",
+    "strings/is_isogram.sd7",
+    "web_programming/instagram_video.sd7"
+   ]
+  },
+  "assert": {
+   "files": 1,
+   "occurrences": 12,
+   "files_list": [
+    "chkprc.sd7"
+   ]
+  },
+  "bin64": {
+   "files": 39,
+   "occurrences": 7414,
+   "files_list": [
+    "bas7.sd7",
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_count_setbits.sd7",
+    "bit_manipulation/binary_count_trailing_zeros.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "bit_manipulation/bitwise_addition_recursive.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/count_set_bits.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "bit_manipulation/missing_number.sd7",
+    "bit_manipulation/parity.sd7",
+    "bit_manipulation/power_of_4.sd7",
+    "bit_manipulation/power_of_two.sd7",
+    "bit_manipulation/single_bit_manipulation_operations.sd7",
+    "bit_manipulation/single_number.sd7",
+    "bit_manipulation/swap_all_odd_and_even_bits.sd7",
+    "bit_manipulation/xor_swap.sd7",
+    "bit_manipulation/xor_swap_two_integers.sd7",
+    "chkbin.sd7",
+    "chkflt.sd7",
+    "chkset.sd7",
+    "conversions/binary_to_gray.sd7",
+    "conversions/binary_to_gray_code.sd7",
+    "hashes/chaos_machine.sd7",
+    "hashes/crc32.sd7",
+    "hashes/elf.sd7",
+    "hashes/jenkins_one_at_a_time.sd7",
+    "hashes/md5.sd7",
+    "hashes/sha1.sd7",
+    "hashes/sha256.sd7",
+    "lstgwbas.sd7",
+    "s7c.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "bin32": {
+   "files": 8,
+   "occurrences": 1051,
+   "files_list": [
+    "bas7.sd7",
+    "chkbin.sd7",
+    "chkovf.sd7",
+    "data_structures/xor_linked_list.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "maths/fast_inverse_sqrt.sd7",
+    "project_euler/problem_059.sd7"
+   ]
+  },
+  "bigInteger": {
+   "files": 46,
+   "occurrences": 3132,
+   "files_list": [
+    "bigfiles.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkprc.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "db7.sd7",
+    "dnafight.sd7",
+    "findchar.sd7",
+    "hashes/sdbm.sd7",
+    "maths/chudnovsky_algorithm.sd7",
+    "maths/pi_generator.sd7",
+    "maths/primelib.sd7",
+    "maths/sylvester_sequence.sd7",
+    "matrix/nth_fibonacci_using_matrix_exponentiation.sd7",
+    "printpi1.sd7",
+    "printpi2.sd7",
+    "project_euler/problem_013.sd7",
+    "project_euler/problem_016.sd7",
+    "project_euler/problem_020.sd7",
+    "project_euler/problem_025.sd7",
+    "project_euler/problem_029.sd7",
+    "project_euler/problem_048.sd7",
+    "project_euler/problem_053.sd7",
+    "project_euler/problem_055.sd7",
+    "project_euler/problem_056.sd7",
+    "project_euler/problem_057.sd7",
+    "project_euler/problem_063.sd7",
+    "project_euler/problem_065.sd7",
+    "project_euler/problem_066.sd7",
+    "project_euler/problem_080.sd7",
+    "project_euler/problem_084.sd7",
+    "project_euler/problem_097.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "spigotpi.sd7",
+    "sql7.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "bigRational": {
+   "files": 10,
+   "occurrences": 81,
+   "files_list": [
+    "chkdb.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "db7.sd7",
+    "maths/chudnovsky_algorithm.sd7",
+    "printpi1.sd7",
+    "printpi2.sd7",
+    "savehd7.sd7",
+    "sql7.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "rational": {
+   "files": 5,
+   "occurrences": 270,
+   "files_list": [
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkprc.sd7",
+    "matrix/similar_matrices.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "float": {
+   "files": 425,
+   "occurrences": 7695,
+   "files_list": [
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "bas7.sd7",
+    "bifurk.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "celsius.sd7",
+    "chkarr.sd7",
+    "chkbin.sd7",
+    "chkdb.sd7",
+    "chkexc.sd7",
+    "chkflt.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkprc.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "clock3.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "conversions/astronomical_length_scale_conversion.sd7",
+    "conversions/energy_conversions.sd7",
+    "conversions/length_conversion.sd7",
+    "conversions/molecular_chemistry.sd7",
+    "conversions/prefix_conversions.sd7",
+    "conversions/prefix_conversions_string.sd7",
+    "conversions/pressure_conversions.sd7",
+    "conversions/rectangular_to_polar.sd7",
+    "conversions/rgb_cmyk_conversion.sd7",
+    "conversions/rgb_hsv_conversion.sd7",
+    "conversions/speed_conversions.sd7",
+    "conversions/temperature_conversions.sd7",
+    "conversions/time_conversions.sd7",
+    "conversions/volume_conversions.sd7",
+    "conversions/weight_conversion.sd7",
+    "data_compression/peak_signal_to_noise_ratio.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/median_two_array.sd7",
+    "data_structures/next_greater_element.sd7",
+    "data_structures/postfix_evaluation.sd7",
+    "data_structures/stack_tracking_min_max.sd7",
+    "db7.sd7",
+    "digital_image_processing/bilateral_filter.sd7",
+    "digital_image_processing/burkes.sd7",
+    "digital_image_processing/canny.sd7",
+    "digital_image_processing/change_contrast.sd7",
+    "digital_image_processing/dilation_operation.sd7",
+    "digital_image_processing/erosion_operation.sd7",
+    "digital_image_processing/gabor_filter.sd7",
+    "digital_image_processing/gaussian_filter.sd7",
+    "digital_image_processing/histogram_stretch.sd7",
+    "digital_image_processing/index_calculation.sd7",
+    "digital_image_processing/resize.sd7",
+    "digital_image_processing/rotation/rotation.sd7",
+    "digital_image_processing/sepia.sd7",
+    "digital_image_processing/sobel_filter.sd7",
+    "divide_and_conquer/closest_pair_of_points.sd7",
+    "divide_and_conquer/convex_hull.sd7",
+    "divide_and_conquer/max_subarray.sd7",
+    "divide_and_conquer/power.sd7",
+    "dnafight.sd7",
+    "dragon.sd7",
+    "dynamic_programming/viterbi.sd7",
+    "electronics/apparent_power.sd7",
+    "electronics/builtin_voltage.sd7",
+    "electronics/capacitor_equivalence.sd7",
+    "electronics/carrier_concentration.sd7",
+    "electronics/charging_capacitor.sd7",
+    "electronics/charging_inductor.sd7",
+    "electronics/circular_convolution.sd7",
+    "electronics/coulombs_law.sd7",
+    "electronics/electric_conductivity.sd7",
+    "electronics/electric_power.sd7",
+    "electronics/electrical_impedance.sd7",
+    "electronics/full_wave_rectifier.sd7",
+    "electronics/half_wave_rectifier.sd7",
+    "electronics/ic_555_timer.sd7",
+    "electronics/ind_reactance.sd7",
+    "electronics/ohms_law.sd7",
+    "electronics/power_factor_correction.sd7",
+    "electronics/real_and_reactive_power.sd7",
+    "electronics/resistor_color_code.sd7",
+    "electronics/resistor_equivalence.sd7",
+    "electronics/resonant_frequency.sd7",
+    "electronics/star_delta_conversions.sd7",
+    "electronics/wheatstone_bridge.sd7",
+    "financial/annuity_due_future_value.sd7",
+    "financial/equated_monthly_installments.sd7",
+    "financial/expected_shortfall.sd7",
+    "financial/exponential_moving_average.sd7",
+    "financial/fractional_differentiation.sd7",
+    "financial/interest.sd7",
+    "financial/kelly_criterion.sd7",
+    "financial/macaulay_duration.sd7",
+    "financial/ordinary_annuity_future_value.sd7",
+    "financial/present_value.sd7",
+    "financial/price_plus_tax.sd7",
+    "financial/sharpe_ratio.sd7",
+    "financial/simple_moving_average.sd7",
+    "financial/straight_line_depreciation.sd7",
+    "financial/streaming_moving_average.sd7",
+    "financial/time_and_half_pay.sd7",
+    "financial/value_at_risk.sd7",
+    "fractals/barnsley_fern.sd7",
+    "fractals/hilbert_curve.sd7",
+    "fractals/julia_sets.sd7",
+    "fractals/koch_snowflake.sd7",
+    "fractals/mandelbrot.sd7",
+    "fractals/sierpinski_triangle.sd7",
+    "fractals/vicsek.sd7",
+    "fractree.sd7",
+    "fuzzy_logic/fuzzy_operations.sd7",
+    "fuzzy_logic/fuzzy_set_operations.sd7",
+    "genetic_algorithm/basic_string.sd7",
+    "genetic_algorithm/travelling_salesman_problem.sd7",
+    "geodesy/haversine_distance.sd7",
+    "geodesy/lamberts_ellipsoidal_distance.sd7",
+    "geodesy/radar_target_calculation.sd7",
+    "geometry/braik_mac_construction.sd7",
+    "geometry/geometry.sd7",
+    "geometry/graham_scan.sd7",
+    "geometry/jarvis_march.sd7",
+    "geometry/monotone_chain.sd7",
+    "geometry/ramer_douglas_peucker.sd7",
+    "geometry/rotating_calipers.sd7",
+    "geometry/segment_intersection.sd7",
+    "geometry/shoelace.sd7",
+    "geometry/triangle.sd7",
+    "graphics/bezier_curve.sd7",
+    "graphics/digital_differential_analyzer_line.sd7",
+    "graphics/vector3_for_2d_rendering.sd7",
+    "graphs/ant_colony_optimization_algorithms.sd7",
+    "graphs/graph_centrality.sd7",
+    "graphs/graph_peripherality.sd7",
+    "graphs/lanczos_eigenvectors.sd7",
+    "graphs/markov_chain.sd7",
+    "graphs/page_rank.sd7",
+    "graphs/random_graph_generator.sd7",
+    "graphs/travelling_salesman_problem.sd7",
+    "greedy_methods/fractional_cover_problem.sd7",
+    "greedy_methods/fractional_knapsack.sd7",
+    "greedy_methods/fractional_knapsack_2.sd7",
+    "hashes/chaos_machine.sd7",
+    "knapsack/greedy_knapsack.sd7",
+    "lander.sd7",
+    "linear_algebra/conjugate_gradient.sd7",
+    "linear_algebra/gauss_jordan.sd7",
+    "linear_algebra/gaussian_elimination.sd7",
+    "linear_algebra/gaussian_elimination_pivoting.sd7",
+    "linear_algebra/jacobi_iteration_method.sd7",
+    "linear_algebra/lib.sd7",
+    "linear_algebra/lu_decomposition.sd7",
+    "linear_algebra/matrix_inversion.sd7",
+    "linear_algebra/polynom_for_points.sd7",
+    "linear_algebra/power_iteration.sd7",
+    "linear_algebra/rank_of_matrix.sd7",
+    "linear_algebra/rayleigh_quotient.sd7",
+    "linear_algebra/schur_complement.sd7",
+    "linear_algebra/transformations_2d.sd7",
+    "linear_programming/simplex.sd7",
+    "lstgwbas.sd7",
+    "machine_learning/astar.sd7",
+    "machine_learning/automatic_differentiation.sd7",
+    "machine_learning/data_transformations.sd7",
+    "machine_learning/dbscan.sd7",
+    "machine_learning/decision_tree.sd7",
+    "machine_learning/dimensionality_reduction.sd7",
+    "machine_learning/federated_averaging.sd7",
+    "machine_learning/forecasting_run.sd7",
+    "machine_learning/gaussian_mixture_model.sd7",
+    "machine_learning/gaussian_naive_bayes.sd7",
+    "machine_learning/gradient_boosting_classifier.sd7",
+    "machine_learning/gradient_boosting_regressor.sd7",
+    "machine_learning/gradient_descent.sd7",
+    "machine_learning/k_means_clust.sd7",
+    "machine_learning/k_medoids.sd7",
+    "machine_learning/k_nearest_neighbors.sd7",
+    "machine_learning/linear_discriminant_analysis.sd7",
+    "machine_learning/linear_regression.sd7",
+    "machine_learning/linear_regression_vectorized.sd7",
+    "machine_learning/local_weighted_learning.sd7",
+    "machine_learning/logistic_regression.sd7",
+    "machine_learning/loss_functions.sd7",
+    "machine_learning/mab.sd7",
+    "machine_learning/mean_shift.sd7",
+    "machine_learning/mfcc.sd7",
+    "machine_learning/mini_batch_gradient_descent.sd7",
+    "machine_learning/multilayer_perceptron_classifier.sd7"
+   ]
+  },
+  "complex": {
+   "files": 15,
+   "occurrences": 3256,
+   "files_list": [
+    "audio_filters/equal_loudness_filter.sd7",
+    "chkarr.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "electronics/apparent_power.sd7",
+    "electronics/star_delta_conversions.sd7",
+    "fractals/julia_sets.sd7",
+    "linear_algebra/rayleigh_quotient.sd7",
+    "mandelbr.sd7",
+    "maths/quadratic_equations_complex_numbers.sd7",
+    "maths/radix2_fft.sd7",
+    "maths/weierstrass_method.sd7",
+    "physics/fresnel_diffract.sd7",
+    "strings/string_switch_case.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "bitset": {
+   "files": 12,
+   "occurrences": 520,
+   "files_list": [
+    "castle.sd7",
+    "cellauto.sd7",
+    "chkarr.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "data_structures/bloom_filter.sd7",
+    "maths/addition_without_arithmetic.sd7",
+    "s7c.sd7",
+    "sudoku7.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "socket": {
+   "files": 6,
+   "occurrences": 6,
+   "files_list": [
+    "file_transfer/receive_file.sd7",
+    "gtksvtst.sd7",
+    "ide7.sd7",
+    "portfwd7.sd7",
+    "tst_cli.sd7",
+    "tst_srv.sd7"
+   ]
+  },
+  "http": {
+   "files": 2,
+   "occurrences": 2,
+   "files_list": [
+    "web_programming/crawl_google_results.sd7",
+    "web_programming/instagram_video.sd7"
+   ]
+  },
+  "time/duration": {
+   "files": 33,
+   "occurrences": 2409,
+   "files_list": [
+    "bas7.sd7",
+    "castle.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkhsh.sd7",
+    "chktime.sd7",
+    "clock.sd7",
+    "clock2.sd7",
+    "clock3.sd7",
+    "db7.sd7",
+    "dnafight.sd7",
+    "financial/macaulay_duration.sd7",
+    "ftp7.sd7",
+    "gkbd.sd7",
+    "hal.sd7",
+    "klondike.sd7",
+    "lander.sd7",
+    "pac.sd7",
+    "panic.sd7",
+    "percolation.sd7",
+    "physics/horizontal_projectile_motion.sd7",
+    "physics/rainfall_intensity.sd7",
+    "planets.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "sql7.sd7",
+    "sydir7.sd7",
+    "syntaxhl.sd7",
+    "tak.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "web_programming/instagram_video.sd7"
+   ]
+  },
+  "hash functions (sha/md5/des/aes)": {
+   "files": 6,
+   "occurrences": 11,
+   "files_list": [
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "blockchain/simple_proof_of_work.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "data_structures/bloom_filter.sd7"
+   ]
+  },
+  "file open": {
+   "files": 32,
+   "occurrences": 116,
+   "files_list": [
+    "bas7.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "chk_all.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "dnafight.sd7",
+    "file_transfer/receive_file.sd7",
+    "file_transfer/send_file.sd7",
+    "ftp7.sd7",
+    "hal.sd7",
+    "hd.sd7",
+    "lander.sd7",
+    "lst80bas.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "ms.sd7",
+    "pac.sd7",
+    "percolation.sd7",
+    "planets.sd7",
+    "pv7.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "sl.sd7",
+    "snake.sd7",
+    "sydir7.sd7",
+    "tet.sd7",
+    "toutf8.sd7",
+    "web_programming/instagram_video.sd7",
+    "wiz.sd7"
+   ]
+  },
+  "file/keyboard input": {
+   "files": 74,
+   "occurrences": 671,
+   "files_list": [
+    "addup.sd7",
+    "bas7.sd7",
+    "bifurk.sd7",
+    "brainf7.sd7",
+    "calc7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "cellauto.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbitdata.sd7",
+    "chkdb.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkjson.sd7",
+    "chkscan.sd7",
+    "chktoml.sd7",
+    "clock.sd7",
+    "clock2.sd7",
+    "clock3.sd7",
+    "dnafight.sd7",
+    "dragon.sd7",
+    "eliza.sd7",
+    "file_transfer/receive_file.sd7",
+    "file_transfer/send_file.sd7",
+    "fractree.sd7",
+    "ftp7.sd7",
+    "gkbd.sd7",
+    "hal.sd7",
+    "hamu.sd7",
+    "hd.sd7",
+    "hilbert.sd7",
+    "kbd.sd7",
+    "klondike.sd7",
+    "lander.sd7",
+    "lst80bas.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "mahjong.sd7",
+    "mandelbr.sd7",
+    "mind.sd7",
+    "mirror.sd7",
+    "ms.sd7",
+    "nicoma.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "percolation.sd7",
+    "planets.sd7",
+    "portfwd7.sd7",
+    "prime.sd7",
+    "pv7.sd7",
+    "queen.sd7",
+    "rand.sd7",
+    "raytrace.sd7",
+    "rever.sd7",
+    "savehd7.sd7",
+    "shisen.sd7",
+    "sl.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "sql7.sd7",
+    "startrek.sd7",
+    "sudoku7.sd7",
+    "sydir7.sd7",
+    "testfont.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "toutf8.sd7",
+    "tst_srv.sd7",
+    "wator.sd7",
+    "wiz.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "ref param": {
+   "files": 16,
+   "occurrences": 54,
+   "files_list": [
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkdb.sd7",
+    "chkdecl.sd7",
+    "chkint.sd7",
+    "chkovf.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "dnafight.sd7",
+    "err.sd7",
+    "ms.sd7",
+    "syntaxhl.sd7",
+    "tet.sd7",
+    "tetg.sd7"
+   ]
+  },
+  "inout param": {
+   "files": 370,
+   "occurrences": 1849,
+   "files_list": [
+    "addup.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/all_subsequences.sd7",
+    "backtracking/coloring.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/generate_parentheses.sd7",
+    "backtracking/hamiltonian_cycle.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/m_coloring_problem.sd7",
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/n_queens.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/power_sum.sd7",
+    "backtracking/rat_in_maze.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sudoku.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/xor_swap.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "brainf7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbitdata.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkdb.sd7",
+    "chkdecl.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkint.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/rsa_key_generator.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/move_to_front.sd7",
+    "data_structures/alternate_disjoint_set.sd7",
+    "data_structures/avl_tree.sd7",
+    "data_structures/balanced_parentheses.sd7",
+    "data_structures/basic_binary_tree.sd7",
+    "data_structures/binary_search_tree.sd7",
+    "data_structures/binary_search_tree_recursive.sd7",
+    "data_structures/binary_tree_maximum_path_sum.sd7",
+    "data_structures/binary_tree_mirror.sd7",
+    "data_structures/binary_tree_node_sum.sd7",
+    "data_structures/binary_tree_path_sum.sd7",
+    "data_structures/binary_tree_traversals.sd7",
+    "data_structures/binomial_heap.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/build_kdtree.sd7",
+    "data_structures/circular_linked_list.sd7",
+    "data_structures/circular_queue.sd7",
+    "data_structures/diameter_of_binary_tree.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/disjoint_set.sd7",
+    "data_structures/distribute_coins.sd7",
+    "data_structures/double_ended_queue.sd7",
+    "data_structures/double_hash.sd7",
+    "data_structures/doubly_linked_list.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/find_triplets_with_0_sum.sd7",
+    "data_structures/flatten_binarytree_to_linkedlist.sd7",
+    "data_structures/floor_and_ceiling.sd7",
+    "data_structures/hash_map.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/hash_table_with_linked_list.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/infix_to_postfix_conversion.sd7",
+    "data_structures/infix_to_prefix_conversion.sd7",
+    "data_structures/inorder_tree_traversal_2022.sd7",
+    "data_structures/is_sorted.sd7",
+    "data_structures/is_sum_tree.sd7",
+    "data_structures/kd_tree_example_usage.sd7",
+    "data_structures/kth_element_from_end.sd7",
+    "data_structures/kth_largest_element.sd7",
+    "data_structures/kth_next_greater_element.sd7",
+    "data_structures/largest_rectangle_histogram.sd7",
+    "data_structures/lazy_segment_tree.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/max_heap.sd7",
+    "data_structures/maximum_fenwick_tree.sd7",
+    "data_structures/maximum_sum_bst.sd7",
+    "data_structures/merge_intervals.sd7",
+    "data_structures/merge_two_binary_trees.sd7",
+    "data_structures/merge_two_lists.sd7",
+    "data_structures/middle_element_of_linked_list.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/mirror_binary_tree.sd7",
+    "data_structures/nearest_neighbour_search.sd7",
+    "data_structures/non_recursive_segment_tree.sd7",
+    "data_structures/partition_linked_list.sd7",
+    "data_structures/permutations.sd7",
+    "data_structures/persistent_segment_tree.sd7",
+    "data_structures/postfix_evaluation.sd7",
+    "data_structures/postfix_to_infix_conversion.sd7",
+    "data_structures/priority_queue.sd7",
+    "data_structures/priority_queue_using_list.sd7",
+    "data_structures/product_sum.sd7",
+    "data_structures/quadratic_probing.sd7",
+    "data_structures/queue_by_two_stacks.sd7",
+    "data_structures/radix_tree.sd7",
+    "data_structures/randomized_heap.sd7",
+    "data_structures/red_black_tree.sd7",
+    "data_structures/reverse_array.sd7",
+    "data_structures/reverse_k_group.sd7",
+    "data_structures/rotate_array.sd7",
+    "data_structures/segment_tree.sd7",
+    "data_structures/segment_tree_other.sd7",
+    "data_structures/serialize_deserialize_binary_tree.sd7",
+    "data_structures/set_matrix_zeroes.sd7",
+    "data_structures/singly_linked_list.sd7",
+    "data_structures/skew_heap.sd7",
+    "data_structures/skip_list.sd7",
+    "data_structures/sparse_table.sd7",
+    "data_structures/splay_tree.sd7",
+    "data_structures/stack.sd7",
+    "data_structures/sudoku_solver.sd7",
+    "data_structures/symmetric_tree.sd7",
+    "data_structures/treap.sd7",
+    "data_structures/trie.sd7",
+    "data_structures/wavelet_tree.sd7",
+    "db7.sd7",
+    "digital_image_processing/canny.sd7",
+    "divide_and_conquer/convex_hull.sd7",
+    "divide_and_conquer/heaps_algorithm.sd7",
+    "divide_and_conquer/max_subarray.sd7",
+    "divide_and_conquer/minimum_element_of_array.sd7",
+    "dnafight.sd7",
+    "dynamic_programming/bitmask.sd7",
+    "dynamic_programming/combination_sum_iv.sd7",
+    "dynamic_programming/edit_distance.sd7",
+    "dynamic_programming/fast_fibonacci.sd7",
+    "dynamic_programming/floyd_warshall.sd7",
+    "dynamic_programming/longest_common_subsequence.sd7",
+    "dynamic_programming/matrix_chain_order.sd7",
+    "dynamic_programming/min_distance_up_bottom.sd7",
+    "dynamic_programming/minimum_cost_path.sd7",
+    "dynamic_programming/needleman_wunsch.sd7",
+    "dynamic_programming/optimal_binary_search_tree.sd7",
+    "dynamic_programming/rod_cutting.sd7",
+    "dynamic_programming/subset_generation.sd7",
+    "fannkuch.sd7",
+    "fractals/barnsley_fern.sd7",
+    "ftp7.sd7",
+    "genetic_algorithm/basic_string.sd7",
+    "genetic_algorithm/travelling_salesman_problem.sd7",
+    "geometry/graham_scan.sd7",
+    "geometry/jarvis_march.sd7",
+    "geometry/monotone_chain.sd7",
+    "gkbd.sd7",
+    "graphs/a_star.sd7",
+    "graphs/ant_colony_optimization_algorithms.sd7",
+    "graphs/articulation_points.sd7",
+    "graphs/bellman_ford.sd7",
+    "graphs/bidirectional_a_star.sd7",
+    "graphs/bidirectional_breadth_first_search.sd7",
+    "graphs/bidirectional_search.sd7",
+    "graphs/boruvka.sd7",
+    "graphs/breadth_first_search.sd7",
+    "graphs/breadth_first_search_shortest_path.sd7",
+    "graphs/breadth_first_search_zero_one_shortest_path.sd7",
+    "graphs/check_bipatrite.sd7",
+    "graphs/check_cycle.sd7",
+    "graphs/connected_components.sd7",
+    "graphs/depth_first_search.sd7",
+    "graphs/depth_first_search_2.sd7",
+    "graphs/dijkstra.sd7",
+    "graphs/dinic.sd7",
+    "graphs/directed_and_undirected_weighted_graph.sd7",
+    "graphs/edmonds_blossom_algorithm.sd7",
+    "graphs/eulerian_path_and_circuit_for_undirected_graph.sd7",
+    "graphs/even_tree.sd7",
+    "graphs/finding_bridges.sd7",
+    "graphs/g_topological_sort.sd7",
+    "graphs/graph_adjacency_list.sd7",
+    "graphs/graph_adjacency_matrix.sd7",
+    "graphs/graph_list.sd7",
+    "graphs/hopcroft_karp.sd7",
+    "graphs/johnson.sd7",
+    "graphs/kahns_algorithm_topo.sd7",
+    "graphs/kahns_topological_sort.sd7",
+    "graphs/karger.sd7",
+    "graphs/kruskal.sd7"
+   ]
+  },
+  "out param": {
+   "files": 0,
+   "occurrences": 0,
+   "files_list": []
+  },
+  "in var param": {
+   "files": 24,
+   "occurrences": 73,
+   "files_list": [
+    "bas7.sd7",
+    "chk_all.sd7",
+    "chkbig.sd7",
+    "chkbool.sd7",
+    "chkdecl.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "db7.sd7",
+    "dnafight.sd7",
+    "ftp7.sd7",
+    "gcd.sd7",
+    "lst80bas.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "project_euler/problem_016.sd7",
+    "project_euler/problem_030.sd7",
+    "project_euler/problem_056.sd7",
+    "queen.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "shisen.sd7",
+    "sql7.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "val param": {
+   "files": 2,
+   "occurrences": 5,
+   "files_list": [
+    "bas7.sd7",
+    "chkbool.sd7"
+   ]
+  },
+  "forward declaration": {
+   "files": 17,
+   "occurrences": 28,
+   "files_list": [
+    "bas7.sd7",
+    "chkbool.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/quadratic_probing.sd7",
+    "data_structures/sudoku_solver.sd7",
+    "geometry/jarvis_march.sd7",
+    "geometry/monotone_chain.sd7",
+    "geometry/rotating_calipers.sd7",
+    "hilbert.sd7",
+    "matrix/matrix_based_game.sd7",
+    "ms.sd7",
+    "networking_flow/dinic.sd7",
+    "networking_flow/push_relabel.sd7",
+    "raytrace.sd7",
+    "s7c.sd7",
+    "sydir7.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "repeat/until": {
+   "files": 58,
+   "occurrences": 309,
+   "files_list": [
+    "addup.sd7",
+    "bas7.sd7",
+    "brainf7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "chkcmd.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "db7.sd7",
+    "dnafight.sd7",
+    "eliza.sd7",
+    "fannkuch.sd7",
+    "findchar.sd7",
+    "gcd.sd7",
+    "gkbd.sd7",
+    "graphs/tarjans_scc.sd7",
+    "hamu.sd7",
+    "ide7.sd7",
+    "kbd.sd7",
+    "klondike.sd7",
+    "lander.sd7",
+    "lst99bas.sd7",
+    "mahjong.sd7",
+    "maths/number_of_digits.sd7",
+    "mind.sd7",
+    "mirror.sd7",
+    "ms.sd7",
+    "nicoma.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "percolation.sd7",
+    "planets.sd7",
+    "prime.sd7",
+    "project_euler/problem_043.sd7",
+    "project_euler/problem_064.sd7",
+    "project_euler/problem_083.sd7",
+    "pv7.sd7",
+    "queen.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "shisen.sd7",
+    "sl.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "sql7.sd7",
+    "startrek.sd7",
+    "sudoku7.sd7",
+    "syntaxhl.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "wator.sd7",
+    "wiz.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "downto": {
+   "files": 104,
+   "occurrences": 212,
+   "files_list": [
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_coded_decimal.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_twos_complement.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "bit_manipulation/excess_3_code.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chkint.sd7",
+    "chkprc.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "conversions/base64_to_binary.sd7",
+    "conversions/binary_to_excess3.sd7",
+    "conversions/binary_to_gray.sd7",
+    "conversions/binary_to_gray_code.sd7",
+    "conversions/negative_binary_base_to_int.sd7",
+    "conversions/octal_to_binary.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/kth_next_greater_element.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/next_greater_element.sd7",
+    "data_structures/non_recursive_segment_tree.sd7",
+    "data_structures/prefix_evaluation.sd7",
+    "data_structures/print_reverse.sd7",
+    "data_structures/skip_list.sd7",
+    "data_structures/swap_nodes.sd7",
+    "digital_image_processing/rotation/rotation.sd7",
+    "divide_and_conquer/max_subarray.sd7",
+    "dynamic_programming/matrix_chain_multiplication.sd7",
+    "dynamic_programming/trapped_water.sd7",
+    "dynamic_programming/viterbi.sd7",
+    "fractals/hilbert_curve.sd7",
+    "genetic_algorithm/travelling_salesman_problem.sd7",
+    "geometry/monotone_chain.sd7",
+    "geometry/rotating_calipers.sd7",
+    "graphics/butterfly_pattern.sd7",
+    "graphs/a_star.sd7",
+    "graphs/basic_graphs.sd7",
+    "graphs/bidirectional_search.sd7",
+    "graphs/depth_first_search.sd7",
+    "graphs/directed_and_undirected_weighted_graph.sd7",
+    "graphs/g_topological_sort.sd7",
+    "graphs/topological_sort.sd7",
+    "graphs/travelling_salesman_problem.sd7",
+    "greedy_methods/minimum_coin_change.sd7",
+    "hashes/hamming_code.sd7",
+    "hashes/luhn.sd7",
+    "hashes/md5.sd7",
+    "hashes/sha1.sd7",
+    "hashes/sha256.sd7",
+    "linear_algebra/gaussian_elimination.sd7",
+    "linear_algebra/gaussian_elimination_pivoting.sd7",
+    "machine_learning/polynomial_regression.sd7",
+    "mahjong.sd7",
+    "maths/cholesky_decomposition.sd7",
+    "maths/kaprekar_constant.sd7",
+    "maths/polynomial_evaluation.sd7",
+    "maths/simultaneous_linear_equation_solver.sd7",
+    "maths/single_indeterminate_operations.sd7",
+    "maths/weierstrass_method.sd7",
+    "maths/weird_number.sd7",
+    "matrix/largest_square_area_in_matrix.sd7",
+    "matrix/matrix_based_game.sd7",
+    "matrix/rotate_matrix.sd7",
+    "matrix/spiral_print.sd7",
+    "other/lru_cache.sd7",
+    "other/magicdiamondpattern.sd7",
+    "other/password.sd7",
+    "pac.sd7",
+    "panic.sd7",
+    "planets.sd7",
+    "printpi3.sd7",
+    "project_euler/problem_004.sd7",
+    "project_euler/problem_018.sd7",
+    "project_euler/problem_024.sd7",
+    "project_euler/problem_044.sd7",
+    "project_euler/problem_054.sd7",
+    "project_euler/problem_074.sd7",
+    "project_euler/problem_082.sd7",
+    "project_euler/problem_084.sd7",
+    "raytrace.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "scheduling/weighted_interval_scheduling.sd7",
+    "sorts/binary_insertion_sort.sd7",
+    "sorts/bogo_sort.sd7",
+    "sorts/cocktail_shaker_sort.sd7",
+    "sorts/counting_sort.sd7",
+    "sorts/heap_sort.sd7",
+    "sorts/radix_sort.sd7",
+    "sorts/smoothsort.sd7",
+    "sorts/topological_sort.sd7",
+    "sorts/unknown_sort.sd7",
+    "strings/bitap_string_match.sd7",
+    "strings/frequency_finder.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "for key": {
+   "files": 12,
+   "occurrences": 39,
+   "files_list": [
+    "bas7.sd7",
+    "chkarr.sd7",
+    "chkdb.sd7",
+    "chkhsh.sd7",
+    "chkstr.sd7",
+    "comanche.sd7",
+    "klondike.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "physics/boyles_law.sd7",
+    "s7c.sd7",
+    "tar7.sd7"
+   ]
+  },
+  "for ... range": {
+   "files": 1052,
+   "occurrences": 4884,
+   "files_list": [
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/coloring.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/hamiltonian_cycle.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/m_coloring_problem.sd7",
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/n_queens.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sudoku.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_break.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bifurk.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_coded_decimal.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_shifts.sd7",
+    "bit_manipulation/binary_twos_complement.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/excess_3_code.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "bit_manipulation/missing_number.sd7",
+    "bit_manipulation/power_of_two.sd7",
+    "bit_manipulation/reverse_bits.sd7",
+    "bit_manipulation/rotate_bits.sd7",
+    "bit_manipulation/single_number.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "boolean_algebra/and_gate.sd7",
+    "boolean_algebra/karnaugh_map_simplification.sd7",
+    "boolean_algebra/nor_gate.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "cellauto.sd7",
+    "cellular_automata/conways_game_of_life.sd7",
+    "cellular_automata/elementary_cellular_automaton.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "celsius.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbitdata.sd7",
+    "chkbst.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkfil.sd7",
+    "chkhent.sd7",
+    "chkhsh.sd7",
+    "chkint.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/affine_cipher.sd7",
+    "ciphers/atbash.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/base64_encoding.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/beaufort_cipher.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/brute_force_caesar_cipher.sd7",
+    "ciphers/caesar_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "ciphers/des_ecb.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/mono_alphabetic_ciphers.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/playfair_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rot13.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/running_key_cipher.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "ciphers/vernam_cipher.sd7",
+    "ciphers/vigenere_cipher.sd7",
+    "ciphers/xor_cipher.sd7",
+    "ciphers/xtea.sd7",
+    "clock3.sd7",
+    "cmpfil.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/intensity_based_segmentation.sd7",
+    "computer_vision/mean_threshold.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "conversions/astronomical_length_scale_conversion.sd7",
+    "conversions/base64_to_binary.sd7",
+    "conversions/binary_to_base64.sd7",
+    "conversions/binary_to_decimal.sd7",
+    "conversions/binary_to_excess3.sd7",
+    "conversions/binary_to_gray.sd7",
+    "conversions/binary_to_gray_code.sd7",
+    "conversions/binary_to_hexadecimal.sd7",
+    "conversions/convert_number_to_words.sd7",
+    "conversions/decimal_to_binary.sd7",
+    "conversions/endianness.sd7",
+    "conversions/excel_title_to_column.sd7",
+    "conversions/hex_to_bin.sd7",
+    "conversions/hex_to_decimal.sd7",
+    "conversions/hexadecimal_to_decimal.sd7",
+    "conversions/ipv4_conversion.sd7",
+    "conversions/negative_binary_base_to_int.sd7",
+    "conversions/octal_to_binary.sd7",
+    "conversions/octal_to_decimal.sd7",
+    "conversions/octal_to_hexadecimal.sd7",
+    "conversions/prefix_conversions.sd7",
+    "conversions/prefix_conversions_string.sd7",
+    "conversions/roman_numerals.sd7",
+    "data_compression/burrows_wheeler.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/lempel_ziv_decompress.sd7",
+    "data_compression/lz77.sd7",
+    "data_compression/move_to_front.sd7",
+    "data_compression/peak_signal_to_noise_ratio.sd7",
+    "data_compression/run_length_encoding.sd7",
+    "data_structures/alternate_disjoint_set.sd7",
+    "data_structures/avl_tree.sd7",
+    "data_structures/binary_search_tree.sd7",
+    "data_structures/binary_search_tree_recursive.sd7",
+    "data_structures/binary_tree_traversals.sd7",
+    "data_structures/binomial_heap.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/build_kdtree.sd7",
+    "data_structures/circular_linked_list.sd7",
+    "data_structures/circular_queue_linked_list.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/dijkstras_two_stack_algorithm.sd7",
+    "data_structures/disjoint_set.sd7",
+    "data_structures/double_ended_queue.sd7",
+    "data_structures/double_hash.sd7",
+    "data_structures/doubly_linked_list.sd7",
+    "data_structures/doubly_linked_list_two.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/equilibrium_index_in_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/find_triplets_with_0_sum.sd7",
+    "data_structures/from_sequence.sd7",
+    "data_structures/gas_station.sd7",
+    "data_structures/hash_map.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/hash_table_with_linked_list.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/index_2d_array_in_1d.sd7",
+    "data_structures/infix_to_postfix_conversion.sd7"
+   ]
+  },
+  "for each (in)": {
+   "files": 0,
+   "occurrences": 0,
+   "files_list": []
+  },
+  "slice a..b": {
+   "files": 249,
+   "occurrences": 6940,
+   "files_list": [
+    "backtracking/all_permutations.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bit_manipulation/binary_shifts.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "blockchain/simple_proof_of_work.sd7",
+    "boolean_algebra/imply_gate.sd7",
+    "boolean_algebra/nor_gate.sd7",
+    "calc7.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbitdata.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkdb.sd7",
+    "chkenum.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base32.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/base64_encoding.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/des_ecb.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "comanche.sd7",
+    "conversions/astronomical_length_scale_conversion.sd7",
+    "conversions/base64_to_binary.sd7",
+    "conversions/binary_to_base64.sd7",
+    "conversions/binary_to_decimal.sd7",
+    "conversions/binary_to_hexadecimal.sd7",
+    "conversions/decimal_to_binary.sd7",
+    "conversions/hex_to_bin.sd7",
+    "conversions/hex_to_decimal.sd7",
+    "conversions/hex_to_rgb.sd7",
+    "conversions/hexadecimal_to_decimal.sd7",
+    "conversions/length_conversion.sd7",
+    "conversions/octal_to_decimal.sd7",
+    "conversions/octal_to_hexadecimal.sd7",
+    "data_compression/burrows_wheeler.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lz77.sd7",
+    "data_structures/balanced_parentheses.sd7",
+    "data_structures/build_kdtree.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/dijkstras_two_stack_algorithm.sd7",
+    "data_structures/double_ended_queue.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/infix_to_postfix_conversion.sd7",
+    "data_structures/infix_to_prefix_conversion.sd7",
+    "data_structures/kd_tree_example_usage.sd7",
+    "data_structures/kth_next_greater_element.sd7",
+    "data_structures/largest_rectangle_histogram.sd7",
+    "data_structures/lexicographical_numbers.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/max_heap.sd7",
+    "data_structures/merge_sorted.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/nearest_neighbour_search.sd7",
+    "data_structures/next_greater_element.sd7",
+    "data_structures/permutations.sd7",
+    "data_structures/postfix_evaluation.sd7",
+    "data_structures/postfix_to_infix_conversion.sd7",
+    "data_structures/prefix_evaluation.sd7",
+    "data_structures/queue_by_two_stacks.sd7",
+    "data_structures/queue_on_pseudo_stack.sd7",
+    "data_structures/radix_tree.sd7",
+    "data_structures/stack.sd7",
+    "data_structures/stack_tracking_min_max.sd7",
+    "data_structures/stock_span_problem.sd7",
+    "data_structures/suffix_tree.sd7",
+    "data_structures/suffix_tree_example_usage.sd7",
+    "db7.sd7",
+    "diff7.sd7",
+    "dirx.sd7",
+    "divide_and_conquer/closest_pair_of_points.sd7",
+    "divide_and_conquer/convex_hull.sd7",
+    "divide_and_conquer/inversions.sd7",
+    "divide_and_conquer/max_difference_pair.sd7",
+    "divide_and_conquer/mergesort.sd7",
+    "divide_and_conquer/peak.sd7",
+    "divide_and_conquer/strassen_matrix_multiplication.sd7",
+    "dynamic_programming/all_construct.sd7",
+    "dynamic_programming/longest_increasing_subsequence.sd7",
+    "dynamic_programming/word_break.sd7",
+    "eliza.sd7",
+    "financial/streaming_moving_average.sd7",
+    "find7.sd7",
+    "findchar.sd7",
+    "ftp7.sd7",
+    "genetic_algorithm/basic_string.sd7",
+    "geometry/graham_scan.sd7",
+    "geometry/jarvis_march.sd7",
+    "geometry/monotone_chain.sd7",
+    "geometry/ramer_douglas_peucker.sd7",
+    "geometry/rotating_calipers.sd7",
+    "graphs/a_star.sd7",
+    "graphs/basic_graphs.sd7",
+    "graphs/bidirectional_a_star.sd7",
+    "graphs/bidirectional_search.sd7",
+    "graphs/breadth_first_search_zero_one_shortest_path.sd7",
+    "graphs/depth_first_search.sd7",
+    "graphs/directed_and_undirected_weighted_graph.sd7",
+    "graphs/gale_shapley_bigraph.sd7",
+    "graphs/greedy_best_first.sd7",
+    "graphs/greedy_min_vertex_cover.sd7",
+    "graphs/matching_min_vertex_cover.sd7",
+    "graphs/multi_heuristic_astar.sd7",
+    "graphs/scc_kosaraju.sd7",
+    "graphs/tarjans_scc.sd7",
+    "greedy_methods/optimal_merge_pattern.sd7",
+    "hamu.sd7",
+    "interpreters/cow/cow.sd7",
+    "klondike.sd7",
+    "linear_programming/simplex.sd7",
+    "lstgwbas.sd7",
+    "machine_learning/astar.sd7",
+    "machine_learning/decision_tree.sd7",
+    "machine_learning/frequent_pattern_growth.sd7",
+    "mahjong.sd7",
+    "make7.sd7",
+    "maths/chudnovsky_algorithm.sd7",
+    "maths/ear_clipping_polygon_triangulation.sd7",
+    "maths/entropy.sd7",
+    "maths/interquartile_range.sd7",
+    "maths/is_ipv6_address_valid.sd7",
+    "maths/josephus_problem.sd7",
+    "maths/keith_number.sd7",
+    "maths/kth_lexicographic_permutation.sd7",
+    "maths/logarithmic_series.sd7",
+    "maths/radix2_fft.sd7",
+    "maths/simultaneous_linear_equation_solver.sd7",
+    "maths/trimorphic_number.sd7",
+    "matrix/count_negative_numbers_in_sorted_matrix.sd7",
+    "matrix/similar_matrices.sd7",
+    "other/dancing_links.sd7",
+    "other/davis_putnam_logemann_loveland.sd7",
+    "other/graham_scan.sd7",
+    "other/lfu_cache.sd7",
+    "other/lru_cache.sd7",
+    "other/nested_brackets.sd7",
+    "other/number_container_system.sd7",
+    "other/sdes.sd7",
+    "planets.sd7",
+    "portfwd7.sd7",
+    "project_euler/problem_013.sd7",
+    "project_euler/problem_024.sd7",
+    "project_euler/problem_035.sd7",
+    "project_euler/problem_098.sd7",
+    "pv7.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "scheduling/cpuschedulingalgorithms.sd7",
+    "scheduling/multi_level_feedback_queue.sd7",
+    "searches/binary_tree_traversal.sd7",
+    "searches/median_of_medians.sd7",
+    "searches/simple_binary_search.sd7",
+    "searches/tabu_search.sd7",
+    "sl.sd7",
+    "sokoban.sd7",
+    "sorts/bubble_sort_recursive.sd7",
+    "sorts/kirkpatrick_reisch_sort.sd7",
+    "sorts/merge_insertion_sort.sd7",
+    "sorts/merge_sort.sd7",
+    "sorts/natural_sort.sd7",
+    "sorts/recursive_mergesort_array.sd7",
+    "sorts/smoothsort.sd7",
+    "sorts/strand_sort.sd7",
+    "sorts/tim_sort.sd7",
+    "sql7.sd7",
+    "strings/anagram.sd7",
+    "strings/camel_case_to_snake_case.sd7"
+   ]
+  },
+  "times": {
+   "files": 907,
+   "occurrences": 7385,
+   "files_list": [
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/coloring.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/generate_parentheses.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "backtracking/hamiltonian_cycle.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/m_coloring_problem.sd7",
+    "backtracking/n_queens.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/rat_in_maze.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sudoku.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_break.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/xor_swap_two_integers.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "boolean_algebra/imply_gate.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "brainf7.sd7",
+    "castle.sd7",
+    "cellauto.sd7",
+    "cellular_automata/conways_game_of_life.sd7",
+    "cellular_automata/elementary_cellular_automaton.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbst.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkhent.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/brute_force_caesar_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/rsa_factorization.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/xtea.sd7",
+    "comanche.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/intensity_based_segmentation.sd7",
+    "computer_vision/mean_threshold.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "conversions/convert_number_to_words.sd7",
+    "conversions/ipv4_conversion.sd7",
+    "conversions/rectangular_to_polar.sd7",
+    "conversions/rgb_cmyk_conversion.sd7",
+    "conversions/rgb_hsv_conversion.sd7",
+    "data_compression/burrows_wheeler.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/lempel_ziv_decompress.sd7",
+    "data_compression/lz77.sd7",
+    "data_compression/move_to_front.sd7",
+    "data_compression/run_length_encoding.sd7",
+    "data_structures/alternate_disjoint_set.sd7",
+    "data_structures/avl_tree.sd7",
+    "data_structures/basic_binary_tree.sd7",
+    "data_structures/binary_search_tree.sd7",
+    "data_structures/binary_search_tree_recursive.sd7",
+    "data_structures/binary_tree_maximum_path_sum.sd7",
+    "data_structures/binary_tree_mirror.sd7",
+    "data_structures/binary_tree_node_sum.sd7",
+    "data_structures/binary_tree_path_sum.sd7",
+    "data_structures/binary_tree_traversals.sd7",
+    "data_structures/binomial_heap.sd7",
+    "data_structures/build_kdtree.sd7",
+    "data_structures/circular_linked_list.sd7",
+    "data_structures/circular_queue.sd7",
+    "data_structures/circular_queue_linked_list.sd7",
+    "data_structures/deque_doubly.sd7",
+    "data_structures/diameter_of_binary_tree.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/dijkstras_two_stack_algorithm.sd7",
+    "data_structures/disjoint_set.sd7",
+    "data_structures/distribute_coins.sd7",
+    "data_structures/double_ended_queue.sd7",
+    "data_structures/double_hash.sd7",
+    "data_structures/doubly_linked_list.sd7",
+    "data_structures/doubly_linked_list_two.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/equilibrium_index_in_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/find_triplets_with_0_sum.sd7",
+    "data_structures/flatten_binarytree_to_linkedlist.sd7",
+    "data_structures/floor_and_ceiling.sd7",
+    "data_structures/floyds_cycle_detection.sd7",
+    "data_structures/from_sequence.sd7",
+    "data_structures/gas_station.sd7",
+    "data_structures/has_loop.sd7",
+    "data_structures/hash_map.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/hash_table_with_linked_list.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/index_2d_array_in_1d.sd7",
+    "data_structures/infix_to_postfix_conversion.sd7",
+    "data_structures/infix_to_prefix_conversion.sd7",
+    "data_structures/inorder_tree_traversal_2022.sd7",
+    "data_structures/is_palindrome.sd7",
+    "data_structures/is_sorted.sd7",
+    "data_structures/is_sum_tree.sd7",
+    "data_structures/kd_node.sd7",
+    "data_structures/kd_tree_example_usage.sd7",
+    "data_structures/kth_element_from_end.sd7",
+    "data_structures/kth_largest_element.sd7",
+    "data_structures/kth_next_greater_element.sd7",
+    "data_structures/largest_rectangle_histogram.sd7",
+    "data_structures/lazy_segment_tree.sd7",
+    "data_structures/lexicographical_numbers.sd7",
+    "data_structures/linked_queue.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/max_heap.sd7",
+    "data_structures/maximum_fenwick_tree.sd7",
+    "data_structures/maximum_sum_bst.sd7",
+    "data_structures/median_two_array.sd7",
+    "data_structures/merge_intervals.sd7",
+    "data_structures/merge_sort_linked_list.sd7",
+    "data_structures/merge_sorted.sd7",
+    "data_structures/merge_two_binary_trees.sd7",
+    "data_structures/merge_two_lists.sd7",
+    "data_structures/middle_element_of_linked_list.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/mirror_binary_tree.sd7",
+    "data_structures/monotonic_array.sd7",
+    "data_structures/monotonic_queue.sd7",
+    "data_structures/nearest_neighbour_search.sd7",
+    "data_structures/next_greater_element.sd7",
+    "data_structures/non_recursive_segment_tree.sd7",
+    "data_structures/pairs_with_given_sum.sd7",
+    "data_structures/pairwise_iteration.sd7",
+    "data_structures/partition_linked_list.sd7",
+    "data_structures/permutations.sd7",
+    "data_structures/persistent_segment_tree.sd7",
+    "data_structures/postfix_evaluation.sd7",
+    "data_structures/postfix_to_infix_conversion.sd7",
+    "data_structures/prefix_evaluation.sd7",
+    "data_structures/prefix_sum.sd7",
+    "data_structures/print_reverse.sd7",
+    "data_structures/priority_queue.sd7",
+    "data_structures/priority_queue_using_list.sd7",
+    "data_structures/quadratic_probing.sd7",
+    "data_structures/queue_by_list.sd7",
+    "data_structures/queue_by_two_stacks.sd7",
+    "data_structures/queue_on_pseudo_stack.sd7"
+   ]
+  },
+  "len": {
+   "files": 10,
+   "occurrences": 9542,
+   "files_list": [
+    "bas7.sd7",
+    "chkarr.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkstr.sd7",
+    "eliza.sd7",
+    "lst99bas.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "sql7.sd7"
+   ]
+  },
+  "lpad/rpad": {
+   "files": 32,
+   "occurrences": 1334,
+   "files_list": [
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "celsius.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkint.sd7",
+    "chkstr.sd7",
+    "dirx.sd7",
+    "dnafight.sd7",
+    "ftp7.sd7",
+    "hamu.sd7",
+    "hd.sd7",
+    "lander.sd7",
+    "lst80bas.sd7",
+    "lstgwbas.sd7",
+    "mahjong.sd7",
+    "ms.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "planets.sd7",
+    "prime.sd7",
+    "printpi3.sd7",
+    "rand.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "sl.sd7",
+    "sql7.sd7",
+    "syntaxhl.sd7",
+    "tak.sd7",
+    "wiz.sd7",
+    "wordcnt.sd7"
+   ]
+  },
+  "sci": {
+   "files": 8,
+   "occurrences": 1332,
+   "files_list": [
+    "chkbig.sd7",
+    "chkflt.sd7",
+    "chkint.sd7",
+    "lstgwbas.sd7",
+    "physics/de_broglie.sd7",
+    "physics/orbital_transfer_work.sd7",
+    "sql7.sd7",
+    "syntaxhl.sd7"
+   ]
+  },
+  "concat-assign &:=": {
+   "files": 633,
+   "occurrences": 23349,
+   "files_list": [
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/all_subsequences.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/generate_parentheses.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_coded_decimal.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_shifts.sd7",
+    "bit_manipulation/binary_twos_complement.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "bit_manipulation/excess_3_code.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/reverse_bits.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "boolean_algebra/imply_gate.sd7",
+    "boolean_algebra/karnaugh_map_simplification.sd7",
+    "boolean_algebra/nor_gate.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "castle.sd7",
+    "cellular_automata/conways_game_of_life.sd7",
+    "cellular_automata/elementary_cellular_automaton.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkenum.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkscan.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/affine_cipher.sd7",
+    "ciphers/atbash.sd7",
+    "ciphers/autokey.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base32.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/base64_encoding.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/beaufort_cipher.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/brute_force_caesar_cipher.sd7",
+    "ciphers/caesar_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "ciphers/des_ecb.sd7",
+    "ciphers/diffie.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/mono_alphabetic_ciphers.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/playfair_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rot13.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/running_key_cipher.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "ciphers/vernam_cipher.sd7",
+    "ciphers/vigenere_cipher.sd7",
+    "ciphers/xor_cipher.sd7",
+    "ciphers/xtea.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/intensity_based_segmentation.sd7",
+    "computer_vision/mean_threshold.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "conversions/base64_to_binary.sd7",
+    "conversions/binary_to_base64.sd7",
+    "conversions/binary_to_excess3.sd7",
+    "conversions/binary_to_gray.sd7",
+    "conversions/binary_to_gray_code.sd7",
+    "conversions/binary_to_hexadecimal.sd7",
+    "conversions/binary_to_octal.sd7",
+    "conversions/convert_number_to_words.sd7",
+    "conversions/octal_to_binary.sd7",
+    "conversions/octal_to_hexadecimal.sd7",
+    "data_compression/burrows_wheeler.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/lempel_ziv_decompress.sd7",
+    "data_compression/lz77.sd7",
+    "data_compression/move_to_front.sd7",
+    "data_compression/run_length_encoding.sd7",
+    "data_structures/alternate_disjoint_set.sd7",
+    "data_structures/avl_tree.sd7",
+    "data_structures/balanced_parentheses.sd7",
+    "data_structures/basic_binary_tree.sd7",
+    "data_structures/binary_search_tree.sd7",
+    "data_structures/binary_search_tree_recursive.sd7",
+    "data_structures/binary_tree_traversals.sd7",
+    "data_structures/binomial_heap.sd7",
+    "data_structures/bloom_filter.sd7",
+    "data_structures/build_kdtree.sd7",
+    "data_structures/circular_linked_list.sd7",
+    "data_structures/circular_queue.sd7",
+    "data_structures/deque_doubly.sd7",
+    "data_structures/diameter_of_binary_tree.sd7",
+    "data_structures/diff_views_of_binary_tree.sd7",
+    "data_structures/dijkstras_two_stack_algorithm.sd7",
+    "data_structures/double_ended_queue.sd7",
+    "data_structures/doubly_linked_list.sd7",
+    "data_structures/doubly_linked_list_two.sd7",
+    "data_structures/dynamic_array.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/find_triplets_with_0_sum.sd7",
+    "data_structures/flatten_binarytree_to_linkedlist.sd7",
+    "data_structures/floor_and_ceiling.sd7",
+    "data_structures/floyds_cycle_detection.sd7",
+    "data_structures/from_sequence.sd7",
+    "data_structures/has_loop.sd7",
+    "data_structures/hash_map.sd7",
+    "data_structures/hash_table.sd7",
+    "data_structures/heap.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/index_2d_array_in_1d.sd7",
+    "data_structures/infix_to_postfix_conversion.sd7",
+    "data_structures/infix_to_prefix_conversion.sd7",
+    "data_structures/inorder_tree_traversal_2022.sd7",
+    "data_structures/is_palindrome.sd7",
+    "data_structures/is_sorted.sd7",
+    "data_structures/is_sum_tree.sd7",
+    "data_structures/kd_tree_example_usage.sd7",
+    "data_structures/kth_element_from_end.sd7",
+    "data_structures/kth_next_greater_element.sd7",
+    "data_structures/largest_rectangle_histogram.sd7",
+    "data_structures/lexicographical_numbers.sd7",
+    "data_structures/linked_queue.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/max_heap.sd7",
+    "data_structures/merge_intervals.sd7",
+    "data_structures/merge_sort_linked_list.sd7",
+    "data_structures/merge_sorted.sd7",
+    "data_structures/merge_two_binary_trees.sd7",
+    "data_structures/merge_two_lists.sd7",
+    "data_structures/middle_element_of_linked_list.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/mirror_binary_tree.sd7",
+    "data_structures/monotonic_queue.sd7",
+    "data_structures/nearest_neighbour_search.sd7",
+    "data_structures/next_greater_element.sd7",
+    "data_structures/pairwise_iteration.sd7",
+    "data_structures/partition_linked_list.sd7",
+    "data_structures/permutations.sd7"
+   ]
+  },
+  "append-assign @:=": {
+   "files": 62,
+   "occurrences": 5470,
+   "files_list": [
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/word_ladder.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkexc.sd7",
+    "chkhsh.sd7",
+    "chkidx.sd7",
+    "chkstr.sd7",
+    "data_compression/coordinate_compression.sd7",
+    "data_compression/huffman.sd7",
+    "data_compression/lempel_ziv.sd7",
+    "data_compression/lempel_ziv_decompress.sd7",
+    "data_structures/binary_tree_mirror.sd7",
+    "data_structures/heap_generic.sd7",
+    "data_structures/hypercube_points.sd7",
+    "data_structures/lowest_common_ancestor.sd7",
+    "data_structures/min_heap.sd7",
+    "data_structures/prefix_sum.sd7",
+    "data_structures/priority_queue.sd7",
+    "dynamic_programming/viterbi.sd7",
+    "gkbd.sd7",
+    "graphs/breadth_first_search_2.sd7",
+    "graphs/kahns_algorithm_topo.sd7",
+    "graphs/minimum_spanning_tree_prims2.sd7",
+    "greedy_methods/sliding_window.sd7",
+    "interpreters/cow/cow.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "machine_learning/naive_bayes_text_classification.sd7",
+    "make7.sd7",
+    "maths/entropy.sd7",
+    "maths/joint_probability_distribution.sd7",
+    "maths/pythagorean_triples.sd7",
+    "maths/two_sum.sd7",
+    "other/davis_putnam_logemann_loveland.sd7",
+    "other/majority_vote_algorithm.sd7",
+    "other/number_container_system.sd7",
+    "physics/boyles_law.sd7",
+    "portfwd7.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "strings/aho_corasick.sd7",
+    "strings/anagrams.sd7",
+    "strings/bpe_tokenizer.sd7",
+    "strings/can_string_be_rearranged_as_palindrome.sd7",
+    "strings/detecting_english_programmatically.sd7",
+    "strings/is_contains_unique_chars.sd7",
+    "strings/is_isomorphic.sd7",
+    "strings/min_window_substring.sd7",
+    "strings/suffix_automaton.sd7",
+    "strings/top_k_frequent_words.sd7",
+    "strings/word_occurrence.sd7",
+    "strings/word_patterns.sd7",
+    "syntaxhl.sd7",
+    "web_programming/currency_converter.sd7",
+    "web_programming/reddit.sd7",
+    "web_programming/search_books_by_isbn.sd7",
+    "wordcnt.sd7"
+   ]
+  },
+  "concat <&": {
+   "files": 78,
+   "occurrences": 4642,
+   "files_list": [
+    "addup.sd7",
+    "bas7.sd7",
+    "bigfiles.sd7",
+    "brainf7.sd7",
+    "calc7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "celsius.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbitdata.sd7",
+    "chkdb.sd7",
+    "chkdecl.sd7",
+    "chkerr.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkhent.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkset.sd7",
+    "chktoml.sd7",
+    "clock.sd7",
+    "clock2.sd7",
+    "comanche.sd7",
+    "confval.sd7",
+    "diff7.sd7",
+    "dirtst.sd7",
+    "dnafight.sd7",
+    "echo.sd7",
+    "eliza.sd7",
+    "fannkuch.sd7",
+    "fib.sd7",
+    "find7.sd7",
+    "findchar.sd7",
+    "ftp7.sd7",
+    "ftpserv.sd7",
+    "gcd.sd7",
+    "gkbd.sd7",
+    "gtksvtst.sd7",
+    "hamu.sd7",
+    "hanoi.sd7",
+    "hd.sd7",
+    "interpreters/cow/cow.sd7",
+    "kbd.sd7",
+    "klondike.sd7",
+    "lst80bas.sd7",
+    "lst99bas.sd7",
+    "lstgwbas.sd7",
+    "mind.sd7",
+    "nicoma.sd7",
+    "percolation.sd7",
+    "planets.sd7",
+    "portfwd7.sd7",
+    "pv7.sd7",
+    "queen.sd7",
+    "rand.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "s7check.sd7",
+    "savehd7.sd7",
+    "self.sd7",
+    "sl.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "sql7.sd7",
+    "startrek.sd7",
+    "sydir7.sd7",
+    "syntaxhl.sd7",
+    "tak.sd7",
+    "tetg.sd7",
+    "toutf8.sd7",
+    "wator.sd7",
+    "which.sd7",
+    "wiz.sd7",
+    "wordcnt.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "ternary ?:": {
+   "files": 13,
+   "occurrences": 361,
+   "files_list": [
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkenum.sd7",
+    "chkflt.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkstr.sd7",
+    "data_structures/sparse_table.sd7",
+    "strings/damerau_levenshtein_distance.sd7",
+    "wiz.sd7"
+   ]
+  },
+  "user operator decl": {
+   "files": 3,
+   "occurrences": 7,
+   "files_list": [
+    "chkcmd.sd7",
+    "dnafight.sd7",
+    "raytrace.sd7"
+   ]
+  },
+  "enum literal/type": {
+   "files": 19,
+   "occurrences": 70,
+   "files_list": [
+    "castle.sd7",
+    "chkenum.sd7",
+    "chkhsh.sd7",
+    "chkjson.sd7",
+    "chkprc.sd7",
+    "dnafight.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "rever.sd7",
+    "savehd7.sd7",
+    "shisen.sd7",
+    "snake.sd7",
+    "sokoban.sd7",
+    "syntaxhl.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "wiz.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "local block": {
+   "files": 1349,
+   "occurrences": 5400,
+   "files_list": [
+    "addup.sd7",
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/coloring.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "backtracking/hamiltonian_cycle.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/m_coloring_problem.sd7",
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/minimax.sd7",
+    "backtracking/n_queens.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/power_sum.sd7",
+    "backtracking/rat_in_maze.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sudoku.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_break.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bifurk.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_coded_decimal.sd7",
+    "bit_manipulation/binary_count_setbits.sd7",
+    "bit_manipulation/binary_count_trailing_zeros.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_shifts.sd7",
+    "bit_manipulation/binary_twos_complement.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "bit_manipulation/bitwise_addition_recursive.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/count_set_bits.sd7",
+    "bit_manipulation/excess_3_code.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/highest_set_bit.sd7",
+    "bit_manipulation/index_of_rightmost_set_bit.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "bit_manipulation/missing_number.sd7",
+    "bit_manipulation/parity.sd7",
+    "bit_manipulation/power_of_4.sd7",
+    "bit_manipulation/power_of_two.sd7",
+    "bit_manipulation/reverse_bits.sd7",
+    "bit_manipulation/rotate_bits.sd7",
+    "bit_manipulation/single_number.sd7",
+    "bit_manipulation/swap_all_odd_and_even_bits.sd7",
+    "bit_manipulation/xor_swap.sd7",
+    "bit_manipulation/xor_swap_two_integers.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "blockchain/simple_proof_of_work.sd7",
+    "boolean_algebra/and_gate.sd7",
+    "boolean_algebra/imply_gate.sd7",
+    "boolean_algebra/karnaugh_map_simplification.sd7",
+    "boolean_algebra/nor_gate.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "boolean_algebra/xor_gate.sd7",
+    "brainf7.sd7",
+    "calc7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "cellauto.sd7",
+    "cellular_automata/conways_game_of_life.sd7",
+    "cellular_automata/elementary_cellular_automaton.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "celsius.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbitdata.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkdecl.sd7",
+    "chkenum.sd7",
+    "chkerr.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkhent.sd7",
+    "chkhsh.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkscan.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "chktime.sd7",
+    "chktoml.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/affine_cipher.sd7",
+    "ciphers/atbash.sd7",
+    "ciphers/autokey.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base32.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/base64_encoding.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/beaufort_cipher.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/brute_force_caesar_cipher.sd7",
+    "ciphers/caesar_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/cryptomath_module.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "ciphers/des_ecb.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/elgamal_key_generator.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/mono_alphabetic_ciphers.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/playfair_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rabin_miller.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rot13.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/rsa_factorization.sd7",
+    "ciphers/rsa_key_generator.sd7",
+    "ciphers/running_key_cipher.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "ciphers/vernam_cipher.sd7",
+    "ciphers/vigenere_cipher.sd7",
+    "ciphers/xor_cipher.sd7",
+    "ciphers/xtea.sd7",
+    "clock.sd7",
+    "clock3.sd7",
+    "cmpfil.sd7",
+    "comanche.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/intensity_based_segmentation.sd7",
+    "computer_vision/mean_threshold.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "conversions/astronomical_length_scale_conversion.sd7",
+    "conversions/base64_to_binary.sd7",
+    "conversions/binary_to_base64.sd7",
+    "conversions/binary_to_decimal.sd7",
+    "conversions/binary_to_excess3.sd7",
+    "conversions/binary_to_gray.sd7",
+    "conversions/binary_to_gray_code.sd7",
+    "conversions/binary_to_hexadecimal.sd7",
+    "conversions/binary_to_octal.sd7",
+    "conversions/convert_number_to_words.sd7",
+    "conversions/decimal_to_any.sd7",
+    "conversions/decimal_to_binary.sd7",
+    "conversions/decimal_to_hex.sd7",
+    "conversions/decimal_to_hexadecimal.sd7",
+    "conversions/decimal_to_octal.sd7",
+    "conversions/endianness.sd7",
+    "conversions/energy_conversions.sd7"
+   ]
+  },
+  "is func (inline body)": {
+   "files": 1426,
+   "occurrences": 8003,
+   "files_list": [
+    "addup.sd7",
+    "audio_filters/butterworth_filter.sd7",
+    "audio_filters/equal_loudness_filter.sd7",
+    "audio_filters/iir_filter.sd7",
+    "audio_filters/show_response.sd7",
+    "backtracking/all_combinations.sd7",
+    "backtracking/all_permutations.sd7",
+    "backtracking/all_subsequences.sd7",
+    "backtracking/coloring.sd7",
+    "backtracking/combination_sum.sd7",
+    "backtracking/crossword_puzzle_solver.sd7",
+    "backtracking/generate_parentheses.sd7",
+    "backtracking/generate_parentheses_iterative.sd7",
+    "backtracking/hamiltonian_cycle.sd7",
+    "backtracking/knight_tour.sd7",
+    "backtracking/m_coloring_problem.sd7",
+    "backtracking/match_word_pattern.sd7",
+    "backtracking/minimax.sd7",
+    "backtracking/n_queens.sd7",
+    "backtracking/n_queens_math.sd7",
+    "backtracking/permutations.sd7",
+    "backtracking/power_sum.sd7",
+    "backtracking/rat_in_maze.sd7",
+    "backtracking/subsets.sd7",
+    "backtracking/sudoku.sd7",
+    "backtracking/sum_of_subsets.sd7",
+    "backtracking/word_break.sd7",
+    "backtracking/word_ladder.sd7",
+    "backtracking/word_search.sd7",
+    "bas7.sd7",
+    "bifurk.sd7",
+    "bigfiles.sd7",
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_coded_decimal.sd7",
+    "bit_manipulation/binary_count_setbits.sd7",
+    "bit_manipulation/binary_count_trailing_zeros.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_shifts.sd7",
+    "bit_manipulation/binary_twos_complement.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "bit_manipulation/bitwise_addition_recursive.sd7",
+    "bit_manipulation/count_1s_brian_kernighan_method.sd7",
+    "bit_manipulation/count_number_of_one_bits.sd7",
+    "bit_manipulation/count_set_bits.sd7",
+    "bit_manipulation/excess_3_code.sd7",
+    "bit_manipulation/fast_walsh_hadamard_transform.sd7",
+    "bit_manipulation/find_previous_power_of_two.sd7",
+    "bit_manipulation/find_unique_number.sd7",
+    "bit_manipulation/gray_code.sd7",
+    "bit_manipulation/gray_code_sequence.sd7",
+    "bit_manipulation/highest_set_bit.sd7",
+    "bit_manipulation/index_of_rightmost_set_bit.sd7",
+    "bit_manipulation/is_even.sd7",
+    "bit_manipulation/is_power_of_two.sd7",
+    "bit_manipulation/largest_pow_of_two_le_num.sd7",
+    "bit_manipulation/missing_number.sd7",
+    "bit_manipulation/next_power_of_two.sd7",
+    "bit_manipulation/numbers_different_signs.sd7",
+    "bit_manipulation/parity.sd7",
+    "bit_manipulation/power_of_4.sd7",
+    "bit_manipulation/power_of_two.sd7",
+    "bit_manipulation/reverse_bits.sd7",
+    "bit_manipulation/rotate_bits.sd7",
+    "bit_manipulation/single_bit_manipulation_operations.sd7",
+    "bit_manipulation/single_number.sd7",
+    "bit_manipulation/swap_all_odd_and_even_bits.sd7",
+    "bit_manipulation/xor_swap.sd7",
+    "bit_manipulation/xor_swap_two_integers.sd7",
+    "blockchain/diophantine_equation.sd7",
+    "blockchain/merkle_tree.sd7",
+    "blockchain/proof_of_stake.sd7",
+    "blockchain/proof_of_work.sd7",
+    "blockchain/simple_blockchain.sd7",
+    "blockchain/simple_proof_of_work.sd7",
+    "boolean_algebra/and_gate.sd7",
+    "boolean_algebra/imply_gate.sd7",
+    "boolean_algebra/karnaugh_map_simplification.sd7",
+    "boolean_algebra/multiplexer.sd7",
+    "boolean_algebra/nand_gate.sd7",
+    "boolean_algebra/nimply_gate.sd7",
+    "boolean_algebra/nor_gate.sd7",
+    "boolean_algebra/not_gate.sd7",
+    "boolean_algebra/or_gate.sd7",
+    "boolean_algebra/quine_mc_cluskey.sd7",
+    "boolean_algebra/xnor_gate.sd7",
+    "boolean_algebra/xor_gate.sd7",
+    "brainf7.sd7",
+    "calc7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "cat.sd7",
+    "cellauto.sd7",
+    "cellular_automata/conways_game_of_life.sd7",
+    "cellular_automata/elementary_cellular_automaton.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/langtons_ant.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/one_dimensional.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "celsius.sd7",
+    "chk_all.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbitdata.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkcmd.sd7",
+    "chkdb.sd7",
+    "chkdecl.sd7",
+    "chkenum.sd7",
+    "chkerr.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkhent.sd7",
+    "chkhsh.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkjson.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkscan.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "chktime.sd7",
+    "chktoml.sd7",
+    "ciphers/a1z26.sd7",
+    "ciphers/affine_cipher.sd7",
+    "ciphers/atbash.sd7",
+    "ciphers/autokey.sd7",
+    "ciphers/baconian_cipher.sd7",
+    "ciphers/base16.sd7",
+    "ciphers/base32.sd7",
+    "ciphers/base58.sd7",
+    "ciphers/base64_cipher.sd7",
+    "ciphers/base64_encoding.sd7",
+    "ciphers/base85.sd7",
+    "ciphers/beaufort_cipher.sd7",
+    "ciphers/bifid.sd7",
+    "ciphers/brute_force_caesar_cipher.sd7",
+    "ciphers/caesar_cipher.sd7",
+    "ciphers/columnar_transposition.sd7",
+    "ciphers/cryptomath_module.sd7",
+    "ciphers/decrypt_caesar_with_chi_squared.sd7",
+    "ciphers/des_ecb.sd7",
+    "ciphers/deterministic_miller_rabin.sd7",
+    "ciphers/diffie.sd7",
+    "ciphers/diffie_hellman.sd7",
+    "ciphers/elgamal_key_generator.sd7",
+    "ciphers/enigma_machine2.sd7",
+    "ciphers/fractionated_morse_cipher.sd7",
+    "ciphers/gronsfeld_cipher.sd7",
+    "ciphers/hill_cipher.sd7",
+    "ciphers/mixed_keyword_cypher.sd7",
+    "ciphers/mono_alphabetic_ciphers.sd7",
+    "ciphers/morse_code.sd7",
+    "ciphers/onepad_cipher.sd7",
+    "ciphers/permutation_cipher.sd7",
+    "ciphers/playfair_cipher.sd7",
+    "ciphers/polybius.sd7",
+    "ciphers/porta_cipher.sd7",
+    "ciphers/rabin_miller.sd7",
+    "ciphers/rail_fence_cipher.sd7",
+    "ciphers/rc4.sd7",
+    "ciphers/rot13.sd7",
+    "ciphers/rsa_cipher.sd7",
+    "ciphers/rsa_factorization.sd7",
+    "ciphers/rsa_key_generator.sd7",
+    "ciphers/running_key_cipher.sd7",
+    "ciphers/shuffled_shift_cipher.sd7",
+    "ciphers/simple_keyword_cypher.sd7",
+    "ciphers/simple_substitution_cipher.sd7",
+    "ciphers/skytale_cipher.sd7",
+    "ciphers/transposition_cipher.sd7",
+    "ciphers/transposition_cipher_encrypt_decrypt_file.sd7",
+    "ciphers/trifid_cipher.sd7",
+    "ciphers/vernam_cipher.sd7",
+    "ciphers/vigenere_cipher.sd7",
+    "ciphers/xor_cipher.sd7",
+    "ciphers/xtea.sd7",
+    "clock.sd7",
+    "clock2.sd7",
+    "clock3.sd7",
+    "cmpfil.sd7",
+    "comanche.sd7",
+    "computer_vision/flip_augmentation.sd7",
+    "computer_vision/gramian.sd7",
+    "computer_vision/haralick_descriptors.sd7",
+    "computer_vision/harris_corner.sd7",
+    "computer_vision/horn_schunck.sd7",
+    "computer_vision/intensity_based_segmentation.sd7",
+    "computer_vision/mean_threshold.sd7",
+    "computer_vision/mosaic_augmentation.sd7",
+    "computer_vision/otsu_threshold.sd7",
+    "computer_vision/pooling_functions.sd7",
+    "computer_vision/vision_transformer.sd7",
+    "confval.sd7",
+    "conversions/astronomical_length_scale_conversion.sd7"
+   ]
+  },
+  "random": {
+   "files": 55,
+   "occurrences": 1724,
+   "files_list": [
+    "addup.sd7",
+    "bas7.sd7",
+    "castle.sd7",
+    "cellular_automata/game_of_life.sd7",
+    "cellular_automata/nagel_schrekenberg.sd7",
+    "cellular_automata/wa_tor.sd7",
+    "chkarr.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkbool.sd7",
+    "chkbst.sd7",
+    "chkchr.sd7",
+    "chkcmd.sd7",
+    "chkenum.sd7",
+    "chkexc.sd7",
+    "chkfil.sd7",
+    "chkflt.sd7",
+    "chkidx.sd7",
+    "chkint.sd7",
+    "chkovf.sd7",
+    "chkprc.sd7",
+    "chkset.sd7",
+    "chkstr.sd7",
+    "dnafight.sd7",
+    "gcd.sd7",
+    "genetic_algorithm/basic_string.sd7",
+    "genetic_algorithm/travelling_salesman_problem.sd7",
+    "graphs/markov_chain.sd7",
+    "hal.sd7",
+    "hamu.sd7",
+    "klondike.sd7",
+    "lander.sd7",
+    "mahjong.sd7",
+    "maths/monte_carlo.sd7",
+    "maths/monte_carlo_dice.sd7",
+    "maths/pi_monte_carlo_estimation.sd7",
+    "maths/solovay_strassen_primality_test.sd7",
+    "mind.sd7",
+    "ms.sd7",
+    "other/password.sd7",
+    "other/password_generator.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "percolation.sd7",
+    "quantum/shor_algorithm.sd7",
+    "rand.sd7",
+    "shisen.sd7",
+    "snake.sd7",
+    "startrek.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "wator.sd7",
+    "wiz.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "os/system/env": {
+   "files": 35,
+   "occurrences": 553,
+   "files_list": [
+    "bas7.sd7",
+    "calc7.sd7",
+    "carddemo.sd7",
+    "castle.sd7",
+    "chk_all.sd7",
+    "chkcmd.sd7",
+    "clock3.sd7",
+    "db7.sd7",
+    "dnafight.sd7",
+    "err.sd7",
+    "ftp7.sd7",
+    "ide7.sd7",
+    "klondike.sd7",
+    "mahjong.sd7",
+    "ms.sd7",
+    "pac.sd7",
+    "pairs.sd7",
+    "panic.sd7",
+    "physics/n_body_simulation.sd7",
+    "planets.sd7",
+    "pv7.sd7",
+    "rever.sd7",
+    "s7c.sd7",
+    "savehd7.sd7",
+    "shisen.sd7",
+    "sql7.sd7",
+    "startrek.sd7",
+    "sudoku7.sd7",
+    "sydir7.sd7",
+    "tar7.sd7",
+    "tet.sd7",
+    "tetg.sd7",
+    "which.sd7",
+    "wiz.sd7",
+    "wumpus.sd7"
+   ]
+  },
+  "sleep/timing": {
+   "files": 1,
+   "occurrences": 2,
+   "files_list": [
+    "bas7.sd7"
+   ]
+  },
+  "integer overflow ops": {
+   "files": 15,
+   "occurrences": 1325,
+   "files_list": [
+    "bit_manipulation/binary_and_operator.sd7",
+    "bit_manipulation/binary_or_operator.sd7",
+    "bit_manipulation/binary_shifts.sd7",
+    "bit_manipulation/binary_twos_complement.sd7",
+    "bit_manipulation/binary_xor_operator.sd7",
+    "chkbig.sd7",
+    "chkbin.sd7",
+    "chkint.sd7",
+    "chkovf.sd7",
+    "data_structures/fenwick_tree.sd7",
+    "data_structures/maximum_fenwick_tree.sd7",
+    "hashes/md5.sd7",
+    "hashes/sha1.sd7",
+    "hashes/sha256.sd7",
+    "s7c.sd7"
+   ]
+  },
+  "pragma $ (non-include)": {
+   "files": 2,
+   "occurrences": 29,
+   "files_list": [
+    "err.sd7",
+    "s7c.sd7"
+   ]
+  }
+ },
+ "library_calls": [
+  {
+   "name": "writeln",
+   "sites": 15923,
+   "files": 108
+  },
+  {
+   "name": "abs",
+   "sites": 10051,
+   "files": 361
+  },
+  {
+   "name": "check",
+   "sites": 9400,
+   "files": 1293
+  },
+  {
+   "name": "length",
+   "sites": 8472,
+   "files": 1011
+  },
+  {
+   "name": "bin64",
+   "sites": 7387,
+   "files": 39
+  },
+  {
+   "name": "bytes",
+   "sites": 5846,
+   "files": 8
+  },
+  {
+   "name": "succ",
+   "sites": 4413,
+   "files": 51
+  },
+  {
+   "name": "str",
+   "sites": 4106,
+   "files": 263
+  },
+  {
+   "name": "pos",
+   "sites": 3304,
+   "files": 94
+  },
+  {
+   "name": "bstring",
+   "sites": 3281,
+   "files": 8
+  },
+  {
+   "name": "bytes2Int",
+   "sites": 3187,
+   "files": 5
+  },
+  {
+   "name": "pred",
+   "sites": 3100,
+   "files": 69
+  },
+  {
+   "name": "complex",
+   "sites": 3006,
+   "files": 13
+  },
+  {
+   "name": "isNaN",
+   "sites": 2558,
+   "files": 9
+  },
+  {
+   "name": "incr",
+   "sites": 2369,
+   "files": 359
+  },
+  {
+   "name": "rpos",
+   "sites": 1921,
+   "files": 7
+  },
+  {
+   "name": "time",
+   "sites": 1871,
+   "files": 26
+  },
+  {
+   "name": "compare",
+   "sites": 1793,
+   "files": 9
+  },
+  {
+   "name": "rand",
+   "sites": 1528,
+   "files": 54
+  },
+  {
+   "name": "float",
+   "sites": 1518,
+   "files": 93
+  },
+  {
+   "name": "ord",
+   "sites": 1495,
+   "files": 154
+  },
+  {
+   "name": "isPositiveZero",
+   "sites": 1408,
+   "files": 1
+  },
+  {
+   "name": "finishTests",
+   "sites": 1293,
+   "files": 1293
+  },
+  {
+   "name": "write",
+   "sites": 1261,
+   "files": 75
+  },
+  {
+   "name": "bigInteger",
+   "sites": 1203,
+   "files": 30
+  },
+  {
+   "name": "bin32",
+   "sites": 1036,
+   "files": 8
+  },
+  {
+   "name": "log2",
+   "sites": 1035,
+   "files": 7
+  },
+  {
+   "name": "isNegativeZero",
+   "sites": 1030,
+   "files": 2
+  },
+  {
+   "name": "literal",
+   "sites": 901,
+   "files": 28
+  },
+  {
+   "name": "bitLength",
+   "sites": 886,
+   "files": 10
+  },
+  {
+   "name": "integer",
+   "sites": 839,
+   "files": 82
+  },
+  {
+   "name": "bytes2BigInt",
+   "sites": 808,
+   "files": 1
+  },
+  {
+   "name": "width",
+   "sites": 712,
+   "files": 19
+  },
+  {
+   "name": "round",
+   "sites": 647,
+   "files": 38
+  },
+  {
+   "name": "split",
+   "sites": 601,
+   "files": 26
+  },
+  {
+   "name": "date",
+   "sites": 594,
+   "files": 1
+  },
+  {
+   "name": "sqrt",
+   "sites": 562,
+   "files": 104
+  },
+  {
+   "name": "isLetter",
+   "sites": 521,
+   "files": 2
+  },
+  {
+   "name": "setLocalTZ",
+   "sites": 444,
+   "files": 2
+  },
+  {
+   "name": "keys",
+   "sites": 438,
+   "files": 12
+  },
+  {
+   "name": "lowestSetBit",
+   "sites": 430,
+   "files": 7
+  },
+  {
+   "name": "setPos",
+   "sites": 405,
+   "files": 20
+  },
+  {
+   "name": "c_literal",
+   "sites": 394,
+   "files": 3
+  },
+  {
+   "name": "card",
+   "sites": 373,
+   "files": 5
+  },
+  {
+   "name": "quotRem",
+   "sites": 372,
+   "files": 1
+  },
+  {
+   "name": "values",
+   "sites": 369,
+   "files": 2
+  },
+  {
+   "name": "decr",
+   "sites": 353,
+   "files": 147
+  },
+  {
+   "name": "flt",
+   "sites": 352,
+   "files": 106
+  },
+  {
+   "name": "log10",
+   "sites": 310,
+   "files": 11
+  },
+  {
+   "name": "replace",
+   "sites": 274,
+   "files": 16
+  },
+  {
+   "name": "join",
+   "sites": 274,
+   "files": 8
+  },
+  {
+   "name": "duration",
+   "sites": 274,
+   "files": 2
+  },
+  {
+   "name": "upper",
+   "sites": 265,
+   "files": 46
+  },
+  {
+   "name": "trunc",
+   "sites": 261,
+   "files": 43
+  },
+  {
+   "name": "trim",
+   "sites": 255,
+   "files": 32
+  },
+  {
+   "name": "char",
+   "sites": 248,
+   "files": 19
+  },
+  {
+   "name": "prepare",
+   "sites": 237,
+   "files": 3
+  },
+  {
+   "name": "rational",
+   "sites": 235,
+   "files": 2
+  },
+  {
+   "name": "bitset",
+   "sites": 232,
+   "files": 4
+  },
+  {
+   "name": "rect",
+   "sites": 231,
+   "files": 16
+  },
+  {
+   "name": "lower",
+   "sites": 210,
+   "files": 41
+  },
+  {
+   "name": "fromUtf8",
+   "sites": 199,
+   "files": 2
+  },
+  {
+   "name": "rtrim",
+   "sites": 195,
+   "files": 2
+  },
+  {
+   "name": "ltrim",
+   "sites": 194,
+   "files": 1
+  },
+  {
+   "name": "execute",
+   "sites": 186,
+   "files": 5
+  },
+  {
+   "name": "bin16",
+   "sites": 186,
+   "files": 1
+  },
+  {
+   "name": "update",
+   "sites": 182,
+   "files": 1
+  },
+  {
+   "name": "create_name",
+   "sites": 178,
+   "files": 1
+  },
+  {
+   "name": "getc",
+   "sites": 175,
+   "files": 51
+  },
+  {
+   "name": "insert",
+   "sites": 168,
+   "files": 6
+  },
+  {
+   "name": "remove",
+   "sites": 168,
+   "files": 12
+  },
+  {
+   "name": "getValue",
+   "sites": 163,
+   "files": 1
+  },
+  {
+   "name": "getType",
+   "sites": 162,
+   "files": 2
+  },
+  {
+   "name": "fileType",
+   "sites": 137,
+   "files": 18
+  },
+  {
+   "name": "argv",
+   "sites": 135,
+   "files": 36
+  },
+  {
+   "name": "color",
+   "sites": 130,
+   "files": 19
+  },
+  {
+   "name": "ignore",
+   "sites": 129,
+   "files": 55
+  },
+  {
+   "name": "fromJson",
+   "sites": 124,
+   "files": 1
+  },
+  {
+   "name": "sort",
+   "sites": 120,
+   "files": 33
+  },
+  {
+   "name": "removeFile",
+   "sites": 118,
+   "files": 12
+  },
+  {
+   "name": "close",
+   "sites": 117,
+   "files": 30
+  },
+  {
+   "name": "readJson",
+   "sites": 116,
+   "files": 1
+  },
+  {
+   "name": "toJson",
+   "sites": 114,
+   "files": 1
+  },
+  {
+   "name": "leb128ToInt",
+   "sites": 112,
+   "files": 1
+  },
+  {
+   "name": "leb128",
+   "sites": 112,
+   "files": 1
+  },
+  {
+   "name": "open",
+   "sites": 111,
+   "files": 30
+  },
+  {
+   "name": "category",
+   "sites": 100,
+   "files": 2
+  },
+  {
+   "name": "createPixmap",
+   "sites": 99,
+   "files": 8
+  },
+  {
+   "name": "sin",
+   "sites": 94,
+   "files": 32
+  },
+  {
+   "name": "startsWith",
+   "sites": 94,
+   "files": 13
+  },
+  {
+   "name": "cos",
+   "sites": 93,
+   "files": 31
+  },
+  {
+   "name": "gets",
+   "sites": 91,
+   "files": 15
+  },
+  {
+   "name": "clear",
+   "sites": 90,
+   "files": 30
+  },
+  {
+   "name": "column",
+   "sites": 89,
+   "files": 4
+  },
+  {
+   "name": "isNull",
+   "sites": 86,
+   "files": 1
+  },
+  {
+   "name": "chr",
+   "sites": 84,
+   "files": 42
+  },
+  {
+   "name": "jsonValue",
+   "sites": 84,
+   "files": 1
+  },
+  {
+   "name": "big",
+   "sites": 80,
+   "files": 1
+  },
+  {
+   "name": "min",
+   "sites": 78,
+   "files": 38
+  },
+  {
+   "name": "readln",
+   "sites": 78,
+   "files": 21
+  },
+  {
+   "name": "toTimeStamp",
+   "sites": 76,
+   "files": 1
+  },
+  {
+   "name": "getBinary",
+   "sites": 76,
+   "files": 2
+  },
+  {
+   "name": "maxIdx",
+   "sites": 75,
+   "files": 5
+  },
+  {
+   "name": "flush",
+   "sites": 74,
+   "files": 22
+  },
+  {
+   "name": "max",
+   "sites": 72,
+   "files": 36
+  },
+  {
+   "name": "minIdx",
+   "sites": 72,
+   "files": 4
+  },
+  {
+   "name": "diagnosticLine",
+   "sites": 71,
+   "files": 1
+  },
+  {
+   "name": "uLeb128ToInt",
+   "sites": 70,
+   "files": 1
+  },
+  {
+   "name": "uLeb128",
+   "sites": 70,
+   "files": 1
+  },
+  {
+   "name": "incl",
+   "sites": 69,
+   "files": 12
+  },
+  {
+   "name": "seek",
+   "sites": 69,
+   "files": 4
+  },
+  {
+   "name": "strDate",
+   "sites": 67,
+   "files": 1
+  },
+  {
+   "name": "setPosXY",
+   "sites": 66,
+   "files": 10
+  },
+  {
+   "name": "point",
+   "sites": 65,
+   "files": 10
+  },
+  {
+   "name": "put",
+   "sites": 65,
+   "files": 14
+  },
+  {
+   "name": "float2MbfBits",
+   "sites": 63,
+   "files": 2
+  },
+  {
+   "name": "line",
+   "sites": 62,
+   "files": 9
+  },
+  {
+   "name": "fetch",
+   "sites": 61,
+   "files": 3
+  },
+  {
+   "name": "round10",
+   "sites": 57,
+   "files": 24
+  },
+  {
+   "name": "toUtf8",
+   "sites": 56,
+   "files": 3
+  }
+ ],
+ "per_corpus": {
+  "algorithms": {
+   "keywords": [
+    [
+     "is",
+     22738
+    ],
+    [
+     "var",
+     16092
+    ],
+    [
+     "end",
+     15436
+    ],
+    [
+     "func",
+     14151
+    ],
+    [
+     "if",
+     10218
+    ],
+    [
+     "in",
+     7898
+    ],
+    [
+     "for",
+     7540
+    ],
+    [
+     "const",
+     6651
+    ],
+    [
+     "times",
+     6258
+    ],
+    [
+     "array",
+     6063
+    ],
+    [
+     "then",
+     5817
+    ],
+    [
+     "begin",
+     5123
+    ],
+    [
+     "do",
+     4902
+    ],
+    [
+     "result",
+     4018
+    ],
+    [
+     "include",
+     3806
+    ],
+    [
+     "local",
+     3634
+    ],
+    [
+     "to",
+     3581
+    ],
+    [
+     "and",
+     2572
+    ],
+    [
+     "while",
+     2264
+    ],
+    [
+     "proc",
+     1800
+    ],
+    [
+     "else",
+     1448
+    ],
+    [
+     "not",
+     1195
+    ],
+    [
+     "inout",
+     839
+    ],
+    [
+     "mod",
+     781
+    ],
+    [
+     "or",
+     718
+    ],
+    [
+     "elsif",
+     708
+    ],
+    [
+     "return",
+     574
+    ],
+    [
+     "div",
+     542
+    ],
+    [
+     "type",
+     511
+    ],
+    [
+     "struct",
+     432
+    ],
+    [
+     "raise",
+     353
+    ],
+    [
+     "new",
+     216
+    ],
+    [
+     "when",
+     201
+    ],
+    [
+     "downto",
+     112
+    ],
+    [
+     "block",
+     92
+    ],
+    [
+     "hash",
+     83
+    ],
+    [
+     "case",
+     80
+    ],
+    [
+     "rem",
+     50
+    ],
+    [
+     "exception",
+     46
+    ],
+    [
+     "catch",
+     46
+    ],
+    [
+     "of",
+     40
+    ],
+    [
+     "otherwise",
+     23
+    ],
+    [
+     "mult",
+     18
+    ],
+    [
+     "out",
+     18
+    ],
+    [
+     "forward",
+     17
+    ],
+    [
+     "mdiv",
+     14
+    ],
+    [
+     "noop",
+     8
+    ],
+    [
+     "until",
+     6
+    ],
+    [
+     "repeat",
+     5
+    ],
+    [
+     "sci",
+     5
+    ],
+    [
+     "key",
+     1
+    ]
+   ],
+   "operators": [
+    [
+     ":",
+     31661
+    ],
+    [
+     ".",
+     23828
+    ],
+    [
+     ":=",
+     18577
+    ],
+    [
+     "=",
+     9854
+    ],
+    [
+     "-",
+     7429
+    ],
+    [
+     "+",
+     4867
+    ],
+    [
+     "*",
+     2979
+    ],
+    [
+     "&:=",
+     2095
+    ],
+    [
+     "<",
+     1986
+    ],
+    [
+     "&",
+     1662
+    ],
+    [
+     ">",
+     1439
+    ],
+    [
+     "<>",
+     1298
+    ],
+    [
+     "+:=",
+     1079
+    ],
+    [
+     "<=",
+     1054
+    ],
+    [
+     "/",
+     985
+    ],
+    [
+     ">=",
+     684
+    ],
+    [
+     "..",
+     462
+    ],
+    [
+     "**",
+     275
+    ],
+    [
+     "@:=",
+     185
+    ],
+    [
+     "-:=",
+     153
+    ],
+    [
+     ">>",
+     83
+    ],
+    [
+     "*:=",
+     81
+    ],
+    [
+     "<<",
+     78
+    ],
+    [
+     "/:=",
+     54
+    ],
+    [
+     "><",
+     32
+    ],
+    [
+     "<&",
+     27
+    ],
+    [
+     "|",
+     6
+    ],
+    [
+     "?",
+     2
+    ],
+    [
+     "~",
+     1
+    ]
+   ],
+   "includes": [
+    [
+     "seed7_05.s7i",
+     1298
+    ],
+    [
+     "test.s7i",
+     1293
+    ],
+    [
+     "array.s7i",
+     540
+    ],
+    [
+     "float.s7i",
+     364
+    ],
+    [
+     "math.s7i",
+     209
+    ],
+    [
+     "bin64.s7i",
+     32
+    ],
+    [
+     "bigint.s7i",
+     25
+    ],
+    [
+     "complex.s7i",
+     9
+    ],
+    [
+     "msgdigest.s7i",
+     6
+    ],
+    [
+     "osfiles.s7i",
+     6
+    ],
+    [
+     "hash.s7i",
+     4
+    ],
+    [
+     "bin32.s7i",
+     3
+    ],
+    [
+     "hashsetof.s7i",
+     3
+    ],
+    [
+     "gethttp.s7i",
+     2
+    ],
+    [
+     "gethttps.s7i",
+     2
+    ],
+    [
+     "des.s7i",
+     1
+    ],
+    [
+     "socket.s7i",
+     1
+    ],
+    [
+     "listener.s7i",
+     1
+    ],
+    [
+     "progs.s7i",
+     1
+    ],
+    [
+     "getf.s7i",
+     1
+    ],
+    [
+     "cow.s7i",
+     1
+    ],
+    [
+     "bitset.s7i",
+     1
+    ],
+    [
+     "bigrat.s7i",
+     1
+    ],
+    [
+     "rational.s7i",
+     1
+    ],
+    [
+     "time.s7i",
+     1
+    ]
+   ]
+  },
+  "official": {
+   "keywords": [
+    [
+     "or",
+     135072
+    ],
+    [
+     "not",
+     50769
+    ],
+    [
+     "if",
+     32709
+    ],
+    [
+     "end",
+     21556
+    ],
+    [
+     "then",
+     16784
+    ],
+    [
+     "is",
+     12139
+    ],
+    [
+     "mod",
+     8121
+    ],
+    [
+     "var",
+     7449
+    ],
+    [
+     "func",
+     7086
+    ],
+    [
+     "and",
+     6464
+    ],
+    [
+     "in",
+     4941
+    ],
+    [
+     "const",
+     4736
+    ],
+    [
+     "mdiv",
+     3504
+    ],
+    [
+     "div",
+     3489
+    ],
+    [
+     "rem",
+     3044
+    ],
+    [
+     "when",
+     3019
+    ],
+    [
+     "begin",
+     2880
+    ],
+    [
+     "for",
+     2389
+    ],
+    [
+     "mult",
+     2377
+    ],
+    [
+     "else",
+     2316
+    ],
+    [
+     "proc",
+     1870
+    ],
+    [
+     "local",
+     1766
+    ],
+    [
+     "case",
+     1590
+    ],
+    [
+     "do",
+     1559
+    ],
+    [
+     "sci",
+     1327
+    ],
+    [
+     "times",
+     1127
+    ],
+    [
+     "array",
+     1104
+    ],
+    [
+     "elsif",
+     1076
+    ],
+    [
+     "result",
+     1060
+    ],
+    [
+     "inout",
+     1010
+    ],
+    [
+     "of",
+     971
+    ],
+    [
+     "block",
+     856
+    ],
+    [
+     "to",
+     823
+    ],
+    [
+     "while",
+     730
+    ],
+    [
+     "include",
+     723
+    ],
+    [
+     "type",
+     609
+    ],
+    [
+     "catch",
+     547
+    ],
+    [
+     "exception",
+     428
+    ],
+    [
+     "until",
+     406
+    ],
+    [
+     "otherwise",
+     387
+    ],
+    [
+     "repeat",
+     304
+    ],
+    [
+     "lpad",
+     293
+    ],
+    [
+     "hash",
+     232
+    ],
+    [
+     "return",
+     202
+    ],
+    [
+     "rpad",
+     182
+    ],
+    [
+     "set",
+     176
+    ],
+    [
+     "struct",
+     168
+    ],
+    [
+     "new",
+     106
+    ],
+    [
+     "downto",
+     100
+    ],
+    [
+     "enum",
+     70
+    ],
+    [
+     "noop",
+     68
+    ],
+    [
+     "key",
+     66
+    ],
+    [
+     "ref",
+     55
+    ],
+    [
+     "raise",
+     23
+    ],
+    [
+     "forward",
+     21
+    ],
+    [
+     "assert",
+     12
+    ],
+    [
+     "val",
+     7
+    ]
+   ],
+   "operators": [
+    [
+     "-",
+     114879
+    ],
+    [
+     "<>",
+     90359
+    ],
+    [
+     ".",
+     61299
+    ],
+    [
+     ":=",
+     46278
+    ],
+    [
+     "&:=",
+     21254
+    ],
+    [
+     ":",
+     20502
+    ],
+    [
+     "=",
+     18199
+    ],
+    [
+     "**",
+     11852
+    ],
+    [
+     "*",
+     11016
+    ],
+    [
+     "..",
+     9331
+    ],
+    [
+     "&",
+     7820
+    ],
+    [
+     "+",
+     7774
+    ],
+    [
+     "@:=",
+     5285
+    ],
+    [
+     "<&",
+     4615
+    ],
+    [
+     "<<",
+     3333
+    ],
+    [
+     "*:=",
+     2875
+    ],
+    [
+     "-:=",
+     2600
+    ],
+    [
+     "!",
+     2426
+    ],
+    [
+     "\\",
+     2328
+    ],
+    [
+     ">=",
+     2321
+    ],
+    [
+     ">",
+     2254
+    ],
+    [
+     "<",
+     2201
+    ],
+    [
+     "<=",
+     2176
+    ],
+    [
+     "+:=",
+     1980
+    ],
+    [
+     ">>",
+     1527
+    ],
+    [
+     "/",
+     1230
+    ],
+    [
+     "?",
+     1116
+    ],
+    [
+     "|",
+     869
+    ],
+    [
+     "|:=",
+     857
+    ],
+    [
+     "><",
+     799
+    ],
+    [
+     "><:=",
+     796
+    ],
+    [
+     "<<:=",
+     772
+    ],
+    [
+     ">>:=",
+     277
+    ],
+    [
+     "/:=",
+     134
+    ],
+    [
+     "->",
+     17
+    ],
+    [
+     "::=",
+     1
+    ],
+    [
+     "<->",
+     1
+    ],
+    [
+     "<-",
+     1
+    ],
+    [
+     "\\>",
+     1
+    ]
+   ],
+   "includes": [
+    [
+     "seed7_05.s7i",
+     129
+    ],
+    [
+     "stdio.s7i",
+     55
+    ],
+    [
+     "keybd.s7i",
+     47
+    ],
+    [
+     "float.s7i",
+     37
+    ],
+    [
+     "draw.s7i",
+     30
+    ],
+    [
+     "time.s7i",
+     30
+    ],
+    [
+     "duration.s7i",
+     27
+    ],
+    [
+     "console.s7i",
+     24
+    ],
+    [
+     "osfiles.s7i",
+     23
+    ],
+    [
+     "bigint.s7i",
+     14
+    ],
+    [
+     "window.s7i",
+     13
+    ],
+    [
+     "pixmap_file.s7i",
+     12
+    ],
+    [
+     "math.s7i",
+     11
+    ],
+    [
+     "dialog.s7i",
+     11
+    ],
+    [
+     "editline.s7i",
+     9
+    ],
+    [
+     "getf.s7i",
+     9
+    ],
+    [
+     "bytedata.s7i",
+     8
+    ],
+    [
+     "bin64.s7i",
+     7
+    ],
+    [
+     "pic32.s7i",
+     7
+    ],
+    [
+     "bstring.s7i",
+     7
+    ],
+    [
+     "strifile.s7i",
+     7
+    ],
+    [
+     "stdfont9.s7i",
+     7
+    ],
+    [
+     "utf8.s7i",
+     6
+    ],
+    [
+     "bigrat.s7i",
+     6
+    ],
+    [
+     "line.s7i",
+     5
+    ],
+    [
+     "chartype.s7i",
+     5
+    ],
+    [
+     "bin32.s7i",
+     5
+    ],
+    [
+     "complex.s7i",
+     5
+    ],
+    [
+     "socket.s7i",
+     5
+    ],
+    [
+     "text.s7i",
+     5
+    ],
+    [
+     "echo.s7i",
+     4
+    ],
+    [
+     "scanstri.s7i",
+     4
+    ],
+    [
+     "progs.s7i",
+     4
+    ],
+    [
+     "unicode.s7i",
+     4
+    ],
+    [
+     "rational.s7i",
+     4
+    ],
+    [
+     "scanfile.s7i",
+     3
+    ],
+    [
+     "graph_file.s7i",
+     3
+    ],
+    [
+     "keydescr.s7i",
+     3
+    ],
+    [
+     "process.s7i",
+     3
+    ],
+    [
+     "shell.s7i",
+     3
+    ],
+    [
+     "cc_conf.s7i",
+     3
+    ],
+    [
+     "sql_base.s7i",
+     3
+    ],
+    [
+     "bigfile.s7i",
+     3
+    ],
+    [
+     "listener.s7i",
+     3
+    ],
+    [
+     "vecfont10.s7i",
+     3
+    ],
+    [
+     "cronos27.s7i",
+     3
+    ],
+    [
+     "pic_util.s7i",
+     3
+    ],
+    [
+     "wrinum.s7i",
+     3
+    ],
+    [
+     "tee.s7i",
+     2
+    ],
+    [
+     "wildcard.s7i",
+     2
+    ],
+    [
+     "cards.s7i",
+     2
+    ],
+    [
+     "image.s7i",
+     2
+    ],
+    [
+     "cgidialog.s7i",
+     2
+    ],
+    [
+     "browser.s7i",
+     2
+    ],
+    [
+     "bmp.s7i",
+     2
+    ],
+    [
+     "stdfont12.s7i",
+     2
+    ],
+    [
+     "stdfont24.s7i",
+     2
+    ],
+    [
+     "reverse.s7i",
+     1
+    ],
+    [
+     "upper.s7i",
+     1
+    ],
+    [
+     "lower.s7i",
+     1
+    ],
+    [
+     "more.s7i",
+     1
+    ],
+    [
+     "logfile.s7i",
+     1
+    ],
+    [
+     "font8x8.s7i",
+     1
+    ],
+    [
+     "bin16.s7i",
+     1
+    ],
+    [
+     "bitdata.s7i",
+     1
+    ],
+    [
+     "db_prop.s7i",
+     1
+    ],
+    [
+     "iobuffer.s7i",
+     1
+    ],
+    [
+     "html_ent.s7i",
+     1
+    ],
+    [
+     "graph.s7i",
+     1
+    ],
+    [
+     "leb128.s7i",
+     1
+    ],
+    [
+     "scanjson.s7i",
+     1
+    ],
+    [
+     "json.s7i",
+     1
+    ],
+    [
+     "json_serde.s7i",
+     1
+    ],
+    [
+     "scantoml.s7i",
+     1
+    ],
+    [
+     "propertyfile.s7i",
+     1
+    ],
+    [
+     "httpserv.s7i",
+     1
+    ],
+    [
+     "x509cert.s7i",
+     1
+    ],
+    [
+     "http_srv_resp.s7i",
+     1
+    ],
+    [
+     "dir.s7i",
+     1
+    ],
+    [
+     "field.s7i",
+     1
+    ],
+    [
+     "dna_base.s7i",
+     1
+    ],
+    [
+     "white.dna",
+     1
+    ],
+    [
+     "violet.dna",
+     1
+    ],
+    [
+     "indigo.dna",
+     1
+    ],
+    [
+     "blue.dna",
+     1
+    ],
+    [
+     "green.dna",
+     1
+    ],
+    [
+     "orange.dna",
+     1
+    ],
+    [
+     "red.dna",
+     1
+    ],
+    [
+     "tan.dna",
+     1
+    ],
+    [
+     "qwtry",
+     1
+    ],
+    [
+     "\\\\a",
+     1
+    ],
+    [
+     "fileutil.s7i",
+     1
+    ],
+    [
+     "ftp.s7i",
+     1
+    ],
+    [
+     "ftpserv.s7i",
+     1
+    ],
+    [
+     "enable_io.s7i",
+     1
+    ],
+    [
+     "gtkserver.s7i",
+     1
+    ],
+    [
+     "cgi.s7i",
+     1
+    ],
+    [
+     "mahjng32.s7i",
+     1
+    ],
+    [
+     "make.s7i",
+     1
+    ],
+    [
+     "stdfont8.s7i",
+     1
+    ],
+    [
+     "unionfnd.s7i",
+     1
+    ],
+    [
+     "stars.s7i",
+     1
+    ],
+    [
+     "imagefile.s7i",
+     1
+    ],
+    [
+     "magic.s7i",
+     1
+    ],
+    [
+     "vector3d.s7i",
+     1
+    ],
+    [
+     "inifile.s7i",
+     1
+    ],
+    [
+     "comp/config.s7i",
+     1
+    ],
+    [
+     "comp/type.s7i",
+     1
+    ],
+    [
+     "comp/expr.s7i",
+     1
+    ],
+    [
+     "comp/debug.s7i",
+     1
+    ],
+    [
+     "comp/literal.s7i",
+     1
+    ],
+    [
+     "comp/destr.s7i",
+     1
+    ],
+    [
+     "comp/create.s7i",
+     1
+    ],
+    [
+     "comp/copy.s7i",
+     1
+    ],
+    [
+     "comp/expr_utl.s7i",
+     1
+    ],
+    [
+     "comp/stat.s7i",
+     1
+    ],
+    [
+     "comp/error.s7i",
+     1
+    ],
+    [
+     "comp/borrow.s7i",
+     1
+    ],
+    [
+     "comp/inline.s7i",
+     1
+    ],
+    [
+     "comp/const.s7i",
+     1
+    ],
+    [
+     "comp/intrange.s7i",
+     1
+    ],
+    [
+     "comp/library.s7i",
+     1
+    ],
+    [
+     "comp/action.s7i",
+     1
+    ],
+    [
+     "sokoban1.s7i",
+     1
+    ],
+    [
+     "pic16.s7i",
+     1
+    ],
+    [
+     "color.s7i",
+     1
+    ],
+    [
+     "tar_cmds.s7i",
+     1
+    ],
+    [
+     "stdfont10.s7i",
+     1
+    ],
+    [
+     "stdfont14.s7i",
+     1
+    ],
+    [
+     "stdfont16.s7i",
+     1
+    ],
+    [
+     "stdfont18.s7i",
+     1
+    ],
+    [
+     "stdfont20.s7i",
+     1
+    ],
+    [
+     "vecfont18.s7i",
+     1
+    ],
+    [
+     "cronos16.s7i",
+     1
+    ],
+    [
+     "charsets.s7i",
+     1
+    ]
+   ]
+  }
+ },
+ "library_names_used": 644,
+ "user_calls": [
+  {
+   "name": "intExpr",
+   "sites": 78264
+  },
+  {
+   "name": "raisesIndexError",
+   "sites": 25233
+  },
+  {
+   "name": "striExpr",
+   "sites": 23594
+  },
+  {
+   "name": "bigintExpr",
+   "sites": 11041
+  },
+  {
+   "name": "floatExpr",
+   "sites": 10041
+  },
+  {
+   "name": "raisesOverflowError",
+   "sites": 6684
+  },
+  {
+   "name": "raisesRangeError",
+   "sites": 2853
+  },
+  {
+   "name": "raisesNumericError",
+   "sites": 2846
+  },
+  {
+   "name": "arrExpr",
+   "sites": 2613
+  },
+  {
+   "name": "substrFunction",
+   "sites": 2352
+  },
+  {
+   "name": "substrFixLen",
+   "sites": 2352
+  },
+  {
+   "name": "insert",
+   "sites": 2155
+  },
+  {
+   "name": "rangeFunction",
+   "sites": 2066
+  },
+  {
+   "name": "charExpr",
+   "sites": 1623
+  },
+  {
+   "name": "relationTest",
+   "sites": 1444
+  },
+  {
+   "name": "bin64Expr",
+   "sites": 1389
+  },
+  {
+   "name": "enumExpr",
+   "sites": 772
+  },
+  {
+   "name": "checkSubarr",
+   "sites": 769
+  },
+  {
+   "name": "checkError1",
+   "sites": 739
+  },
+  {
+   "name": "compareTest",
+   "sites": 720
+  },
+  {
+   "name": "chkPutBitsLsb",
+   "sites": 652
+  },
+  {
+   "name": "chkPutBitsMsb",
+   "sites": 652
+  },
+  {
+   "name": "near",
+   "sites": 645
+  },
+  {
+   "name": "get_symbol",
+   "sites": 644
+  },
+  {
+   "name": "chkPeekBitsLsb",
+   "sites": 631
+  },
+  {
+   "name": "chkPeekBitsMsb",
+   "sites": 631
+  },
+  {
+   "name": "chkGetBitsLsb",
+   "sites": 620
+  },
+  {
+   "name": "chkGetBitsMsb",
+   "sites": 620
+  },
+  {
+   "name": "chkEofLsb",
+   "sites": 612
+  },
+  {
+   "name": "chkEofMsb",
+   "sites": 612
+  },
+  {
+   "name": "getTomlSymbolRaisesRangeError",
+   "sites": 585
+  },
+  {
+   "name": "getTomlSymbolOkay",
+   "sites": 570
+  },
+  {
+   "name": "boolExpr",
+   "sites": 513
+  },
+  {
+   "name": "chkLShift",
+   "sites": 356
+  },
+  {
+   "name": "chkRShift",
+   "sites": 336
+  },
+  {
+   "name": "chkNegate",
+   "sites": 327
+  },
+  {
+   "name": "testIncr",
+   "sites": 327
+  },
+  {
+   "name": "testDecr",
+   "sites": 327
+  },
+  {
+   "name": "checkRange",
+   "sites": 321
+  },
+  {
+   "name": "expect",
+   "sites": 274
+  }
+ ],
+ "undeclared_calls": [
+  {
+   "name": "conv",
+   "sites": 166,
+   "files": 8,
+   "example": "castle.sd7"
+  },
+  {
+   "name": "ceilDiv",
+   "sites": 114,
+   "files": 1,
+   "example": "chkint.sd7"
+  },
+  {
+   "name": "parse",
+   "sites": 38,
+   "files": 5,
+   "example": "castle.sd7"
+  },
+  {
+   "name": "range",
+   "sites": 12,
+   "files": 9,
+   "example": "bit_manipulation/binary_and_operator.sd7"
+  },
+  {
+   "name": "dna",
+   "sites": 8,
+   "files": 1,
+   "example": "dnafight.sd7"
+  },
+  {
+   "name": "cowWithoutComments",
+   "sites": 1,
+   "files": 1,
+   "example": "interpreters/cow/cow.sd7"
+  },
+  {
+   "name": "cowTokens",
+   "sites": 1,
+   "files": 1,
+   "example": "interpreters/cow/cow.sd7"
+  },
+  {
+   "name": "cowIsBlank",
+   "sites": 1,
+   "files": 1,
+   "example": "interpreters/cow/cow.sd7"
+  }
+ ],
+ "largest_files": [
+  {
+   "corpus": "official",
+   "id": "chkint.sd7",
+   "lines": 41933,
+   "code_lines": 40197,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkarr.sd7",
+   "lines": 33147,
+   "code_lines": 32287,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkbig.sd7",
+   "lines": 29025,
+   "code_lines": 28283,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkstr.sd7",
+   "lines": 26999,
+   "code_lines": 24392,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkflt.sd7",
+   "lines": 20619,
+   "code_lines": 19656,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkidx.sd7",
+   "lines": 19566,
+   "code_lines": 18724,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkset.sd7",
+   "lines": 12977,
+   "code_lines": 12334,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "bas7.sd7",
+   "lines": 11458,
+   "code_lines": 10740,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkprc.sd7",
+   "lines": 10179,
+   "code_lines": 9771,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "s7c.sd7",
+   "lines": 9162,
+   "code_lines": 8161,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkovf.sd7",
+   "lines": 8262,
+   "code_lines": 7934,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkdb.sd7",
+   "lines": 7454,
+   "code_lines": 6725,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkbitdata.sd7",
+   "lines": 6623,
+   "code_lines": 6487,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkbin.sd7",
+   "lines": 6468,
+   "code_lines": 6240,
+   "has_include": true
+  },
+  {
+   "corpus": "official",
+   "id": "chkerr.sd7",
+   "lines": 4719,
+   "code_lines": 4186,
+   "has_include": true
+  }
+ ]
+}
