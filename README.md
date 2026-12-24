@@ -50,20 +50,20 @@ Verification status at the time of writing (see `reports/`):
   compile and run (including a byte-identical quine and the COW
   interpreter). The corpus itself is not shipped in this repository; clone
   it separately (see "Test corpora" below) to reproduce.
-- **Official Seed7 `prg` examples:** 59–70 of 129 examples pass in the
-  headless corpus runner depending on host load (70 in the latest local
-  run; a three-host sharded run scored 59 with 9 compile_timeouts —
-  the eight large `chk*` compiles flip between pass and
-  compile-timeout depending on machine load). 26 of the 28 `chk*`
+- **Official Seed7 `prg` examples:** 59–83 of 129 examples pass in the
+  headless corpus runner depending on host load (83 in the latest
+  `--no-cache` local run with 0 compile_timeouts; a three-host sharded
+  run scored 59 with 9 compile_timeouts — the large `chk*` compiles
+  flip between pass and compile-timeout depending on machine load). 26 of the 28 `chk*`
   self-test suites pass in the runner (exit 0), including `chkjson`,
   `chkdecl`, `chkhsh`, `chkbst` and `chkbig` with 0 diagnostics, and
   `chkerr` whose Rust `parseStri` diagnostics engine covers all error
   groups; a few still print diagnostics for known approximations
   (native signed 32-bit `char` storage).
   Remaining gaps: `chk_all` (needs the reference `s7` interpreter),
-  `chkint` compile time at the 180 s runner limit, `chkbig`'s ~47 s
-  runtime vs the 45 s runner limit, GUI programs (headless `screen`),
-  and the self-hosting `s7c`; see `reports/REMAINING_WORK.md`.
+  `chkbig`'s ~47 s runtime vs the 45 s runner limit, interactive GUI
+  programs that loop headlessly, and the self-hosting `s7c`;
+  see `reports/REMAINING_WORK.md`.
 - GUI/window, database-engine, and interactive programs cannot meaningfully
   run in a headless CI/container environment and are stubbed or excluded.
 

@@ -3,17 +3,19 @@
 Current verified state (2026-12-24, latest official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **70 passed** (latest local run),
-  4 compile errors, 1 compile timeout, 40 runtime errors,
-  14 timeouts (of 129). Earlier runs scored 69 (final35/final37),
+- Official `references/seed7/prg`: **83 passed** (latest `--no-cache`
+  local run), 3 compile errors, 0 compile timeouts, 22 runtime errors,
+  21 timeouts (of 129). Earlier runs scored 77, 70, 69 (final35/final37),
   63 under load (final36, 8 compile timeouts) and 59 in a three-host
   sharded Docker run (9 compile timeouts) — pass/compile-timeout for
   the large `chk*` suites and near-limit runtimes (`chkbig` ~47 s,
   `fannkuch`, `calc7`) are load-dependent.
 - `chk*` suites: 26/28 pass in the latest runner run. Remaining:
-  `chkint` (compile time at the 180 s limit), `chk_all` (needs
-  reference `s7`). `chkbig` passed in the latest run (43 s runtime;
-  ~47 s standalone, just over the 45 s limit under load). `chkerr`
+  `chkbig` (runtime timeout under load; ~47 s standalone vs the 45 s
+  limit) and `chk_all` (needs reference `s7`). `chkint` now compiles
+  within the limit (statement chunking + parallel frontend; ~100 s
+  standalone) and exits 0, with one `ord(char)` diagnostic group
+  mismatching from the 32-bit `char` sentinel limitation. `chkerr`
   passes with its Rust `parseStri` diagnostics engine now covering
   all groups (scanner, include, declarations, literals,
   expected-errors, declaration, syntax, semantic and Unicode;
