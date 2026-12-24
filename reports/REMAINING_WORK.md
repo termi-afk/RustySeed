@@ -3,10 +3,12 @@
 Current verified state (2026-12-24, final35 official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **69 passed**, 4 compile errors, 1 compile
-  timeout, 43 runtime errors, 12 timeouts (of 129). A repeat run under load
-  (final36) scored 63 with 8 compile_timeouts among the large `chk*`
-  compiles — pass/compile-timeout for those suites is load-dependent.
+- Official `references/seed7/prg`: **69 passed** in the best run (final35),
+  4 compile errors, 1 compile timeout, 43 runtime errors, 12 timeouts
+  (of 129). Repeat runs under load scored 63 (final36, 8 compile_timeouts)
+  and 59 in a three-host sharded Docker run (9 compile_timeouts; currently
+  merged in `reports/official.json`) — pass/compile-timeout for the large
+  `chk*` suites is load-dependent.
 - `chk*` suites: 24/28 pass standalone. Remaining: `chkint` (compile time at
   the 180 s limit), `chkbig` (~47 s runtime vs the 45 s runner limit;
   passes standalone), `chkerr` (`parseStri` diagnostics), `chk_all` (needs

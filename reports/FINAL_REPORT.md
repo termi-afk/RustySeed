@@ -63,6 +63,13 @@ starve each other at `-j 4` when the host is loaded (wall 724 s), so those
 suites flip between pass and compile-timeout depending on machine load.
 Standalone, `chkbig` compiles in ~80 s and runs to completion with
 0 diagnostics in ~47 s (just over the runner's 45 s runtime limit).
+A subsequent three-host sharded run (local wslc + two SSH Docker hosts,
+round-robin thirds; `reports/official.json` currently holds that merged
+result) scored 59 passed / 4 compile_error / 9 compile_timeout /
+44 runtime_error / 13 timeout: wall-clock to completion dropped to
+382 s, but the shared production hosts' load pushed more large compiles
+over the 180 s limit. Treat 59–69 as the observed pass range depending
+on host load; final35's 69 remains the best single-run result.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
 `comp/config.s7i`). `mahjong`/`mirror`/`ms` now compile (they stop at
