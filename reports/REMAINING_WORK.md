@@ -1,10 +1,16 @@
 # Remaining work to reach full official Seed7 coverage
 
-Current verified state (2026-12-24):
+Current verified state (2026-12-24, final34 official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **50 passed**, 32 compile errors, 36 runtime errors, 11 timeouts.
-- Reference-runnable matching: 48/69. Remaining reference-runnable gaps: 20 `chk*` suites + `s7c`.
+- Official `references/seed7/prg`: **67 passed**, 7 compile errors, 1 compile
+  timeout, 42 runtime errors, 12 timeouts (of 129).
+- `chk*` suites: 22/28 pass. Remaining: `chkint` (compile time at the 180 s
+  limit), `chkarr`/`chkscan`/`chkbig` (runtime `RANGE_ERROR`, under
+  investigation), `chkerr` (`parseStri` diagnostics), `chk_all` (needs
+  reference `s7`). Compile errors left: `mahjong`/`mirror`/`ms` (codegen
+  lvalue strictness), `dnafight` (missing data file), `err`/`syntaxhl`
+  (intentionally invalid), `s7c` (missing `comp/config.s7i`).
 - All tests: frontend 35, backend 16, runtime 13, tools 61, negative 13/13, compare-reference 8/8.
 
 ## Work package A — Native signed 32-bit char/string semantics

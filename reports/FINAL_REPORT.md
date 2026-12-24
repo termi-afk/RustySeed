@@ -53,9 +53,16 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **61 passed, 22 compile_error,
-1 compile_timeout, 34 runtime_error, 11 timeout** (out of 129; 105+ parse successfully,
-22 still fail in the parser). `chkfil.sd7` now exits 0 with **0 diagnostics** (closed-file
+Result (`reports/official.json`, `reports/official.md`, final34 run 2026-12-24):
+**67 passed, 7 compile_error, 1 compile_timeout, 42 runtime_error, 12 timeout**
+(out of 129; wall 480.6 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`).
+The 7 compile errors are `dnafight` (missing `white.dna` data file), `err` and
+`syntaxhl` (intentionally invalid inputs), `mahjong`/`mirror`/`ms` (codegen
+lvalue strictness, being fixed), and `s7c` (missing `comp/config.s7i`).
+`chkint.sd7` alone hit the 180 s compile limit (180.0 s); `chkarr` (131 s),
+`chkidx` (127 s), `chkset` (104 s), `chkstr` (102 s), `chkflt` (96 s) and
+`chkdb` (95 s) compiles are close behind it, so pass/compile-timeout for these
+suites is load-dependent. `chkfil.sd7` now exits 0 with **0 diagnostics** (closed-file
 `FILE_ERROR` semantics for all file operations, `bufferChar` terminator storage with stream
 position after the terminator, Seed7 `filWordRead`/`filHasNext`/`eof` semantics, `open` mode
 and NUL/sentinel path validation, `CLIB_NULL_FILE` close raising `FILE_ERROR`, and
@@ -78,11 +85,20 @@ remain for some 32-bit char literal/c_literal cases that need full 32-bit string
 `chkovf.sd7` now passes (compiled with `--compile-timeout 180`): infix binomial `!`,
 lazy call-by-name overload dispatch, and 32-bit signed char sentinels (`char(-2147483648)`) let all
 overflow sections run; two diagnostics remain in the reduced-overflow `ord(char)` checks.
-Compared with the reference Seed7 interpreter under the same headless `/dev/null` stdin
-(69 exit 0, `reports/reference_official.json`), 45 reference-runnable examples match;
-the remaining reference-runnable gaps are 20 `chk*` full-library test suites and `s7c`.
-(48 reference-runnable examples match.) `fannkuch` and `prime` also pass here though the
-interpreter timed out on them. Two `chk*` suites now pass: `chkbool.sd7` (28 boolean test
+Further suites now pass in final34: `chkjson.sd7` (0 diagnostics; scanjson + json DOM +
+typed `parseJson`/`fromJson`/`toJson` ported, `symb` prefix operator, composite type
+arguments, `DECLARE_CHECK_PARSE_JSON` instantiation), `chkdecl.sd7` (0 diagnostics; nested
+closures), `chkhsh.sd7` (0 diagnostics; hash literals), `chkbst.sd7` (0 diagnostics;
+`is action "BST_APPEND"`, `Type parse` operator), `chkdb.sd7`, and `chkstr.sd7`
+(exit 0 with 5 diagnostic lines left, all in the 32-bit char/Unicode family).
+Still failing in final34: `chkarr.sd7` and `chkscan.sd7` (runtime `RANGE_ERROR`;
+both passed standalone earlier in the day and are under investigation),
+`chkbig.sd7` (runtime `RANGE_ERROR` after ~44 s), `chkerr.sd7`
+(`UNKNOWN_CONSTANT:EOF_ENCOUNTERED` — `parseStri` diagnostics not implemented),
+`chk_all.sd7` (`FILE_ERROR`; needs the reference `s7` interpreter), and
+`chkint.sd7` (compile timeout).
+`fannkuch` and `prime` also pass here though the reference interpreter timed out on them.
+Two `chk*` suites passed earlier in the day: `chkbool.sd7` (28 boolean test
 groups) and `chkexc.sd7` (exception ord/conv plus integer, bigint, float, string, array and
 file exception semantics, including read-only/write-only enforcement and `popen` pipes).
 
@@ -98,10 +114,11 @@ Reference comparison (`tools/compare_reference.py`) on deterministic official ex
 `printpi3`).
 
 Honest limitations for official examples (not hidden):
-* 24 `chk*.sd7` self-test suites exercise Seed7's full metaprogramming/library surface
-  (generic `func func` templates, nested `const func` declarations, `syntax` extensions,
-  interfaces, complete `bigint`/`bitset`/`scanfile`/`json`/`toml`/`time` libraries).
-  They need features beyond the dynamic core implemented here.
+* 22 of 28 `chk*.sd7` suites pass in final34. The remaining six are `chkint`
+  (compile time), `chkarr`/`chkscan`/`chkbig` (runtime `RANGE_ERROR`,
+  under investigation), `chkerr` (`parseStri` compiler diagnostics not
+  implemented) and `chk_all` (needs the reference `s7` interpreter to
+  self-host `s7c`).
 * ~30 graphical/game programs call `draw.s7i`/`window.s7i` (`screen`, `openWindow`,
   `PRIMITIVE_WINDOW`, `black`, ...) and cannot run headless; those platform libs are not
   implemented.

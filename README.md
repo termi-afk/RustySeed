@@ -50,16 +50,18 @@ Verification status at the time of writing (see `reports/`):
   compile and run (including a byte-identical quine and the COW
   interpreter). The corpus itself is not shipped in this repository; clone
   it separately (see "Test corpora" below) to reproduce.
-- **Official Seed7 `prg` examples:** 61 of 129 examples pass in the
-  headless corpus runner (the few `chk*` suites with very long compile
-  times can flip between pass and compile-timeout depending on machine
-  load and parallelism). Several `chk*` self-test suites (`chkbool`, `chkchr`, `chkenum`,
-  `chkexc`, `chkfil`, `chkhent`, `chkprc`, `chkscan`, `chkset`, `chktime`,
-  `chkovf`) run to completion; most report no failures, a few still print
-  diagnostics for known approximations (native signed 32-bit `char`
-  storage, complete calendar/time semantics). Generic `DECLARE_*` template
-  declarations, nested function declarations, scanner/bitstream libraries,
-  and the self-hosting `s7c` compiler are the main remaining gaps; see
+- **Official Seed7 `prg` examples:** 67 of 129 examples pass in the
+  headless corpus runner (final34 run, 2026-12-24: 67 pass, 7 compile_error,
+  1 compile_timeout, 42 runtime_error, 12 timeout; the few `chk*` suites
+  with very long compile times can flip between pass and compile-timeout
+  depending on machine load and parallelism). 22 of the 28 `chk*` self-test
+  suites pass (exit 0), including `chkjson`, `chkdecl`, `chkhsh` and
+  `chkbst` with 0 diagnostics; a few still print diagnostics for known
+  approximations (native signed 32-bit `char` storage). Remaining gaps:
+  `chkerr` (needs `parseStri` compiler diagnostics), `chk_all` (needs the
+  reference `s7` interpreter), `chkarr`/`chkscan`/`chkbig` runtime errors
+  under investigation, `chkint` compile time at the 180 s runner limit,
+  GUI programs (headless `screen`), and the self-hosting `s7c`; see
   `reports/REMAINING_WORK.md`.
 - GUI/window, database-engine, and interactive programs cannot meaningfully
   run in a headless CI/container environment and are stubbed or excluded.
