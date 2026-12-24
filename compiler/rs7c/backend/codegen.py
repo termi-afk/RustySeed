@@ -6,6 +6,7 @@ documented in docs/AST_SPEC.md); it never imports the frontend package.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import sys
 from typing import Any, Optional
@@ -132,7 +133,7 @@ class VarInfo:
 
 class FuncInfo:
     __slots__ = ("decl", "name", "is_proc", "is_operator", "operator", "index", "params",
-                 "ret_type", "first_pos")
+                 "ret_type", "first_pos", "captures")
 
     def __init__(self, decl: Any, index: int, first_pos: int):
         self.decl = decl
@@ -144,6 +145,7 @@ class FuncInfo:
         self.params = list(_g(decl, "params", []) or [])
         self.ret_type = _g(decl, "ret_type", None)
         self.first_pos = first_pos
+        self.captures = []
 
 
 class GlobalInfo:
@@ -240,17 +242,142 @@ class Codegen:
         col = int(_g(node, "col", _g(node, "column", 0)) or 0)
         raise CodegenError(message, path=self.path, line=line, column=col)
 
+    # ------------------------------------------------------------ closures
+    def _compute_captures(self, kept) -> None:
+        # For nested functions, find free variables that resolve to
+        # enclosing-function locals/params and turn them into synthetic
+        # inout parameters (renaming Name nodes in the nested decl).
+        def collect_names(node, acc):
+            if node is None or isinstance(node, (str, int, float, bool)):
+                return
+            if _cls(node) == "Name":
+                acc.add(_g(node, "name", ""))
+                return
+            if isinstance(node, (list, tuple)):
+                for x in node:
+                    collect_names(x, acc)
+                return
+            if dataclasses.is_dataclass(node) and not isinstance(node, type):
+                for f in dataclasses.fields(node):
+                    collect_names(getattr(node, f.name), acc)
+
+        def rename_names(node, mapping):
+            if node is None or isinstance(node, (str, int, float, bool)):
+                return
+            if _cls(node) == "Name":
+                nm = _g(node, "name", "")
+                if nm in mapping:
+                    node.name = mapping[nm]
+                return
+            if isinstance(node, list):
+                for x in node:
+                    rename_names(x, mapping)
+                return
+            if isinstance(node, tuple):
+                for x in node:
+                    rename_names(x, mapping)
+                return
+            if dataclasses.is_dataclass(node) and not isinstance(node, type):
+                for f in dataclasses.fields(node):
+                    rename_names(getattr(node, f.name), mapping)
+
+        def parent_vars(decl):
+            out = []
+            for prm in _g(decl, "params", []) or []:
+                nm = _g(prm, "name", "")
+                if nm:
+                    out.append((nm, _g(prm, "type")))
+            rn = _g(decl, "result_name", None)
+            if rn and rn != "__result":
+                out.append((rn, _g(decl, "result_type") or _g(decl, "ret_type")))
+            for loc in _g(decl, "locals", []) or []:
+                nm = _g(loc, "name", "")
+                if nm:
+                    out.append((nm, _g(loc, "type")))
+            for (synth, _orig, tref) in self._captures.get(id(decl), []):
+                out.append((synth, tref))
+            return out
+
+        # Process in _collect order: parents precede their nested decls in
+        # `kept` only if they appear earlier in items; use parent map chain.
+        pending = [fi for fi in kept if id(fi.decl) in self._nested_parent]
+        # Stable topological order: repeatedly process those whose parent
+        # captures are already computed (or parent is not nested).
+        progress = True
+        guard = 0
+        done = set()
+        while pending and guard < 1000:
+            guard += 1
+            nxt = []
+            moved = False
+            for fi in pending:
+                parent = self._nested_parent.get(id(fi.decl))
+                if parent is None or id(parent) not in self._nested_parent or id(parent) in done:
+                    decl = fi.decl
+                    own = set()
+                    for prm in _g(decl, "params", []) or []:
+                        if _g(prm, "name", ""):
+                            own.add(_g(prm, "name", ""))
+                    for loc in _g(decl, "locals", []) or []:
+                        if _g(loc, "name", ""):
+                            own.add(_g(loc, "name", ""))
+                    rn = _g(decl, "result_name", None)
+                    if rn:
+                        own.add(rn)
+                    nested_names = set()
+                    for nd in _g(decl, "nested", []) or []:
+                        if _g(nd, "name", ""):
+                            nested_names.add(_g(nd, "name", ""))
+                    used = set()
+                    collect_names(decl, used)
+                    caps = []
+                    if parent is not None:
+                        for (vname, vtref) in parent_vars(parent):
+                            if vname in used and vname not in own and vname not in nested_names:
+                                if vname not in self.global_by_name:
+                                    caps.append(("__cap_" + vname, vname, vtref))
+                    self._captures[id(decl)] = caps
+                    fi.captures = caps
+                    if caps:
+                        rename_names(decl, {orig: synth for (synth, orig, _t) in caps})
+                    done.add(id(decl))
+                    moved = True
+                else:
+                    nxt.append(fi)
+            pending = nxt
+            if not moved:
+                break
+
+    def _capture_arg_code(self, orig: str, synth: str) -> str:
+        vi = self.lookup(orig)
+        if vi is not None:
+            return f"{vi.cell}.clone()"
+        vi = self.lookup(synth)
+        if vi is not None:
+            return f"{vi.cell}.clone()"
+        suffix = "__cap_" + orig
+        for sc in reversed(self.scopes):
+            for nm, info in sc.items():
+                if nm == suffix or nm.endswith(suffix):
+                    return f"{info.cell}.clone()"
+        return "cell_empty()"
+
     # ------------------------------------------------------------ collection
     def _collect(self) -> None:
         items = list(_g(self.program, "items", []) or [])
         # Hoist nested declarations (from nested funcs and template
         # instantiations) to the top-level item pool.
-        def _expand(pool):
+        self._nested_parent = {}
+        self._captures = {}
+
+        def _expand(pool, parent=None):
             out = []
             for it in pool:
                 out.append(it)
+                if parent is not None:
+                    self._nested_parent[id(it)] = parent
                 for nd in _g(it, "nested", []) or []:
-                    out.extend(_expand([nd]))
+                    out.extend(_expand([nd], it))
             return out
 
         items = _expand(items)
@@ -317,6 +444,8 @@ class Codegen:
         kept = [fi for fi in merged_order if not _g(fi.decl, "forward", False)]
         for idx, fi in enumerate(kept):
             fi.index = idx
+        self._compute_captures(kept)
+        for fi in kept:
             self.funcs.append(fi)
             if fi.is_operator:
                 op = fi.operator or fi.name
@@ -663,6 +792,10 @@ class Codegen:
             return self._infer_field(expr)
         if cls == "ArrayLit":
             elems = list(_g(expr, "elements", []) or [])
+            flat = self._flatten_lit_elems(elems)
+            if flat and _cls(flat[0]) == "HashEntry":
+                return Ty("hash", key=self.infer_type(_g(flat[0], "key")),
+                          elem=self.infer_type(_g(flat[0], "value")))
             elem_ty = self.infer_type(elems[0]) if elems else Ty("unknown", "?")
             start = _g(expr, "start")
             idx_ty = INTEGER
@@ -1307,6 +1440,11 @@ class Codegen:
             return self._compile_slice(expr)
         if cls == "Field":
             return self._compile_field(expr)
+        if cls == "GroupExpr":
+            gelems = list(_g(expr, "elements", []) or [])
+            return self.compile_expr(gelems[0]) if gelems else "v_void()"
+        if cls == "HashEntry":
+            return "v_void()"
         if cls == "ArrayLit":
             return self._compile_array_lit(expr)
         if cls == "ArrayGen":
@@ -1583,8 +1721,28 @@ class Codegen:
         base_code = self.compile_expr(base)
         return f"field_get(&({base_code}), {names.rs_str(fname)})?"
 
+    def _flatten_lit_elems(self, elems):
+        out = []
+        for e in elems:
+            if _cls(e) == "GroupExpr":
+                out.extend(self._flatten_lit_elems(list(_g(e, "elements", []) or [])))
+            else:
+                out.append(e)
+        return out
+
     def _compile_array_lit(self, expr: Any) -> str:
-        elems = list(_g(expr, "elements", []) or [])
+        elems = self._flatten_lit_elems(list(_g(expr, "elements", []) or []))
+        if elems and _cls(elems[0]) == "HashEntry":
+            khint = self.elem_hint(self.infer_type(_g(elems[0], "key")))
+            vhint = self.elem_hint(self.infer_type(_g(elems[0], "value")))
+            lines = [f"let rs7_h: Cell = cell_new(make_hash({names.rs_str(khint)}, {names.rs_str(vhint)}));"]
+            for ent in elems:
+                if _cls(ent) == "HashEntry":
+                    kc = self.compile_expr(_g(ent, "key"))
+                    vc = self.compile_expr(_g(ent, "value"))
+                    lines.append(f"at_assign(&rs7_h, {kc}, {vc})?;")
+            lines.append("read(&rs7_h)")
+            return _block(lines)
         start = _g(expr, "start")
         start_code = "v_int(1)" if start is None else self.compile_expr(start)
         hint = ""
@@ -1815,6 +1973,8 @@ class Codegen:
                 code = self.compile_expr(arg) if arg is not None else "v_void()"
                 lines.append(f"let {vvar}: Value = {code};")
                 param_exprs.append(self._value_param_expr(mode, vvar))
+        for (synth, orig, _tref) in fi.captures:
+            param_exprs.append(self._capture_arg_code(orig, synth))
         fname = names.func_name(fi.name, fi.index)
         call_args = "vm, g" + (", " + ", ".join(param_exprs) if param_exprs else "")
         return f"{fname}({call_args})", lines
@@ -1906,6 +2066,8 @@ class Codegen:
                         out.append(f"cell_new({dcode})")
                     else:
                         out.append(f"cell_ro({dcode})")
+        for (synth, orig, _tref) in getattr(fi, "captures", []):
+            out.append(self._capture_arg_code(orig, synth))
         return out
 
     def _match_name(self, pty: Ty) -> str:
@@ -2115,6 +2277,10 @@ class Codegen:
                 pty = self.resolve_tr(ptr)
                 mode = self._mode_of(p)
                 param_infos.append(VarInfo(pname, aname, pty, mode, const=(mode == "in")))
+        for (synth, _orig, tref) in fi.captures:
+            aname = names.arg_name(synth)
+            sig_params.append(f"{aname}: Cell")
+            param_infos.append(VarInfo(synth, aname, self.resolve_tr(tref), "inout"))
         lines: list[str] = []
         for vi in param_infos:
             self.add_var(vi)

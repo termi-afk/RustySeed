@@ -8,7 +8,7 @@ from typing import Optional
 
 from .ast import (
     ArrayGen, ArrayLit, AssertStmt, AssignStmt, AtAssignStmt, Binary, BlockStmt, Call,
-    CaseStmt, ExprStmt, Field, ForStmt, FuncDecl, IfStmt, Index, Literal, Name,
+    CaseStmt, ExprStmt, Field, ForStmt, FuncDecl, GroupExpr, HashEntry, IfStmt, Index, Literal, Name,
     NoopStmt, Param, Program, RaiseStmt, RangeExpr, RepeatStmt, ReturnStmt, SetLit,
     Slice, Ternary, TypeDecl, TypeRef, Unary, VarDecl, WhileStmt,
 )
@@ -1257,6 +1257,15 @@ class Parser:
                     return Name(name=ty.raw, line=line, col=col)
                 self.advance()
                 e = self.parse_expr_assign()
+                if self.at_op(","):
+                    elems = [e]
+                    while self.at_op(","):
+                        self.advance()
+                        if self.at_op(")"):
+                            break
+                        elems.append(self.parse_expr_assign())
+                    self.expect_op(")")
+                    return GroupExpr(elements=elems, line=line, col=col)
                 self.expect_op(")")
                 return e
             if v == "[":
@@ -1287,6 +1296,11 @@ class Parser:
             self.advance()
             return ArrayLit(elements=self._paren_elems(), start=None, line=line, col=col)
         first = self.parse_expr()
+        if self.at_op(":"):
+            self.advance()
+            value = self.parse_expr()
+            self.expect_op("]")
+            return HashEntry(key=first, value=value, line=line, col=col)
         if self.at_id("default"):
             dt = self.advance()
             fallback = self.parse_expr()

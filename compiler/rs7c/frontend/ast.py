@@ -247,6 +247,17 @@ class ArrayLit(Expr):
 
 
 @dataclass
+class HashEntry(Expr):
+    key: "Expr"
+    value: "Expr"
+
+
+@dataclass
+class GroupExpr(Expr):
+    elements: "list[Expr]"
+
+
+@dataclass
 class ArrayGen(Expr):
     start: Expr
     stop: "Expr | None" = None
