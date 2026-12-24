@@ -4611,7 +4611,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             }
             let c = cell_arg(&args, 0)?;
             // clear(window, color) from draw.s7i: headless no-op.
-            if matches!(&*c.borrow(), Value::Struct(_)) {
+            if matches!(&*c.borrow(), Value::Struct(_) | Value::File(_)) {
                 return Ok(Value::Void);
             }
             let mut b = c.borrow_mut();
@@ -8192,6 +8192,8 @@ fn builtin_width(args: &[Arg]) -> RtResult<Value> {
     match val(args, 0)? {
         Value::Char(c) => Ok(Value::Int(char_width(c))),
         Value::Str(s) => Ok(Value::Int(s.chars().map(char_width).sum())),
+        // width(window) from window.s7i: headless nominal width.
+        Value::Struct(_) => Ok(Value::Int(800)),
         _ => Err(type_error()),
     }
 }
