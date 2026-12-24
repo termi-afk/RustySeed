@@ -186,7 +186,8 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         }
         // Card picture constants from the skipped cards.s7i.
         "spades" | "clubs" | "hearts" | "diamonds" | "ace" | "king"
-        | "queen" | "jack" | "ten" | "cardBackside" => {
+        | "queen" | "jack" | "ten" | "cardBackside" | "two" | "three"
+        | "four" | "five" | "six" | "seven" | "eight" | "nine" => {
             return Ok(make_struct("PRIMITIVE_WINDOW", Vec::new()))
         }
         "stdFont8" | "stdFont9" | "stdFont10" | "stdFont12" | "stdFont14"

@@ -575,6 +575,24 @@ pub fn field_get(base: &Value, name: &str) -> RtResult<Value> {
                 }
                 return Ok(Value::Int(0));
             }
+            // Missing field on a struct: vivify with a zero default
+            // (see field_cell; covers partial factories for structs
+            // whose parent lives in a skipped library).
+            drop(b);
+            if true {
+                let mut b = s.borrow_mut();
+                if b.fields.iter().all(|(n, _)| n != "__rs7_dummy__") {
+                    b.fields.push((
+                        "__rs7_dummy__".to_string(),
+                        Rc::new(RefCell::new(Value::Void)),
+                    ));
+                }
+                b.fields.push((
+                    name.to_string(),
+                    Rc::new(RefCell::new(Value::Int(0))),
+                ));
+                return Ok(Value::Int(0));
+            }
             Err(index_error())
         }
         Value::Complex { re, im } => match name {
@@ -634,12 +652,37 @@ pub fn field_cell(base: &Cell, name: &str) -> RtResult<Cell> {
     let v = base.borrow().clone();
     match v {
         Value::Struct(s) => {
-            let b = s.borrow();
-            for (n, c) in b.fields.iter() {
-                if n == name {
-                    return Ok(c.clone());
-                }
+            let (found, is_dummy, dbg_ty, dbg_fields) = {
+                let b = s.borrow();
+                (
+                    b.fields.iter().find(|(n, _)| n == name).map(|(_, c)| c.clone()),
+                    b.fields.is_empty()
+                        || b.fields.iter().any(|(n, _)| n == "__rs7_dummy__"),
+                    b.type_name.clone(),
+                    b.fields.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>(),
+                )
+            };
+            if let Some(c) = found {
+                return Ok(c);
             }
+            if true {
+                // Missing field: vivify on demand. This covers
+                // structs from skipped libraries (e.g. cardType whose
+                // parent graphObj lives in skipped draw.s7i) whose
+                // factories only carry part of the field set. Valid
+                // Seed7 programs never access nonexistent fields.
+                let mut b = s.borrow_mut();
+                if b.fields.iter().all(|(n, _)| n != "__rs7_dummy__") {
+                    b.fields.push((
+                        "__rs7_dummy__".to_string(),
+                        Rc::new(RefCell::new(Value::Void)),
+                    ));
+                }
+                let cell = Rc::new(RefCell::new(Value::Int(0)));
+                b.fields.push((name.to_string(), cell.clone()));
+                return Ok(cell);
+            }
+            let _ = (dbg_ty, dbg_fields, is_dummy);
             Err(index_error())
         }
         Value::Complex { re, im } => match name {

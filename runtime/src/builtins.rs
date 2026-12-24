@@ -6126,7 +6126,8 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         "hasImageExtension" => Ok(Value::Bool(false)),
         "keyDescription" => Ok(Value::Str(String::new())),
         "newPixmap" | "getPixmap" | "openSubWindow" | "capturePixmap"
-        | "createPixmap" | "image" | "cardBackside" | "cardPixmap" => {
+        | "createPixmap" | "image" | "cardBackside" | "cardPixmap"
+        | "window" => {
             Ok(make_struct("PRIMITIVE_WINDOW", Vec::new()))
         }
         "getPixel" | "hashCode" | "compare" => Ok(Value::Int(0)),
