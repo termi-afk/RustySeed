@@ -640,7 +640,9 @@ class Parser:
     def parse_param(self) -> Param:
         t = self.tok
         mode = "in"
+        explicit_mode = False
         if t.kind == "id" and t.value in ("in", "inout", "out", "ref", "val", "attr", "var", "const"):
+            explicit_mode = True
             self.advance()
             mode = t.value
             if mode == "in" and self.at_id("var"):
@@ -656,6 +658,11 @@ class Parser:
             self.advance()
             name = self.ident("parameter name").value
         elif mode != "attr":
+            if not explicit_mode:
+                # Bare marker parameter (e.g. RANGE_CHECK, SINGLE, BE):
+                # a single identifier without mode/type/name separator.
+                mname = getattr(ty, "name", "") or getattr(ty, "raw", "") or ""
+                return Param(name=mname, mode="marker", type=ty, line=t.line, col=t.col)
             self.error("expected ':' and parameter name")
         default = None
         if self.at_id("is"):

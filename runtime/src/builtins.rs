@@ -2597,6 +2597,24 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         "maxIdx" | "high" => builtin_minmax_idx(&args, false),
         "bin64" => builtin_bin64(&args),
         "bin16" => builtin_bin16(&args),
+        "dbCategory" => {
+            need_args(name, &args, 1)?;
+            let s = as_str(&val(&args, 0)?)?.to_uppercase();
+            let ord = match s.as_str() {
+                "MYSQL" | "MY" => 1,
+                "SQLITE" | "LITE" => 2,
+                "POSTGRESQL" | "POST" => 3,
+                "ORACLE" | "OCI" => 4,
+                "ODBC" => 5,
+                "FIRE" | "FIREBIRD" | "INTERBASE" => 6,
+                "DB2" => 7,
+                "SQLSRV" | "SQL_SERVER" | "SQL SERVER" => 8,
+                "TDS" => 9,
+                "INFORMIX" => 10,
+                _ => 0,
+            };
+            Ok(Value::Enum("dbCategory".to_string(), ord))
+        }
         "float16b" => {
             need_args(name, &args, 1)?;
             let n = match val(&args, 0)? {

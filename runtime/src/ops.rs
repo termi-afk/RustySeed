@@ -62,7 +62,23 @@ pub fn enum_len(name: &str) -> Option<i64> {
 }
 
 pub fn enum_literal_name(name: &str, ord: i64) -> Option<String> {
-    ENUM_REGISTRY.with(|r| r.borrow().get(name).and_then(|v| v.get(ord.max(0) as usize).cloned()))
+    let found = ENUM_REGISTRY.with(|r| r.borrow().get(name).and_then(|v| v.get(ord.max(0) as usize).cloned()));
+    if found.is_some() {
+        return found;
+    }
+    // Built-in enum types from skipped stdlib libraries.
+    let names: &[&str] = match name {
+        "dbCategory" => &[
+            "NO_DB", "DB_MYSQL", "DB_SQLITE", "DB_POSTGRESQL", "DB_OCI", "DB_ODBC", "DB_FIRE",
+            "DB_DB2", "DB_SQL_SERVER", "DB_TDS", "DB_INFORMIX",
+        ],
+        "filePermission" => &[
+            "EXEC_OTHER", "WRITE_OTHER", "READ_OTHER", "EXEC_GROUP", "WRITE_GROUP", "READ_GROUP",
+            "EXEC_USER", "WRITE_USER", "READ_USER",
+        ],
+        _ => return None,
+    };
+    names.get(ord.max(0) as usize).map(|s| s.to_string())
 }
 
 pub(crate) fn overflow() -> Signal {

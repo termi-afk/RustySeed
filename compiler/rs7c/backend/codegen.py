@@ -1462,14 +1462,28 @@ class Codegen:
             if self.strict:
                 self.fail(expr, "assignment expression target is not assignable")
             return f'call_builtin(vm, "UNSUPPORTED_ASSIGN_EXPR", Vec::new())?'
-        if op == "and":
-            lc = self.compile_expr(left)
-            rc = self.compile_expr(right)
-            return f"if as_bool(&({lc}))? {{ v_bool(as_bool(&({rc}))?) }} else {{ v_bool(false) }}"
-        if op == "or":
-            lc = self.compile_expr(left)
-            rc = self.compile_expr(right)
-            return f"if as_bool(&({lc}))? {{ v_bool(true) }} else {{ v_bool(as_bool(&({rc}))?) }}"
+        if op in ("and", "or"):
+            # Flatten long chains into a sequential short-circuit block so
+            # rustc does not choke on deeply nested expressions.
+            operands = []
+
+            def _collect(e):
+                if _cls(e) == "Binary" and _g(e, "op", "") == op:
+                    _collect(_g(e, "left"))
+                    _collect(_g(e, "right"))
+                else:
+                    operands.append(e)
+
+            _collect(expr)
+            lines = [f"let rs7_bc0: Value = {self.compile_expr(operands[0])};",
+                     "let mut rs7_br: bool = as_bool(&rs7_bc0)?;"]
+            cond = "rs7_br" if op == "and" else "!rs7_br"
+            for i, operand in enumerate(operands[1:], start=1):
+                lines.append(
+                    f"if {cond} {{ let rs7_bc{i}: Value = {self.compile_expr(operand)}; "
+                    f"rs7_br = as_bool(&rs7_bc{i})?; }}")
+            lines.append("v_bool(rs7_br)")
+            return "({\n" + _indent("\n".join(lines), 4) + "\n})"
         if op == "default":
             if self.strict:
                 self.fail(expr, "'default' is only supported as an index expression")
