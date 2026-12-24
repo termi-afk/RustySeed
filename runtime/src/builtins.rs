@@ -2788,7 +2788,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             need_args(name, &args, 1)?;
             match val(&args, 0)? {
                 Value::Str(s) => {
-                    if s.chars().any(|c| (c as u32) > 255 && c != io::EOF_CHAR) {
+                    if s.chars().any(|c| (c as u32) > 255) {
                         return Err(range_error());
                     }
                     Ok(Value::Str(s))

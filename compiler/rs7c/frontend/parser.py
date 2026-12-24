@@ -729,6 +729,14 @@ class Parser:
             self.advance()
             d.dynamic = True
             return
+        if self.at_id("action"):
+            self.advance()
+            t = self.tok
+            if t.kind != "str":
+                self.error("expected action name string")
+            self.advance()
+            d.action = t.value
+            return
         if self.at_id("func"):
             self.advance()
             if self.at_id("result"):

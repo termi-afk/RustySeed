@@ -78,6 +78,7 @@ class FuncDecl(Node):
     body: "list[Stmt]" = _field(default_factory=list)
     forward: bool = False
     dynamic: bool = False
+    action: str = ""
     is_operator: bool = False
     operator: "str | None" = None
     nested: list = _field(default_factory=list)

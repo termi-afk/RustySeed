@@ -1595,6 +1595,12 @@ class Codegen:
                     rv = self.compile_expr(right)
                     return ('({ let rs7_cv: Value = ' + rv + '; call_builtin(vm, ' +
                             names.rs_str(tname) + ', vec![Arg::Val(rs7_cv)])? })')
+        if op == "parse" and _cls(left) == "Name":
+            tname = _g(left, "name", "")
+            if self.lookup(tname) is None and tname not in self.global_by_name:
+                rv = self.compile_expr(right)
+                return ('({ let rs7_cv: Value = ' + rv + '; call_builtin(vm, ' +
+                        names.rs_str(tname) + ', vec![Arg::Val(rs7_cv)])? })')
         if op == ":=" and _cls(left) == "Field" and _g(left, "name", "") == "bufferChar":
             bty = self.infer_type(_g(left, "base"))
             if bty.canon == "file" or bty.kind == "unknown":
@@ -2358,6 +2364,13 @@ class Codegen:
         else:
             self.ret_ty = Ty("unknown", "?")
             self.result_cell = None
+        action_name = _g(decl, "action", "") or ""
+        if action_name == "BST_APPEND" and len(fi.params) >= 2:
+            dest_vi = self.lookup(_g(fi.params[0], "name", ""))
+            ext_vi = self.lookup(_g(fi.params[1], "name", ""))
+            if dest_vi is not None and ext_vi is not None:
+                lines.append(
+                    f"    assign_op(&({dest_vi.cell}), \"&:=\", read(&{ext_vi.cell}))?;")
         for loc in _g(decl, "locals", []) or []:
             if _g(loc, "is_forward", False):
                 continue
