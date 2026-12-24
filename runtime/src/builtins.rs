@@ -3797,6 +3797,24 @@ fn file_type_sl_ord(path: &str) -> i64 {
 }
 
 fn program_dir() -> String {
+    // Interpreter-like run modes (rs7c run, corpus runner) set
+    // RS7_PROGRAM_DIR to the source directory so DATA files located
+    // via dir(PROGRAM) resolve as they would under the reference
+    // interpreter.
+    if let Ok(p) = std::env::var("RS7_PROGRAM_DIR") {
+        if !p.is_empty() {
+            return p.replace('\\', "/");
+        }
+    }
+    if let Some(a0) = std::env::args().next() {
+        let a0n = a0.replace('\\', "/");
+        if let Some(i) = a0n.rfind('/') {
+            if i == 0 {
+                return "/".to_string();
+            }
+            return a0n[..i].to_string();
+        }
+    }
     if let Ok(p) = std::env::current_exe() {
         if let Some(parent) = p.parent() {
             return parent.to_string_lossy().replace('\\', "/");
@@ -3808,6 +3826,11 @@ fn program_dir() -> String {
 }
 
 fn program_path() -> String {
+    if let Some(a0) = std::env::args().next() {
+        if !a0.is_empty() {
+            return a0.replace('\\', "/");
+        }
+    }
     std::env::current_exe()
         .map(|p| p.to_string_lossy().replace('\\', "/"))
         .unwrap_or_default()
@@ -4582,7 +4605,15 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         "update" => builtin_update(&args),
         "clear" => {
             need_args(name, &args, 1)?;
+            // clear(color) draw form (draw.s7i): headless no-op.
+            if matches!(args.get(0), Some(Arg::Val(_))) {
+                return Ok(Value::Void);
+            }
             let c = cell_arg(&args, 0)?;
+            // clear(window, color) from draw.s7i: headless no-op.
+            if matches!(&*c.borrow(), Value::Struct(_)) {
+                return Ok(Value::Void);
+            }
             let mut b = c.borrow_mut();
             match &mut *b {
                 Value::Hash(h) => h.borrow_mut().map.clear(),
@@ -4943,6 +4974,11 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             need_args(name, &args, 1)?;
             if args.len() < 2 {
                 // open(CONSOLE) and similar one-argument console handles
+                return Ok(io::std_out());
+            }
+            // open(window, priority) from graph_file.s7i: headless
+            // graphic file backed by stdout.
+            if matches!(val(&args, 0)?, Value::Struct(_)) {
                 return Ok(io::std_out());
             }
             let path = as_str(&val(&args, 0)?)?;
@@ -5992,6 +6028,10 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         // -------------------------------------------------- misc/stubs
         "bytes" => builtin_bytes(&args),
         "bytes2Int" => builtin_bytes2int(&args),
+        "leb128ToInt" => builtin_leb128_to_int(&args, false),
+        "uLeb128ToInt" => builtin_leb128_to_int(&args, true),
+        "leb128" => builtin_leb128_encode(&args, false),
+        "uLeb128" => builtin_leb128_encode(&args, true),
         "bytes2BigInt" => builtin_bytes2bigint(&args),
         "parseStri" => {
             need_args(name, &args, 1)?;
@@ -6038,8 +6078,63 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                 }
             }
         }
-        _ => Err(Signal::exn(&format!("UNKNOWN_BUILTIN:{}", name))),
+        _ => match headless_draw_builtin(name, &args) {
+            Some(v) => v,
+            None => Err(Signal::exn(&format!("UNKNOWN_BUILTIN:{}", name))),
+        },
     }
+}
+
+/// Headless fallbacks for draw.s7i/window.s7i entry points (the
+/// libraries are skipped; in a headless environment drawing calls
+/// are no-ops and a dummy window is returned). Only reached from
+/// the dispatch default arm, so existing builtin arms win.
+fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
+    // color(r, g, b) is a func returning a color; color(col) and
+    // color(col1, col2) are draw procs.
+    if name == "color" {
+        return Some(Ok(if args.len() >= 3 {
+            Value::Int(0)
+        } else {
+            Value::Void
+        }));
+    }
+    const DRAW_PROCS: &[&str] = &[
+        "screen", "point", "lineTo", "lineToAngle", "hline",
+        "vline", "rect", "rectTo", "box", "boxTo", "circle", "fcircle",
+        "arc", "chord", "pieslice", "fellipse", "clear", "polyLine",
+        "fpolyLine", "paint", "put", "setTransparentColor", "palette",
+        "sound", "cursor", "cursorOn", "cursorOff", "setPos", "setLine",
+        "setColumn", "moveLeft", "erase", "backSpace", "v_scroll",
+        "h_scroll", "clear_box", "flushGraphic", "setWindowName",
+        "selectInput", "setFont", "setPosXY", "drawPattern", "label",
+        "setCursorVisible", "copyArea", "setContent", "DRAW_PPOINT",
+        "DRAW_PLINE", "DRAW_PRECT", "DRAW_CIRCLE", "DRAW_CLEAR",
+        "FILL_CIRCLE", "DRAW_ARC", "FILL_ARCCHORD", "FILL_ARCPIESLICE",
+        "FILL_ELLIPSE", "SET_TRANSPARENTCOLOR",
+    ];
+    if DRAW_PROCS.contains(&name) {
+        return Some(Ok(Value::Void));
+    }
+    Some(match name {
+        "line" => Ok(Value::Int(0)),
+        "width" => Ok(Value::Int(800)),
+        "height" => Ok(Value::Int(600)),
+        "column" => Ok(Value::Int(0)),
+        "pixel" | "colorPixel" | "pixelToColor" | "getPixelColor" | "gray"
+        | "colorScale" => Ok(Value::Int(0)),
+        "hasImageExtension" => Ok(Value::Bool(false)),
+        "keyDescription" => Ok(Value::Str(String::new())),
+        "newPixmap" | "getPixmap" | "openSubWindow" | "capturePixmap"
+        | "createPixmap" | "image" | "cardBackside" | "cardPixmap" => {
+            Ok(make_struct("PRIMITIVE_WINDOW", Vec::new()))
+        }
+        "getPixel" | "hashCode" | "compare" => Ok(Value::Int(0)),
+        "getPixelData" => Ok(Value::Str(String::new())),
+        "getPixelArray" => Ok(new_array_val(1, Vec::new(), "pixel")),
+        "openWindow" | "openPixmapFontFile" => Ok(crate::io::std_out()),
+        _ => return None,
+    })
 }
 
 // ----------------------------------------------------------- helper builtins
@@ -7287,6 +7382,7 @@ fn builtin_char(args: &[Arg]) -> RtResult<Value> {
                 _ => Err(range_error()),
             }
         }
+        Value::Enum(_, ord) => int_to_char(ord),
         _ => Err(type_error()),
     }
 }
@@ -7783,6 +7879,10 @@ fn builtin_rand(vm: &mut Vm, args: &[Arg]) -> RtResult<Value> {
             let l = if *lo { 1 } else { 0 };
             let h = if *hi { 1 } else { 0 };
             Ok(Value::Bool(vm.rand_range(l, h)? != 0))
+        }
+        (Value::Enum(ty, lo), Value::Enum(ty2, hi)) if ty == ty2 => {
+            let r = vm.rand_range(*lo, *hi)?;
+            Ok(Value::Enum(ty.clone(), r))
         }
         _ => Err(type_error()),
     }
@@ -8710,6 +8810,9 @@ fn builtin_bytes(args: &[Arg]) -> RtResult<Value> {
                         || as_str(&a.read()).map(|x| x == "BE").unwrap_or(false)
                 })
                 .unwrap_or(false);
+            if !signed && n < 0 {
+                return Err(range_error());
+            }
             let len = if args.len() >= 4 {
                 as_int(&val(args, 3)?)?
             } else if signed {
@@ -8730,17 +8833,30 @@ fn builtin_bytes(args: &[Arg]) -> RtResult<Value> {
             } else {
                 ((64 - (n as u64).leading_zeros() as i64) + 7) / 8
             };
-            if len < 0 {
+            if len <= 0 {
                 return Err(range_error());
             }
             let len = len as usize;
             let u = n as u64;
-            if !signed && len < 8 && (u >> (len * 8)) != 0 {
+            if signed {
+                if len < 8 {
+                    let bits = 8 * len as i64;
+                    let min = -(1i128 << (bits - 1));
+                    let max = (1i128 << (bits - 1)) - 1;
+                    if (n as i128) < min || (n as i128) > max {
+                        return Err(range_error());
+                    }
+                }
+            } else if len < 8 && (u >> (len * 8)) != 0 {
                 return Err(range_error());
             }
             let byte_at = |i: usize| -> char {
                 if i >= 8 {
-                    '\0'
+                    if signed && n < 0 {
+                        '\u{ff}'
+                    } else {
+                        '\0'
+                    }
                 } else {
                     char::from_u32(((u >> (i * 8)) & 0xff) as u32).unwrap()
                 }
@@ -9008,6 +9124,106 @@ fn builtin_bytes2bigint(args: &[Arg]) -> RtResult<Value> {
     Ok(Value::BigInt(value))
 }
 
+/// LEB128 decode (leb128.s7i): leb128ToInt / uLeb128ToInt with an
+/// optional inout pos argument (1-based, updated in place).
+fn builtin_leb128_to_int(args: &[Arg], unsigned: bool) -> RtResult<Value> {
+    need_args("leb128ToInt", args, 1)?;
+    let s = as_str(&val(args, 0)?)?;
+    let chars: Vec<char> = s.chars().collect();
+    let pos_cell = match args.get(1) {
+        Some(Arg::Cell(c)) => Some(c.clone()),
+        _ => None,
+    };
+    let mut pos: i64 = if args.len() >= 2 {
+        as_int(&val(args, 1)?)?
+    } else {
+        1
+    };
+    let set_pos = |p: i64, cell: &Option<Cell>| {
+        if let Some(c) = cell {
+            *c.borrow_mut() = Value::Int(p);
+        }
+    };
+    let mut result: i128 = 0;
+    let mut lshift: i64 = 0;
+    let byte_at = |pos: i64, chars: &Vec<char>| -> RtResult<i64> {
+        if pos < 1 || pos as usize > chars.len() {
+            return Err(index_error());
+        }
+        Ok(chars[(pos - 1) as usize] as i64)
+    };
+    let mut ch = byte_at(pos, &chars)?;
+    while (128..=255).contains(&ch) {
+        result += ((ch - 128) as i128) << lshift;
+        lshift += 7;
+        pos += 1;
+        set_pos(pos, &pos_cell);
+        ch = byte_at(pos, &chars)?;
+    }
+    if unsigned {
+        if (0..=127).contains(&ch) {
+            result += (ch as i128) << lshift;
+        } else {
+            set_pos(pos, &pos_cell);
+            return Err(range_error());
+        }
+    } else if (0..=63).contains(&ch) {
+        result += (ch as i128) << lshift;
+    } else if (64..=127).contains(&ch) {
+        if lshift == 0 {
+            result = ch as i128 - 128;
+        } else {
+            result += (-2i128) << (lshift - 1);
+            result += ((ch - 127) as i128) << lshift;
+        }
+    } else {
+        set_pos(pos, &pos_cell);
+        return Err(range_error());
+    }
+    pos += 1;
+    set_pos(pos, &pos_cell);
+    if result < i64::MIN as i128 || result > i64::MAX as i128 {
+        return Err(Signal::exn("OVERFLOW_ERROR"));
+    }
+    Ok(Value::Int(result as i64))
+}
+
+/// LEB128 encode (leb128.s7i): leb128 / uLeb128.
+fn builtin_leb128_encode(args: &[Arg], unsigned: bool) -> RtResult<Value> {
+    need_args("leb128", args, 1)?;
+    let mut number = as_int(&val(args, 0)?)?;
+    let mut out = String::new();
+    if unsigned {
+        if number < 0 {
+            return Err(range_error());
+        }
+        loop {
+            let mut a_byte = number.rem_euclid(128);
+            number >>= 7;
+            if number != 0 {
+                a_byte += 128;
+            }
+            out.push(char::from_u32(a_byte as u32).unwrap_or('\0'));
+            if number == 0 {
+                break;
+            }
+        }
+    } else {
+        let mut more = true;
+        while more {
+            let mut a_byte = number.rem_euclid(128);
+            number >>= 7;
+            if (number == 0 && a_byte < 0x40) || (number == -1 && a_byte >= 0x40) {
+                more = false;
+            } else {
+                a_byte += 128;
+            }
+            out.push(char::from_u32(a_byte as u32).unwrap_or('\0'));
+        }
+    }
+    Ok(Value::Str(out))
+}
+
 fn builtin_bytes2int(args: &[Arg]) -> RtResult<Value> {
     need_args("bytes2Int", args, 1)?;
     let s = as_str(&val(args, 0)?)?;
@@ -9033,26 +9249,32 @@ fn builtin_bytes2int(args: &[Arg]) -> RtResult<Value> {
         }
         bytes.push(code as u8);
     }
-    if bytes.len() > 8 {
+    if bytes.is_empty() {
         return Err(range_error());
     }
-    let mut u: u64 = 0;
+    // Value-based conversion: leading sign/zero extension bytes are
+    // fine as long as the value fits an integer; otherwise
+    // RANGE_ERROR (matching the reference bytes2Int semantics).
+    let mut value = BigInt::from(0);
     if be {
         for b in &bytes {
-            u = (u << 8) | *b as u64;
+            value = (value << 8) + BigInt::from(*b as u32);
         }
     } else {
         for (i, b) in bytes.iter().enumerate() {
-            u |= (*b as u64) << (8 * i);
+            value += BigInt::from(*b as u32) << (8 * i);
         }
     }
     if signed {
-        let bits = bytes.len() as u32 * 8;
-        if bits > 0 && bits < 64 && (u & (1 << (bits - 1))) != 0 {
-            u |= !0u64 << bits;
+        let top = if be { bytes[0] } else { bytes[bytes.len() - 1] };
+        if top & 0x80 != 0 {
+            value -= BigInt::from(1) << (8 * bytes.len());
         }
     }
-    Ok(Value::Int(u as i64))
+    match value.to_i64() {
+        Some(v) => Ok(Value::Int(v)),
+        None => Err(range_error()),
+    }
 }
 
 

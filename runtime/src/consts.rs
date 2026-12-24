@@ -123,7 +123,15 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         "_GENERATE_EMPTY_CLIB_FILE" | "_GENERATE_EMPTY_CLIB_FILE8" => return Ok(io::clib_null()),
         "black" | "white" | "red" | "green" | "blue" | "yellow" | "cyan" | "magenta"
         | "gray" | "grey" | "brown" | "orange" | "pink" | "purple" | "lightGray"
-        | "darkGray" => return Ok(Value::Int(0)),
+        | "darkGray" | "dark_red" | "dark_green" | "dark_blue" | "dark_magenta"
+        | "dark_cyan" | "light_gray" | "middle_gray" | "light_red" | "light_green"
+        | "light_blue" | "light_magenta" | "light_cyan" | "lavender" | "amber"
+        | "light_pink" | "mint" | "forestgreen" | "middle_blue" | "Black"
+        | "Maroon" | "Green" | "Navy" | "Silver" | "Red" | "Lime" | "Blue"
+        | "Gray" | "Purple" | "Olive" | "Teal" | "White" | "Fuchsia" | "Yellow"
+        | "Aqua" => {
+            return Ok(Value::Int(0))
+        }
         "alphanum_char" => {
             let mut acc = make_set_empty();
             for (a, b) in [('a', 'z'), ('A', 'Z'), ('0', '9')] {
@@ -158,6 +166,36 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         "NO_WAIT" => return Ok(enum_val("waitMode", 0)),
         "WAIT" => return Ok(enum_val("waitMode", 1)),
         "KEY_NONE" => return Ok(Value::Char(io::EOF_CHAR)),
+        // Headless: window-close key equals the EOF char so event
+        // loops exit on end-of-file stdin.
+        "KEY_CLOSE" => return Ok(Value::Char(io::EOF_CHAR)),
+        "KEY_ESC" => return Ok(Value::Char('\u{1b}')),
+        "KEY_MOUSE1" => return Ok(Value::Char('\u{E001}')),
+        "KEY_MOUSE2" => return Ok(Value::Char('\u{E002}')),
+        "KEY_MOUSE3" => return Ok(Value::Char('\u{E003}')),
+        "KEY_MOUSE4" => return Ok(Value::Char('\u{E004}')),
+        "KEY_MOUSE5" => return Ok(Value::Char('\u{E005}')),
+        "KEY_MOUSE_FWD" => return Ok(Value::Char('\u{E006}')),
+        "KEY_MOUSE_BACK" => return Ok(Value::Char('\u{E007}')),
+        "KEY_RESIZE" => return Ok(Value::Char(io::EOF_CHAR)),
+        "vecFont10" | "vecFont18" | "cronos27" => {
+            return Ok(make_struct(
+                "vectorFont",
+                vec![("value", cell_new(Value::Void))],
+            ))
+        }
+        // Card picture constants from the skipped cards.s7i.
+        "spades" | "clubs" | "hearts" | "diamonds" | "ace" | "king"
+        | "queen" | "jack" | "ten" | "cardBackside" => {
+            return Ok(make_struct("PRIMITIVE_WINDOW", Vec::new()))
+        }
+        "stdFont8" | "stdFont9" | "stdFont10" | "stdFont12" | "stdFont14"
+        | "stdFont16" | "stdFont18" | "stdFont20" | "stdFont24" => {
+            return Ok(make_struct(
+                "bitmapFont",
+                vec![("value", cell_new(Value::Void))],
+            ))
+        }
         "NO_DIGEST" => return Ok(enum_val("digestAlgorithm", 0)),
         "MD4" => return Ok(enum_val("digestAlgorithm", 1)),
         "MD5" => return Ok(enum_val("digestAlgorithm", 2)),
@@ -241,6 +279,15 @@ pub fn const_value(name: &str) -> RtResult<Value> {
             return default_value(n)
         }
         _ => {}
+    }
+    // Picture data constants from the skipped pic16/pic32 libraries
+    // (`const array string: statue_pic is [](...)`): headless dummy.
+    if n.ends_with("_pic") {
+        return Ok(new_array_val(
+            1,
+            vec![Value::Str(" ".to_string())],
+            "string",
+        ));
     }
     Err(fail(n))
 }

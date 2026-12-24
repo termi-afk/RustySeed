@@ -580,7 +580,7 @@ class Codegen:
         cache = self._field_cache.get(struct_name)
         if cache is None:
             cache = {}
-            for f in self.types.structs.get(struct_name, []) or []:
+            for f in self.types.all_fields(struct_name):
                 fn = _g(f, "name", "")
                 cache[fn] = self.resolve_tr(_g(f, "type"))
             self._field_cache[struct_name] = cache
@@ -626,6 +626,9 @@ class Codegen:
         self.ret_ty = ret_ty if ret_ty is not None else Ty("unknown", "?")
         self.result_cell = None
         self.closure_depth = 0
+        self.in_chunk = False
+        self.chunk_ret_cell = None
+        self.chunk_retval_cell = None
 
     def push_scope(self) -> None:
         self.scopes.append({})
@@ -1376,6 +1379,17 @@ class Codegen:
                 self.fail(st, "return statement outside a function")
             return pad + 'return Err(Signal::exn("UNSUPPORTED_RETURN"));\n'
         val = _g(st, "value")
+        if getattr(self, "in_chunk", False) and self.closure_depth == 0:
+            parts = []
+            if self.func_kind != "proc" and val is not None:
+                vcode = self.compile_expr(val)
+                if self.result_cell is not None:
+                    parts.append(f"{pad}set(&{self.result_cell}, {vcode});\n")
+                elif self.chunk_retval_cell is not None:
+                    parts.append(f"{pad}set(&{self.chunk_retval_cell}, {vcode});\n")
+            parts.append(f"{pad}assign_op(&({self.chunk_ret_cell}), \":=\", v_bool(true))?;\n")
+            parts.append(f"{pad}return Ok(());\n")
+            return "".join(parts)
         if self.func_kind == "proc":
             if self.closure_depth > 0:
                 return f"{pad}return Ok(Rs7Control::Return(v_void()));\n"
@@ -2401,7 +2415,7 @@ class Codegen:
 
     # ------------------------------------------------------------ constructors
     def gen_struct_default(self, sname: str) -> str:
-        fields = list(self.types.structs.get(sname, []) or [])
+        fields = list(self.types.all_fields(sname))
         self.reset_ctx("init")
         lines: list[str] = []
         entries: list[str] = []
@@ -2556,6 +2570,7 @@ class Codegen:
             if dest_vi is not None and ext_vi is not None:
                 lines.append(
                     f"    assign_op(&({dest_vi.cell}), \"&:=\", read(&{ext_vi.cell}))?;")
+        local_cells: list[str] = []
         for loc in _g(decl, "locals", []) or []:
             if _g(loc, "is_forward", False):
                 continue
@@ -2566,11 +2581,84 @@ class Codegen:
             init_code = (self.compile_expr(linit) if linit is not None
                          else self.default_expr_for_tr(_g(loc, "type")))
             lines.append(f"    let {lcell}: Cell = cell_new({init_code});")
+            local_cells.append(lcell)
             self.add_var(VarInfo(lname, lcell, lty, "local", const=bool(_g(loc, "const", False))))
-        for st in _g(decl, "body", []) or []:
-            code = self.compile_stmt(st, 4).rstrip("\n")
-            if code:
-                lines.append(code)
+        body_stmts = list(_g(decl, "body", []) or [])
+        fname = names.func_name(fi.name, fi.index)
+        # Large bodies are split into helper functions: rustc
+        # typeck/borrowck cost grows superlinearly with function
+        # body size, so chunking keeps huge programs (chkint)
+        # compilable in reasonable time.
+        has_thunk = any(vi.mode == "thunk" for vi in param_infos)
+        chunk_mode = len(body_stmts) > 60 and not has_thunk
+        helpers: list[str] = []
+        if chunk_mode:
+            self.in_chunk = True
+            self.chunk_ret_cell = names.local_name("rs7_ret_flag")
+            self.chunk_retval_cell = (
+                None if is_proc or self.result_cell is not None
+                else names.local_name("rs7_ret_val"))
+            lines.append(f"    let {self.chunk_ret_cell}: Cell = cell_new(v_bool(false));")
+            if self.chunk_retval_cell is not None:
+                lines.append(
+                    f"    let {self.chunk_retval_cell}: Cell = cell_new("
+                    f"{self.default_expr_for_tr(_g(decl, 'ret_type'))});")
+            chunks: list[list[str]] = []
+            cur: list[str] = []
+            cur_lines = 0
+            for st in body_stmts:
+                code = self.compile_stmt(st, 4).rstrip("\n")
+                if not code:
+                    continue
+                nlines = code.count("\n") + 1
+                if cur and cur_lines + nlines > 400:
+                    chunks.append(cur)
+                    cur = []
+                    cur_lines = 0
+                cur.append(code)
+                cur_lines += nlines
+            if cur:
+                chunks.append(cur)
+            self.in_chunk = False
+            hsig = ["vm: &mut Vm", "g: &mut Globals"]
+            hsig += [f"{vi.cell}: &Cell" for vi in param_infos]
+            if self.result_cell is not None:
+                hsig.append(f"{self.result_cell}: &Cell")
+            hsig += [f"{c}: &Cell" for c in local_cells]
+            hsig.append(f"{self.chunk_ret_cell}: &Cell")
+            if self.chunk_retval_cell is not None:
+                hsig.append(f"{self.chunk_retval_cell}: &Cell")
+            hcall = ["vm", "g"]
+            hcall += [f"&{vi.cell}" for vi in param_infos]
+            if self.result_cell is not None:
+                hcall.append(f"&{self.result_cell}")
+            hcall += [f"&{c}" for c in local_cells]
+            hcall.append(f"&{self.chunk_ret_cell}")
+            if self.chunk_retval_cell is not None:
+                hcall.append(f"&{self.chunk_retval_cell}")
+            if is_proc:
+                final_expr = "Ok(())"
+            elif self.result_cell is not None:
+                final_expr = f"Ok(read(&{self.result_cell}))"
+            else:
+                final_expr = f"Ok(read(&{self.chunk_retval_cell}))"
+            for ci, chunk in enumerate(chunks):
+                hname = f"{fname}_chunk{ci}"
+                helpers.append(
+                    f"fn {hname}({', '.join(hsig)}) -> RtResult<()> {{\n"
+                    + "\n".join(chunk) + "\n"
+                    + "    Ok(())\n}"
+                )
+                lines.append(f"    {hname}({', '.join(hcall)})?;")
+                lines.append(
+                    f"    if as_bool(&read(&{self.chunk_ret_cell}))? {{ return {final_expr}; }}")
+            self.chunk_ret_cell = None
+            self.chunk_retval_cell = None
+        else:
+            for st in body_stmts:
+                code = self.compile_stmt(st, 4).rstrip("\n")
+                if code:
+                    lines.append(code)
         if is_proc:
             lines.append("    Ok(())")
         else:
@@ -2578,16 +2666,16 @@ class Codegen:
                 lines.append(f"    Ok(read(&{self.result_cell}))")
             else:
                 lines.append(f"    Ok({self.default_expr_for_tr(_g(decl, 'ret_type'))})")
-        fname = names.func_name(fi.name, fi.index)
         all_params = "vm: &mut Vm, g: &mut Globals"
         if sig_params:
             all_params += ", " + ", ".join(sig_params)
         ret = "()" if is_proc else "Value"
-        return (
+        main_text = (
             f"fn {fname}({all_params}) -> RtResult<{ret}> {{\n"
             + "\n".join(lines) + "\n"
             + "}"
         )
+        return "\n\n".join(helpers + [main_text]) if helpers else main_text
 
     def gen_main(self) -> str:
         call = ""

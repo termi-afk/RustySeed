@@ -34,6 +34,48 @@ pub fn make_duration(total_micros: i64) -> Value {
 }
 
 
+/// Duration struct with a single calendar field set (year_365 /
+/// month_30), as produced by the `integer . YEARS` / `. MONTHS`
+/// operator functions in duration.s7i.
+pub fn make_duration_field(field_name: &str, value: i64) -> Value {
+    let names = [
+        "year_365", "year_366", "month_28", "month_29", "month_30",
+        "month_31", "day", "hour", "minute", "second", "micro_second",
+    ];
+    let cells = names
+        .iter()
+        .map(|n| {
+            (
+                n.to_string(),
+                Rc::new(RefCell::new(Value::Int(if *n == field_name {
+                    value
+                } else {
+                    0
+                }))),
+            )
+        })
+        .collect();
+    Value::Struct(Rc::new(RefCell::new(StructVal {
+        type_name: "duration".to_string(),
+        fields: cells,
+    })))
+}
+
+/// Duration value for `integer . UNIT` postfix operators
+/// (duration.s7i), or None if `name` is not a duration unit.
+pub fn duration_from_int_unit(n: i64, name: &str) -> Option<Value> {
+    Some(match name {
+        "MICRO_SECONDS" => make_duration(n),
+        "SECONDS" => make_duration(n.saturating_mul(1_000_000)),
+        "MINUTES" => make_duration(n.saturating_mul(60_000_000)),
+        "HOURS" => make_duration(n.saturating_mul(3_600_000_000)),
+        "DAYS" => make_duration(n.saturating_mul(86_400_000_000)),
+        "YEARS" => make_duration_field("year_365", n),
+        "MONTHS" => make_duration_field("month_30", n),
+        _ => return None,
+    })
+}
+
 pub fn make_array(start: Value, elems: Vec<Value>, elem_hint: &str) -> RtResult<Value> {
     let (start_i, start_char) = match &start {
         Value::Int(n) => (*n, None),
@@ -349,6 +391,38 @@ pub fn default_time_value() -> Value {
     })))
 }
 
+pub fn make_time_struct(
+    year: i64,
+    month: i64,
+    day: i64,
+    hour: i64,
+    minute: i64,
+    second: i64,
+    micro_second: i64,
+    time_zone: Value,
+    daylight_saving: Value,
+) -> Value {
+    let fields = vec![
+        ("year", Value::Int(year)),
+        ("month", Value::Int(month)),
+        ("day", Value::Int(day)),
+        ("hour", Value::Int(hour)),
+        ("minute", Value::Int(minute)),
+        ("second", Value::Int(second)),
+        ("micro_second", Value::Int(micro_second)),
+        ("timeZone", time_zone),
+        ("daylightSavingTime", daylight_saving),
+    ];
+    let cells = fields
+        .into_iter()
+        .map(|(n, v)| (n.to_string(), Rc::new(RefCell::new(v))))
+        .collect();
+    Value::Struct(Rc::new(RefCell::new(StructVal {
+        type_name: "time".to_string(),
+        fields: cells,
+    })))
+}
+
 /// Default struct value for the bitdata.s7i stream types.
 pub fn make_bitstream_struct(type_name: &str) -> Value {
     let cell = |v: Value| Rc::new(RefCell::new(v));
@@ -467,6 +541,22 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
 
 pub fn field_get(base: &Value, name: &str) -> RtResult<Value> {
     match base {
+        // `integer . SECONDS` etc. (duration.s7i operator functions
+        // lowered by the backend to a field access on the integer).
+        Value::Int(n) => match duration_from_int_unit(*n, name) {
+            Some(v) => Ok(v),
+            None => Err(index_error()),
+        },
+        Value::BigInt(b) => {
+            let n: i64 = b
+                .to_string()
+                .parse()
+                .unwrap_or(if *b < BigInt::from(0) { i64::MIN } else { i64::MAX });
+            match duration_from_int_unit(n, name) {
+                Some(v) => Ok(v),
+                None => Err(index_error()),
+            }
+        }
         Value::Struct(s) => {
             let b = s.borrow();
             for (n, c) in b.fields.iter() {

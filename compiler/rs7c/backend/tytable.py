@@ -82,6 +82,7 @@ class TypeTable:
     def __init__(self):
         self.decls = {}      # name -> TypeDecl (duck typed)
         self.structs = {}    # name -> list of field VarDecls
+        self.struct_parent = {}  # name -> parent struct name (sub ... struct)
         self.enums = {}      # type name -> list of value names
         self.enum_values = {}  # value name -> (type name, ordinal)
         self._cache = {}
@@ -98,11 +99,30 @@ class TypeTable:
             fields = list(_g(t, "fields", []) or [])
         if fields is not None or _g(d, "is_new_struct", False):
             self.structs[name] = list(fields or [])
+            raw = _g(t, "raw", "") if t is not None else ""
+            if isinstance(raw, str) and raw.startswith("sub ") and raw.endswith(" struct"):
+                parts = raw.split()
+                if len(parts) >= 3:
+                    self.struct_parent[name] = parts[1]
         ev = _g(d, "enum_values")
         if ev is not None:
             self.enums[name] = list(ev)
             for i, v in enumerate(ev):
                 self.enum_values.setdefault(v, (name, i))
+
+    def all_fields(self, name: str) -> list:
+        """Own fields preceded by inherited parent fields (parent-first)."""
+        seen = set()
+        chain = []
+        cur = name
+        while cur is not None and cur not in seen:
+            seen.add(cur)
+            chain.append(cur)
+            cur = self.struct_parent.get(cur)
+        out: list = []
+        for c in reversed(chain):
+            out.extend(self.structs.get(c, []) or [])
+        return out
 
     def is_type_name(self, name: str) -> bool:
         return name in self.decls or name in BUILTIN_TYPES

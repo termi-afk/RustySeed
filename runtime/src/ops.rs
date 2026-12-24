@@ -529,6 +529,81 @@ pub fn time_to_micros(v: &Value) -> Option<i64> {
     None
 }
 
+/// Total microseconds of a duration struct (all calendar fields
+/// weighted), for time/duration arithmetic.
+pub fn duration_to_micros(v: &Value) -> Option<i128> {
+    if let Value::Struct(s) = v {
+        let s = s.borrow();
+        if s.type_name == "duration" {
+            const DAY: i128 = 86_400_000_000;
+            let mults: &[(&str, i128)] = &[
+                ("year_365", 365 * DAY),
+                ("year_366", 366 * DAY),
+                ("month_28", 28 * DAY),
+                ("month_29", 29 * DAY),
+                ("month_30", 30 * DAY),
+                ("month_31", 31 * DAY),
+                ("day", DAY),
+                ("hour", 3_600_000_000),
+                ("minute", 60_000_000),
+                ("second", 1_000_000),
+                ("micro_second", 1),
+            ];
+            let mut total: i128 = 0;
+            for (name, mult) in mults {
+                total += time_field_i64(&s, name) as i128 * mult;
+            }
+            return Some(total);
+        }
+    }
+    None
+}
+
+/// Inverse of days_from_civil (Howard Hinnant's civil_from_days).
+fn civil_from_days(z_in: i64) -> (i64, i64, i64) {
+    let z = z_in + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+/// Build a time struct from epoch microseconds, keeping the
+/// timeZone/daylightSavingTime fields of the template time value.
+pub fn time_from_micros(micros: i128, template: &Value) -> Value {
+    const DAY_US: i128 = 86_400_000_000;
+    let days = micros.div_euclid(DAY_US) as i64;
+    let rem = micros.rem_euclid(DAY_US) as i64;
+    let (year, month, day) = civil_from_days(days);
+    let (mut tz, mut dst) = (Value::Int(0), Value::Bool(false));
+    if let Value::Struct(s) = template {
+        let s = s.borrow();
+        for (n, c) in s.fields.iter() {
+            if n == "timeZone" {
+                tz = c.borrow().clone();
+            } else if n == "daylightSavingTime" {
+                dst = c.borrow().clone();
+            }
+        }
+    }
+    crate::cells::make_time_struct(
+        year,
+        month,
+        day,
+        rem / 3_600_000_000,
+        (rem / 60_000_000) % 60,
+        (rem / 1_000_000) % 60,
+        rem % 1_000_000,
+        tz,
+        dst,
+    )
+}
+
 /// JSON representation of a jsonValue struct (str(jsonValue) in json.s7i).
 pub fn json_value_str(v: &Value) -> Option<String> {
     let kind = crate::cells::json_struct_kind(v)?;
@@ -1561,6 +1636,23 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             if let (Value::Int(n), Value::Char(c)) = (&a, &b) {
                 return char_offset(*c, *n);
             }
+            if let (Some(ta), Some(db)) =
+                (time_to_micros(&a), duration_to_micros(&b))
+            {
+                return Ok(time_from_micros(ta as i128 + db, &a));
+            }
+            if let (Some(da), Some(tb)) =
+                (duration_to_micros(&a), time_to_micros(&b))
+            {
+                return Ok(time_from_micros(da + tb as i128, &b));
+            }
+            if let (Some(da), Some(db)) =
+                (duration_to_micros(&a), duration_to_micros(&b))
+            {
+                let total =
+                    (da + db).clamp(i64::MIN as i128, i64::MAX as i128) as i64;
+                return Ok(crate::cells::make_duration(total));
+            }
             num_add(a, b)
         }
         "-" => {
@@ -1575,6 +1667,18 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             }
             if let (Some(ta), Some(tb)) = (time_to_micros(&a), time_to_micros(&b)) {
                 return Ok(crate::cells::make_duration(ta - tb));
+            }
+            if let (Some(ta), Some(db)) =
+                (time_to_micros(&a), duration_to_micros(&b))
+            {
+                return Ok(time_from_micros(ta as i128 - db, &a));
+            }
+            if let (Some(da), Some(db)) =
+                (duration_to_micros(&a), duration_to_micros(&b))
+            {
+                let total =
+                    (da - db).clamp(i64::MIN as i128, i64::MAX as i128) as i64;
+                return Ok(crate::cells::make_duration(total));
             }
             num_sub(a, b)
         }

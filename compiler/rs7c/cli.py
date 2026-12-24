@@ -38,6 +38,30 @@ def _find_rustc() -> str:
     raise RuntimeError("rustc not found on PATH (try: export PATH=/usr/local/cargo/bin:$PATH)")
 
 
+_JOBS_FRONTEND_OK: bool | None = None
+
+
+def _rustc_supports_jobs_frontend(rustc: str) -> bool:
+    """Probe for rustc's parallel frontend (`--jobs-frontend`),
+    which needs RUSTC_BOOTSTRAP=1 on stable toolchains. Probed
+    once per process; falls back gracefully when unsupported."""
+    global _JOBS_FRONTEND_OK
+    if _JOBS_FRONTEND_OK is not None:
+        return _JOBS_FRONTEND_OK
+    _JOBS_FRONTEND_OK = False
+    try:
+        env = dict(os.environ)
+        env["RUSTC_BOOTSTRAP"] = "1"
+        res = subprocess.run(
+            [rustc, "-Z", "unstable-options", "--jobs-frontend=2", "--version"],
+            env=env, capture_output=True, timeout=30,
+        )
+        _JOBS_FRONTEND_OK = res.returncode == 0
+    except Exception:
+        _JOBS_FRONTEND_OK = False
+    return _JOBS_FRONTEND_OK
+
+
 def _runtime_dir(args) -> Path:
     candidates = []
     if getattr(args, "runtime_dir", None):
@@ -228,7 +252,16 @@ def _build(args, out: Path) -> int:
         "-C", f"opt-level={opt}",
         "--color=never",
     ]
-    res = subprocess.run(cmd, text=True, capture_output=True)
+    run_env = None
+    # Large generated files dominate compile time in rustc's
+    # single-threaded frontend; use the parallel frontend when the
+    # toolchain supports it (probed, with graceful fallback).
+    if rust_text.count("\n") > 30000 and _rustc_supports_jobs_frontend(rustc):
+        jobs = max(2, min(8, (os.cpu_count() or 4) // 2))
+        cmd += ["-Z", "unstable-options", f"--jobs-frontend={jobs}"]
+        run_env = dict(os.environ)
+        run_env["RUSTC_BOOTSTRAP"] = "1"
+    res = subprocess.run(cmd, text=True, capture_output=True, env=run_env)
     if res.returncode != 0:
         sys.stderr.write(res.stdout)
         sys.stderr.write(res.stderr)
@@ -263,7 +296,9 @@ def cmd_run(args) -> int:
     if run_args and run_args[0] == "--":
         run_args = run_args[1:]
     try:
-        proc = subprocess.run([str(out)] + run_args)
+        env = dict(os.environ)
+        env["RS7_PROGRAM_DIR"] = str(src.resolve().parent)
+        proc = subprocess.run([str(out)] + run_args, env=env)
         return proc.returncode if proc.returncode >= 0 else 1
     finally:
         if not getattr(args, "keep", False):

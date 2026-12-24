@@ -363,7 +363,9 @@ def run_one(job: Job, cfg: Config) -> Result:
 
         t1 = time.monotonic()
         with olog.open("wb") as out, elog.open("wb") as err:
-            rc, timed_out = spawn([str(exe)], cwd=job.path.parent, env=cfg.env,
+            run_env = dict(cfg.env)
+            run_env["RS7_PROGRAM_DIR"] = str(job.path.parent.resolve())
+            rc, timed_out = spawn([str(exe)], cwd=job.path.parent, env=run_env,
                                   timeout=cfg.timeout, out=out, err=err)
         res.run_seconds = round(time.monotonic() - t1, 3)
         res.stdout_tail = read_tail(olog)
