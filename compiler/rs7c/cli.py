@@ -257,7 +257,7 @@ def _build(args, out: Path) -> int:
     # single-threaded frontend; use the parallel frontend when the
     # toolchain supports it (probed, with graceful fallback).
     if rust_text.count("\n") > 30000 and _rustc_supports_jobs_frontend(rustc):
-        jobs = max(2, min(8, (os.cpu_count() or 4) // 2))
+        jobs = max(2, min(4, (os.cpu_count() or 4) // 4))
         cmd += ["-Z", "unstable-options", f"--jobs-frontend={jobs}"]
         run_env = dict(os.environ)
         run_env["RUSTC_BOOTSTRAP"] = "1"

@@ -446,6 +446,9 @@ class Parser:
         if is_const and self.at_id("func", "proc"):
             items.append(self.parse_func(kw))
             return
+        if is_const and self.at_id("varfunc"):
+            items.append(self.parse_varfunc(kw))
+            return
         if is_const and self.at_id("type") and self.peek().kind == "op" and self.peek().value == ":":
             items.append(self.parse_type_decl(kw))
             return
@@ -756,6 +759,40 @@ class Parser:
             self.error("expected function name")
         name, params, is_op, op = self._interpret_signature(elements)
         d = FuncDecl(name=name, is_proc=is_proc, ret_type=ret_type, params=params,
+                     is_operator=is_op, operator=op, line=kw.line, col=kw.col)
+        self.expect_id("is")
+        self._nested_stack.append([])
+        self._local_stack.append([])
+        try:
+            self.parse_func_body(d)
+        finally:
+            d.nested = self._nested_stack.pop()
+            d.locals.extend(self._local_stack.pop())
+        return d
+
+    def parse_varfunc(self, kw: Token) -> FuncDecl:
+        # `const varfunc RET: (PARAMS).field is DYNAMIC;` declares a
+        # variable function (getter/setter pair) for interface field
+        # access. Field access on interface-typed values lowers to
+        # dynamic field_get/field_cell, so the declaration only needs
+        # to parse into a (dynamic) FuncDecl.
+        self.advance()  # varfunc
+        ret_type = self.parse_type()
+        self.expect_op(":")
+        elements: list = []
+        while not self.at_id("is"):
+            tk = self.tok
+            if tk.kind == "op" and tk.value == "(":
+                elements.append(("group", self.parse_param_group()))
+            elif tk.kind in ("id", "op") and not (tk.kind == "op" and tk.value in (";", ")")):
+                elements.append(("sym", tk))
+                self.advance()
+            else:
+                self.error("expected varfunc name, parameters or 'is'")
+        if not elements:
+            self.error("expected varfunc name")
+        name, params, is_op, op = self._interpret_signature(elements)
+        d = FuncDecl(name=name, is_proc=False, ret_type=ret_type, params=params,
                      is_operator=is_op, operator=op, line=kw.line, col=kw.col)
         self.expect_id("is")
         self._nested_stack.append([])

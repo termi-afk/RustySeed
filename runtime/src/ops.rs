@@ -1875,6 +1875,29 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
         "in" => Ok(Value::Bool(contains_value(&b, &a)?)),
         "not in" => Ok(Value::Bool(!contains_value(&b, &a)?)),
         "times" => {
+            // `enumType times template` (enum-indexed array creation
+            // such as `boolean times statRecord.value`): one element
+            // per enum value.
+            if let Value::Struct(s) = &a {
+                let is_type_val = s.borrow().type_name == "type";
+                if is_type_val {
+                    if let Ok(Value::Str(tname)) = crate::cells::field_get(&a, "name") {
+                        let count = enum_len(&tname)
+                            .or(if tname == "boolean" { Some(2) } else { None });
+                        if let Some(n) = count {
+                            if n < 0 {
+                                return Err(range_error());
+                            }
+                            let mut elems = Vec::with_capacity(n as usize);
+                            for _ in 0..n {
+                                elems.push(deep_clone(&b));
+                            }
+                            let hint = hint_of_value(&b);
+                            return Ok(new_array_val(1, elems, &hint));
+                        }
+                    }
+                }
+            }
             let n = match a {
                 Value::Int(n) => n,
                 _ => return Err(type_error()),
