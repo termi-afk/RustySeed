@@ -248,6 +248,8 @@ pub fn set_buffer_char(_cell: &Cell, _v: &Value) -> RtResult<()> { Ok(()) }
 pub fn hash_insert_unique(_c: &Cell, _k: Value, _v: Value) -> RtResult<()> { Ok(()) }
 pub fn make_type_value(_n: &str) -> Value { Value::Void }
 pub fn make_struct_element(_n: &str, _t: &str) -> Value { Value::Void }
+pub fn make_program_empty() -> Value { Value::Void }
+pub fn make_program(_e: Vec<Value>) -> Value { Value::Void }
 pub fn register_json_name_map(_s: &str, _f: &str, _v: &Value) {}
 pub fn make_set_flags(elems: Vec<Value>, flags: Vec<bool>) -> RtResult<Value> {
     let mut out: Vec<Value> = Vec::new();

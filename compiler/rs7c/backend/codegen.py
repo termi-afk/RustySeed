@@ -195,7 +195,7 @@ _EXTRA_TYPE_NAMES = frozenset({
 
 _SAFE_BUILTIN_RET = {
     "length": "integer", "ord": "integer", "chr": "char", "char": "char",
-    "str": "string", "string": "string",
+    "str": "string", "string": "string", "bstring": "bstring",
     "integer": "integer", "bigInteger": "bigInteger",
     "rational": "rational", "bigRational": "bigRational",
     "float": "float", "flt": "float",
@@ -1768,6 +1768,8 @@ class Codegen:
             gi = self.global_by_name.get(bname + "." + fname)
             if gi is not None and self.lookup(bname) is None:
                 return f"read(&g.{gi.field})"
+            if bname == "program" and fname == "EMPTY" and self.lookup(bname) is None:
+                return "make_program_empty()"
             if self.lookup(bname) is None and bname not in self.global_by_name:
                 if fname in ("first", "last") and bname in self.types.enums:
                     vals = self.types.enums.get(bname, []) or []
@@ -2066,6 +2068,10 @@ class Codegen:
                     'Ok(_) => Ok(v_bool(false)), '
                     'Err(Signal::Exn(ref e)) if e == ' + names.rs_str(exc) + ' => Ok(v_bool(true)), '
                     'Err(rs7_e) => Err(rs7_e) } })()?')
+        if name == "parseStri" and args and not self.funcs_by_name.get(name):
+            is_bstring = self.infer_type(args[0]).canon == "bstring"
+            return self._emit_builtin_value(
+                "parseStriBString" if is_bstring else "parseStri", args)
         if name in ("fromJson", "parseJson") and not self.funcs_by_name.get(name):
             tindex = 1 if name == "fromJson" else 2
             if len(args) > tindex and _cls(args[tindex]) == "Name":

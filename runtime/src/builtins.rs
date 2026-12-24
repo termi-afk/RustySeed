@@ -4545,6 +4545,79 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             Ok(json_make_number(as_str(&val(&args, 0)?)?))
         }
         "readJson" => builtin_read_json(&args),
+        "parseStri" | "parseStriBString" => {
+            need_args(name, &args, 1)?;
+            let src = as_str(&val(&args, 0)?)?;
+            let raw_bytes = name == "parseStriBString";
+            let mut bytes: Vec<u8> = Vec::with_capacity(src.len());
+            for c in src.chars() {
+                let cp = c as u32;
+                if raw_bytes && cp <= 0xFF {
+                    bytes.push(cp as u8);
+                } else {
+                    let mut buf = [0u8; 4];
+                    bytes.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());
+                }
+            }
+            let mut dirs: Vec<String> = Vec::new();
+            if args.len() >= 3 {
+                if let Value::Array(a) = val(&args, 2)? {
+                    for cell in a.borrow().elems.iter() {
+                        if let Ok(s) = as_str(&cell.borrow()) {
+                            dirs.push(s);
+                        }
+                    }
+                }
+            }
+            let records = crate::parse_diag::diagnose(&bytes, &dirs);
+            let err_values: Vec<Value> = records
+                .into_iter()
+                .map(|r| {
+                    make_struct(
+                        "parseError",
+                        vec![
+                            (
+                                "error",
+                                cell_new(Value::Enum("errorType".to_string(), r.ord)),
+                            ),
+                            ("fileName", cell_new(Value::Str(r.file_name))),
+                            ("lineNumber", cell_new(Value::Int(r.line))),
+                            ("columnNumber", cell_new(Value::Int(r.col))),
+                            ("message", cell_new(Value::Str(r.msg))),
+                            ("errorLine", cell_new(Value::Str(r.error_line))),
+                        ],
+                    )
+                })
+                .collect();
+            Ok(make_program(err_values))
+        }
+        "errorCount" => {
+            need_args(name, &args, 1)?;
+            let v = val(&args, 0)?;
+            match field_get(&v, "errors") {
+                Ok(Value::Array(a)) => Ok(Value::Int(a.borrow().elems.len() as i64)),
+                _ => Err(type_error()),
+            }
+        }
+        "getError" => {
+            need_args(name, &args, 2)?;
+            let v = val(&args, 0)?;
+            let idx = as_int(&val(&args, 1)?)?;
+            match field_get(&v, "errors") {
+                Ok(Value::Array(a)) => {
+                    let cell = {
+                        let b = a.borrow();
+                        if idx < 1 || idx as usize > b.elems.len() {
+                            return Err(range_error());
+                        }
+                        b.elems[(idx - 1) as usize].clone()
+                    };
+                    let v = cell.borrow().clone();
+                    Ok(deep_clone(&v))
+                }
+                _ => Err(type_error()),
+            }
+        }
         "parseJson" => builtin_parse_json(&args),
         "fromJson" => builtin_from_json(&args),
         "toJson" => {
@@ -7942,6 +8015,15 @@ fn builtin_width(args: &[Arg]) -> RtResult<Value> {
         Value::Str(s) => Ok(Value::Int(s.chars().map(char_width).sum())),
         _ => Err(type_error()),
     }
+}
+
+pub fn literal_escape_str(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        out.push_str(&literal_escape_char(c));
+    }
+    out.push('"');
+    out
 }
 
 pub fn literal_escape_char(c: char) -> String {

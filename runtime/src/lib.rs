@@ -7,6 +7,7 @@ pub mod cow;
 pub mod crypto;
 pub mod io;
 pub mod ops;
+pub mod parse_diag;
 pub mod value;
 
 pub use cells::*;

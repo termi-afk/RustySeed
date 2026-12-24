@@ -407,7 +407,7 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
         }
         "time" => Ok(default_time_value()),
         "duration" => Ok(make_duration(0)),
-        "program" => Ok(Value::Enum("PROGRAM".to_string(), 0)),
+        "program" => Ok(make_program_empty()),
         "jsonValue" | "jsonNull" => Ok(Value::Struct(Rc::new(RefCell::new(StructVal {
             type_name: "jsonNull".to_string(),
             fields: Vec::new(),
@@ -627,6 +627,26 @@ pub fn json_field_for_name(struct_type: &str, json_name: &str) -> Option<String>
         }
         None
     })
+}
+
+pub fn make_program_empty() -> Value {
+    make_struct(
+        "program",
+        vec![
+            ("empty", cell_new(Value::Bool(true))),
+            ("errors", cell_new(new_array_val(1, Vec::new(), "parseError"))),
+        ],
+    )
+}
+
+pub fn make_program(errors: Vec<Value>) -> Value {
+    make_struct(
+        "program",
+        vec![
+            ("empty", cell_new(Value::Bool(false))),
+            ("errors", cell_new(new_array_val(1, errors, "parseError"))),
+        ],
+    )
 }
 
 pub fn make_struct_element(field_name: &str, type_name: &str) -> Value {
