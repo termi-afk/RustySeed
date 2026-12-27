@@ -365,6 +365,9 @@ def run_one(job: Job, cfg: Config) -> Result:
         with olog.open("wb") as out, elog.open("wb") as err:
             run_env = dict(cfg.env)
             run_env["RS7_PROGRAM_DIR"] = str(job.path.parent.resolve())
+            seed7_lib = Path(__file__).resolve().parent.parent / "references" / "seed7" / "lib"
+            if seed7_lib.is_dir():
+                run_env["RS7_LIB_DIR"] = str(seed7_lib)
             # Headless keyboard simulation: graph-keyboard readers
             # see 'q' at EOF so draw-and-exit and event-loop programs
             # terminate as if the user pressed q.
