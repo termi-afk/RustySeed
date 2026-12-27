@@ -4611,7 +4611,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             }
             let c = cell_arg(&args, 0)?;
             // clear(window, color) from draw.s7i: headless no-op.
-            if matches!(&*c.borrow(), Value::Struct(_) | Value::File(_)) {
+            if matches!(&*c.borrow(), Value::Struct(_) | Value::File(_) | Value::Int(_)) {
                 return Ok(Value::Void);
             }
             let mut b = c.borrow_mut();

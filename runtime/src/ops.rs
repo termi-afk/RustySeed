@@ -1949,8 +1949,7 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             let s = match &a {
                 Value::Str(s) => s.clone(),
                 Value::Char(c) => c.to_string(),
-                Value::Int(_) | Value::BigInt(_) => value_to_string(&a),
-                _ => return Err(type_error()),
+                _ => value_to_string(&a),
             };
             let n = if n <= 0 { 0usize } else { n as usize };
             Ok(Value::Str(pad_string(&s, n, op)))
