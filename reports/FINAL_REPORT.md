@@ -53,25 +53,28 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **85 passed, 3 compile_error,
-0 compile_timeout, 21 runtime_error, 20 timeout** (2026-12-24 `--no-cache`
+Result (`reports/official.json`, `reports/official.md`): **93 passed, 3 compile_error,
+0 compile_timeout, 16 runtime_error, 17 timeout** (2026-12-27 `--no-cache`
 run, after the completed `parseStri` diagnostics engine, headless draw
-stubs, struct-field vivification and compile-time improvements; out of
-129; wall ~640 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
+stubs, struct-field vivification, simulated quit-key keyboard input
+(`RS7_QUIT_KEY=q` in the runner) and compile-time improvements; out of
+129; wall 536 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
 this run `chkint` and `chkbig` both pass (`chkint` compiles within the
 limit via statement chunking plus rustc parallel frontend and exits 0,
 with one diagnostic group mismatching from the 32-bit `char` sentinel
 limitation), `dnafight` compiles and runs after `varfunc` accessor
-parsing, and `chkerr` passes with all diagnostic groups reported
-correctly (verified standalone with 0 `***` lines).
-Earlier runs scored 83, 77, 70, 69 (final35/final37), 63 under load
+parsing, `chkerr` passes with all diagnostic groups reported correctly
+(verified standalone with 0 `***` lines), and the quit-key simulation
+lets `clock`, `clock2`, `clock3`, `hal`, `ms`, `sl` and `planets`
+terminate headlessly.
+Earlier runs scored 85, 83, 77, 70, 69 (final35/final37), 63 under load
 (final36, 8 compile_timeouts) and 59 in a three-host sharded Docker run
 (9 compile_timeouts): the eight large `chk*` compiles (`chkarr`, `chkbig`,
 `chkdb`, `chkflt`, `chkidx`, `chkint`, `chkset`, `chkstr`) starve each
 other at `-j 4` when the host is loaded, so those suites flip between
 pass and compile-timeout depending on machine load. Standalone, `chkbig`
 compiles in ~80 s and runs to completion with 0 diagnostics in ~47 s
-(just over the runner's 45 s runtime limit). Treat 59–85 as the observed
+(just over the runner's 45 s runtime limit). Treat 59–93 as the observed
 pass range depending on host load and code version.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
