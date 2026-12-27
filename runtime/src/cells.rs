@@ -512,10 +512,10 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
                     }
                 }
                 Ok(new_hash_val("", ""))
-            } else if l.starts_with("hash") {
-                Ok(new_hash_val("", ""))
             } else if l.starts_with("hashset") {
                 Ok(new_set_val(false))
+            } else if l.starts_with("hash") {
+                Ok(new_hash_val("", ""))
             } else if l.starts_with("set of") {
                 let elem = t["set of".len()..].trim();
                 let bit = elem == "integer" || elem == "char" || elem == "bitset";

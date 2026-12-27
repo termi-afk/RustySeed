@@ -4657,6 +4657,30 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
         "parseStri" | "parseStriBString" => {
             need_args(name, &args, 1)?;
             let src = as_str(&val(&args, 0)?)?;
+            // COW programs (cowStart(...)): keep the cow fields the
+            // execute() interpreter needs, grafting the standard
+            // errors/empty fields for errorCount/getError.
+            if let Some(cow_prog) = crate::cow::parse_stri_cow(&src) {
+                let cnt = crate::cow::program_error_count(&cow_prog).unwrap_or(0);
+                let mut errs: Vec<Value> = Vec::new();
+                if cnt > 0 {
+                    if let Some(e) = crate::cow::program_error(&cow_prog, 1) {
+                        errs.push(e);
+                    }
+                }
+                if let Value::Struct(s) = &cow_prog {
+                    let mut b = s.borrow_mut();
+                    b.fields.push((
+                        "errors".to_string(),
+                        cell_new(new_array_val(1, errs, "parseError")),
+                    ));
+                    b.fields.push((
+                        "empty".to_string(),
+                        cell_new(Value::Bool(false)),
+                    ));
+                }
+                return Ok(cow_prog);
+            }
             let raw_bytes = name == "parseStriBString";
             let mut bytes: Vec<u8> = Vec::with_capacity(src.len());
             if raw_bytes {
@@ -4678,6 +4702,16 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                         if let Ok(s) = as_str(&cell.borrow()) {
                             dirs.push(s);
                         }
+                    }
+                }
+            }
+            // Fallback include directories (RS7_LIB_DIR, ':'-separated),
+            // set by the corpus runner so runtime-parsed headers that
+            // include standard library files resolve headlessly.
+            if let Ok(extra) = std::env::var("RS7_LIB_DIR") {
+                for d in extra.split(':') {
+                    if !d.is_empty() && !dirs.iter().any(|x| x == d) {
+                        dirs.push(d.to_string());
                     }
                 }
             }
@@ -8335,6 +8369,16 @@ fn builtin_incl_excl(args: &[Arg], incl: bool) -> RtResult<Value> {
         }
         Value::Hash(h) => {
             if incl {
+                // 2-argument form (hashset represented as Hash):
+                // insert the key with itself as value.
+                if args.len() == 2 {
+                    let key = val(args, 1)?;
+                    let mut b = h.borrow_mut();
+                    b.map.entry(HKey(deep_clone(&key))).or_insert_with(|| {
+                        Rc::new(RefCell::new(deep_clone(&key)))
+                    });
+                    return Ok(Value::Void);
+                }
                 need_args(name, args, 3)?;
                 let key = val(args, 1)?;
                 let value = val(args, 2)?;

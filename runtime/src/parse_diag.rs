@@ -1557,8 +1557,10 @@ impl Scanner {
                 {
                     exp_sym(self, "is", &tok);
                 }
-                // E7: ("string" NAME expects ')'.
-                if matches!(tok, Tok::Name(_))
+                // E7: ("string" NAME expects ')'. Plain names only:
+                // operator tokens (e.g. ',' in call arguments) continue
+                // the expression.
+                if matches!(&tok, Tok::Name(n) if !n.starts_with('\0'))
                     && matches!(prev.last(), Some(Tok::Str(_)))
                     && prev.len() >= 2
                     && prev[prev.len() - 2] == Tok::Other("(".to_string())
