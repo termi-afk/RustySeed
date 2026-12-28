@@ -125,7 +125,7 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         "_GENERATE_EMPTY_CLIB_FILE" | "_GENERATE_EMPTY_CLIB_FILE8" => return Ok(io::clib_null()),
         "black" | "white" | "red" | "green" | "blue" | "yellow" | "cyan" | "magenta"
         | "gray" | "grey" | "brown" | "orange" | "pink" | "purple" | "lightGray"
-        | "darkGray" | "dark_red" | "dark_green" | "dark_blue" | "dark_magenta"
+        | "darkGray" | "dark_gray" | "dark_red" | "dark_green" | "dark_blue" | "dark_magenta"
         | "dark_cyan" | "light_gray" | "middle_gray" | "light_red" | "light_green"
         | "light_blue" | "light_magenta" | "light_cyan" | "lavender" | "amber"
         | "light_pink" | "mint" | "forestgreen" | "middle_blue" | "Black"

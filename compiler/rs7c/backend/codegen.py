@@ -2563,6 +2563,25 @@ class Codegen:
         else:
             self.ret_ty = Ty("unknown", "?")
             self.result_cell = None
+        # DYNAMIC interface declarations dispatch at runtime to the
+        # implementing struct's function of the same name/arity.
+        if _g(decl, "dynamic", False) and param_infos and param_infos[0].mode != "thunk":
+            for cand in self.funcs_by_name.get(fi.name, []):
+                if cand is fi or _g(cand.decl, "dynamic", False):
+                    continue
+                if len(cand.params) != len(fi.params) or not cand.params:
+                    continue
+                pty = self.resolve_tr(_g(cand.params[0], "type"))
+                if pty.kind != "struct":
+                    continue
+                cname = names.func_name(cand.name, cand.index)
+                first_cell = param_infos[0].cell
+                call_args = ", ".join(
+                    ["vm", "g"] + [vi.cell + ".clone()" for vi in param_infos])
+                lines.append(
+                    f"    if rs7_matches(&read(&{first_cell}), {names.rs_str(pty.name)}) {{")
+                lines.append(f"        return {cname}({call_args});")
+                lines.append("    }")
         action_name = _g(decl, "action", "") or ""
         if action_name == "BST_APPEND" and len(fi.params) >= 2:
             dest_vi = self.lookup(_g(fi.params[0], "name", ""))

@@ -99,6 +99,9 @@ pub(crate) fn range_error() -> Signal {
     Signal::exn("RANGE_ERROR")
 }
 pub fn type_error() -> Signal {
+    if std::env::var_os("RS7_DEBUG_TYPE").is_some() {
+        eprintln!("TYPE_ERROR raised:\n{}", std::backtrace::Backtrace::force_capture());
+    }
     Signal::exn("TYPE_ERROR")
 }
 pub(crate) fn index_error() -> Signal {
@@ -732,6 +735,25 @@ pub fn value_to_string(v: &Value) -> String {
                 return js;
             }
             let s = s.borrow();
+            if s.type_name == "vector3d" {
+                let getf = |name: &str| -> f64 {
+                    s.fields
+                        .iter()
+                        .find(|(n, _)| n == name)
+                        .and_then(|(_, c)| match &*c.borrow() {
+                            Value::Float(f) => Some(*f),
+                            Value::Int(i) => Some(*i as f64),
+                            _ => None,
+                        })
+                        .unwrap_or(0.0)
+                };
+                return format!(
+                    "({:.2}, {:.2}, {:.2})",
+                    getf("x"),
+                    getf("y"),
+                    getf("z")
+                );
+            }
             if s.type_name == "time" {
                 let get = |name: &str| -> i64 {
                     s.fields
@@ -962,7 +984,7 @@ pub fn matches_type(v: &Value, type_name: &str) -> bool {
     match v {
         Value::Void => t == "void",
         Value::Bool(_) => t == "boolean" || t == "bool",
-        Value::Int(_) => t == "integer" || t == "int",
+        Value::Int(_) => t == "integer" || t == "int" || t == "color" || t == "pixel",
         Value::BigInt(b) => {
             t == "bigInteger"
                 || t == "bigint"
@@ -1010,6 +1032,11 @@ pub fn matches_type(v: &Value, type_name: &str) -> bool {
                     return hint == "set of integer" || hint == "set of char";
                 }
                 if hint == "bitset" && (base == "set of integer" || base == "set of char") {
+                    return true;
+                }
+                // Array of an interface type: elements are structs
+                // implementing the interface; accept any struct array.
+                if base == "interface" {
                     return true;
                 }
                 false
@@ -1626,6 +1653,36 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
                 }
             }
             _ => {}
+        }
+    }
+    // vector3d arithmetic (vector3d.s7i operators).
+    if let (Some((ax, ay, az)), Some((bx, by, bz))) =
+        (crate::cells::vec3_of(&a), crate::cells::vec3_of(&b))
+    {
+        match op {
+            "+" => return Ok(crate::cells::make_vec3(ax + bx, ay + by, az + bz)),
+            "-" => return Ok(crate::cells::make_vec3(ax - bx, ay - by, az - bz)),
+            "=" => return Ok(Value::Bool(ax == bx && ay == by && az == bz)),
+            "<>" => return Ok(Value::Bool(!(ax == bx && ay == by && az == bz))),
+            _ => {}
+        }
+    }
+    if let Some((ax, ay, az)) = crate::cells::vec3_of(&a) {
+        if let Some(s) = to_f64(&b) {
+            match op {
+                "*" => return Ok(crate::cells::make_vec3(ax * s, ay * s, az * s)),
+                "/" => return Ok(crate::cells::make_vec3(ax / s, ay / s, az / s)),
+                "+" => return Ok(crate::cells::make_vec3(ax + s, ay + s, az + s)),
+                "-" => return Ok(crate::cells::make_vec3(ax - s, ay - s, az - s)),
+                _ => {}
+            }
+        }
+    }
+    if let Some((bx, by, bz)) = crate::cells::vec3_of(&b) {
+        if op == "*" {
+            if let Some(s) = to_f64(&a) {
+                return Ok(crate::cells::make_vec3(s * bx, s * by, s * bz));
+            }
         }
     }
     match op {
@@ -2412,6 +2469,11 @@ pub fn parse_bigint_base(s: &str, base: i64) -> RtResult<BigInt> {
 }
 
 pub fn op_un(op: &str, a: Value) -> RtResult<Value> {
+    if op == "-" {
+        if let Some((x, y, z)) = crate::cells::vec3_of(&a) {
+            return Ok(crate::cells::make_vec3(-x, -y, -z));
+        }
+    }
     match op {
         "+" => match a {
             Value::Int(_) | Value::BigInt(_) | Value::Rational(_) | Value::Float(_) | Value::Complex { .. } => Ok(a),

@@ -504,13 +504,24 @@ pub fn keyboard() -> Value {
 /// (e.g. by the corpus runner), getc on the graph keyboard at EOF
 /// returns this char instead of the EOF char, so event loops that
 /// quit on 'q' terminate as they would when a user presses q.
+/// When the configured char is 'q', calls alternate q/n/q/... so
+/// that prompts waiting for a Y/N answer also terminate.
 pub fn quit_key_char() -> Option<char> {
     static QUIT: std::sync::OnceLock<Option<char>> = std::sync::OnceLock::new();
-    *QUIT.get_or_init(|| {
+    static CALLS: std::sync::atomic::AtomicUsize =
+        std::sync::atomic::AtomicUsize::new(0);
+    let base = *QUIT.get_or_init(|| {
         std::env::var("RS7_QUIT_KEY")
             .ok()
             .and_then(|s| s.chars().next())
-    })
+    });
+    let base = base?;
+    let n = CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    if base == 'q' && n % 2 == 1 {
+        Some('n')
+    } else {
+        Some(base)
+    }
 }
 pub fn std_out() -> Value {
     Value::File(STD_OUT.with(|f| f.clone()))

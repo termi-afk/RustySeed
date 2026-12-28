@@ -439,7 +439,7 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         "NIL" => Ok(v_void()),
         "STD_OUT" => Ok(Value::File("stdout".into())),
         "STD_ERR" => Ok(Value::File("stderr".into())),
-        "STD_IN" => Ok(Value::File("stdin".into())),
+        "STD_IN" | "KEYBOARD" | "GRAPH_KEYBOARD" => Ok(Value::File("stdin".into())),
         "STD_NULL" | "CLIB_NULL_FILE" | "NULL" => Ok(v_void()),
         "PROGRAM" => Ok(v_string("program")),
         "integer.first" => Ok(v_int(i64::MIN)),

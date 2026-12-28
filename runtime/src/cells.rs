@@ -76,6 +76,39 @@ pub fn duration_from_int_unit(n: i64, name: &str) -> Option<Value> {
     })
 }
 
+/// Extract (x, y, z) from a vector3d struct value (vector3d.s7i).
+pub fn vec3_of(v: &Value) -> Option<(f64, f64, f64)> {
+    if let Value::Struct(s) = v {
+        let b = s.borrow();
+        if b.type_name == "vector3d" {
+            let get = |n: &str| {
+                b.fields.iter().find(|(x, _)| x == n).and_then(|(_, c)| {
+                    match &*c.borrow() {
+                        Value::Float(f) => Some(*f),
+                        Value::Int(i) => Some(*i as f64),
+                        _ => None,
+                    }
+                })
+            };
+            if let (Some(x), Some(y), Some(z)) = (get("x"), get("y"), get("z")) {
+                return Some((x, y, z));
+            }
+        }
+    }
+    None
+}
+
+pub fn make_vec3(x: f64, y: f64, z: f64) -> Value {
+    make_struct(
+        "vector3d",
+        vec![
+            ("x", cell_new(Value::Float(x))),
+            ("y", cell_new(Value::Float(y))),
+            ("z", cell_new(Value::Float(z))),
+        ],
+    )
+}
+
 pub fn make_array(start: Value, elems: Vec<Value>, elem_hint: &str) -> RtResult<Value> {
     let (start_i, start_char) = match &start {
         Value::Int(n) => (*n, None),

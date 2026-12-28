@@ -3905,6 +3905,56 @@ fn make_array_str(items: Vec<String>, hint: &str) -> Value {
 // ------------------------------------------------------------ builtin dispatch
 
 pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> {
+    // vector3d.s7i entry points (skipped library).
+    if name == "vector3d" {
+        need_args(name, &args, 3)?;
+        return Ok(crate::cells::make_vec3(
+            as_f64(&val(&args, 0)?)?,
+            as_f64(&val(&args, 1)?)?,
+            as_f64(&val(&args, 2)?)?,
+        ));
+    }
+    if matches!(name, "dot" | "cross" | "reflect" | "unitVector" | "abs" | "sqrAbs") {
+        if let Ok(a0) = val(&args, 0) {
+            if let Some((ax, ay, az)) = crate::cells::vec3_of(&a0) {
+                let sqr = ax * ax + ay * ay + az * az;
+                return Ok(match name {
+                    "abs" => Value::Float(sqr.sqrt()),
+                    "sqrAbs" => Value::Float(sqr),
+                    "unitVector" => {
+                        let len = sqr.sqrt();
+                        crate::cells::make_vec3(ax / len, ay / len, az / len)
+                    }
+                    "dot" | "cross" | "reflect" => {
+                        need_args(name, &args, 2)?;
+                        let b0 = val(&args, 1)?;
+                        let (bx, by, bz) = crate::cells::vec3_of(&b0).ok_or_else(type_error)?;
+                        match name {
+                            "dot" => Value::Float(ax * bx + ay * by + az * bz),
+                            "cross" => crate::cells::make_vec3(
+                                ay * bz - az * by,
+                                az * bx - ax * bz,
+                                ax * by - ay * bx,
+                            ),
+                            _ => {
+                                let d = ax * bx + ay * by + az * bz;
+                                crate::cells::make_vec3(
+                                    ax - 2.0 * d * bx,
+                                    ay - 2.0 * d * by,
+                                    az - 2.0 * d * bz,
+                                )
+                            }
+                        }
+                    }
+                    _ => unreachable!(),
+                });
+            }
+        }
+    }
+    // unionfnd.s7i entry points (skipped library).
+    if matches!(name, "init_unionfind" | "num_groups" | "rank" | "group" | "union" | "is_connected") {
+        return builtin_unionfind(name, &args);
+    }
     match name {
         // ------------------------------------------------------------ core
         "ignore" => {
@@ -9282,6 +9332,155 @@ fn builtin_leb128_encode(args: &[Arg], unsigned: bool) -> RtResult<Value> {
         }
     }
     Ok(Value::Str(out))
+}
+
+/// unionfnd.s7i disjoint-set operations on a unionfind struct
+/// (items/ranks 1-based integer arrays plus ngroups), following
+/// the reference algorithms including rank path compression.
+fn builtin_unionfind(name: &str, args: &[Arg]) -> RtResult<Value> {
+    need_args(name, args, 1)?;
+    let uf_val = val(args, 0)?;
+    let st = match &uf_val {
+        Value::Struct(s) if s.borrow().type_name == "unionfind" => s.clone(),
+        _ => return Err(type_error()),
+    };
+    let get_arr = |field: &str| -> RtResult<std::rc::Rc<std::cell::RefCell<crate::value::ArrayVal>>> {
+        match field_get(&uf_val, field)? {
+            Value::Array(a) => Ok(a),
+            _ => Err(type_error()),
+        }
+    };
+    let to_vec = |a: &crate::value::ArrayVal| -> Vec<i64> {
+        a.elems
+            .iter()
+            .map(|c| as_int(&c.borrow()).unwrap_or(0))
+            .collect()
+    };
+    let set_field = |field: &str, v: Value| {
+        let mut b = st.borrow_mut();
+        if let Some((_, c)) = b.fields.iter_mut().find(|(n, _)| n == field) {
+            *c.borrow_mut() = v;
+        } else {
+            b.fields
+                .push((field.to_string(), std::rc::Rc::new(std::cell::RefCell::new(v))));
+        }
+    };
+    fn uf_rank(items: &[i64], ranks: &mut [i64], u: usize) -> RtResult<i64> {
+        if u < 1 || u > items.len() {
+            return Err(index_error());
+        }
+        if items[u - 1] as usize == u {
+            Ok(ranks[u - 1])
+        } else {
+            let rp = uf_rank(items, ranks, items[u - 1] as usize)?;
+            if ranks[u - 1] != rp {
+                ranks[u - 1] = rp;
+            }
+            Ok(rp)
+        }
+    }
+    fn uf_group(items: &[i64], u: i64) -> RtResult<i64> {
+        if u < 1 || u as usize > items.len() {
+            return Err(range_error());
+        }
+        let mut cur = u as usize;
+        loop {
+            let parent = items[cur - 1] as usize;
+            if parent == cur {
+                return Ok(cur as i64);
+            }
+            if parent < 1 || parent > items.len() {
+                return Err(range_error());
+            }
+            cur = parent;
+        }
+    }
+    match name {
+        "init_unionfind" => {
+            need_args(name, args, 2)?;
+            let n = as_int(&val(args, 1)?)?;
+            if n < 0 {
+                return Err(range_error());
+            }
+            let items: Vec<Value> = (1..=n).map(Value::Int).collect();
+            let ranks: Vec<Value> = vec![Value::Int(0); n as usize];
+            set_field("items", new_array_val(1, items, "integer"));
+            set_field("ranks", new_array_val(1, ranks, "integer"));
+            set_field("ngroups", Value::Int(n));
+            Ok(Value::Void)
+        }
+        "num_groups" => match field_get(&uf_val, "ngroups")? {
+            Value::Int(n) => Ok(Value::Int(n)),
+            _ => Err(type_error()),
+        },
+        "rank" => {
+            need_args(name, args, 2)?;
+            let u = as_int(&val(args, 1)?)?;
+            let items_arr = get_arr("items")?;
+            let ranks_arr = get_arr("ranks")?;
+            let items = to_vec(&items_arr.borrow());
+            let mut ranks = to_vec(&ranks_arr.borrow());
+            if u < 1 || u as usize > items.len() {
+                return Err(index_error());
+            }
+            let r = uf_rank(&items, &mut ranks, u as usize)?;
+            for (i, v) in ranks.iter().enumerate() {
+                *ranks_arr.borrow().elems[i].borrow_mut() = Value::Int(*v);
+            }
+            Ok(Value::Int(r))
+        }
+        "group" => {
+            need_args(name, args, 2)?;
+            let u = as_int(&val(args, 1)?)?;
+            let items_arr = get_arr("items")?;
+            let items = to_vec(&items_arr.borrow());
+            Ok(Value::Int(uf_group(&items, u)?))
+        }
+        "is_connected" => {
+            need_args(name, args, 3)?;
+            let u = as_int(&val(args, 1)?)?;
+            let v = as_int(&val(args, 2)?)?;
+            let items_arr = get_arr("items")?;
+            let items = to_vec(&items_arr.borrow());
+            Ok(Value::Bool(uf_group(&items, u)? == uf_group(&items, v)?))
+        }
+        "union" => {
+            need_args(name, args, 3)?;
+            let u = as_int(&val(args, 1)?)?;
+            let v = as_int(&val(args, 2)?)?;
+            let items_arr = get_arr("items")?;
+            let ranks_arr = get_arr("ranks")?;
+            let mut items = to_vec(&items_arr.borrow());
+            let mut ranks = to_vec(&ranks_arr.borrow());
+            let u_lead = uf_group(&items, u)? as usize;
+            let v_lead = uf_group(&items, v)? as usize;
+            if u_lead != v_lead {
+                let ru = uf_rank(&items, &mut ranks, u_lead)?;
+                let rv = uf_rank(&items, &mut ranks, v_lead)?;
+                if ru < rv {
+                    items[u_lead - 1] = v_lead as i64;
+                } else if rv < ru {
+                    items[v_lead - 1] = u_lead as i64;
+                } else {
+                    ranks[u_lead - 1] += 1;
+                    items[v_lead - 1] = u_lead as i64;
+                }
+                let ng = match field_get(&uf_val, "ngroups")? {
+                    Value::Int(n) => n - 1,
+                    _ => 0,
+                };
+                set_field("ngroups", Value::Int(ng));
+            }
+            for (i, v) in items.iter().enumerate() {
+                *items_arr.borrow().elems[i].borrow_mut() = Value::Int(*v);
+            }
+            for (i, v) in ranks.iter().enumerate() {
+                *ranks_arr.borrow().elems[i].borrow_mut() = Value::Int(*v);
+            }
+            Ok(Value::Void)
+        }
+        _ => Err(type_error()),
+    }
 }
 
 fn builtin_bytes2int(args: &[Arg]) -> RtResult<Value> {

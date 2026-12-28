@@ -14,7 +14,7 @@ BUILTIN_TYPES = SCALARS | frozenset({
     "ref_list", "proc", "type", "PRIMITIVE_FILE", "clib_file", "socket",
 })
 
-WIDENING = frozenset({"float", "bigInteger", "rational", "bigRational", "complex"})
+WIDENING = frozenset({"float", "bigInteger", "rational", "bigRational", "complex", "color", "pixel"})
 
 
 class Ty:
