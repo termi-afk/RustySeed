@@ -1,10 +1,10 @@
 # rs7c corpus report: algorithms
 
-Generated: 2026-12-24T00:44:45+00:00  
-Command: `run_corpus.py --corpus algorithms --exclude-network --rs7c /work/rs7c -j 16 --timeout 120 --workdir /work/.rs7cache-final2 --report-json reports/algorithms.json --report-md reports/algorithms.md`
+Generated: 2026-12-28T00:04:53+00:00  
+Command: `run_corpus.py --corpus algorithms --exclude-network --rs7c /work/rs7c -j 16 --timeout 120 --no-cache`
 
 - Selected: **1298**, passed: **1293** (99.92% of attempted), failed: **1**, skipped: **4**, from cache: 0
-- Time: compile 2975.93s, run 820.04s (summed over workers)
+- Time: compile 4966.98s, run 879.88s (summed over workers)
 
 ## Status counts
 
