@@ -5226,7 +5226,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                     // Headless simulated keypress on the graph
                     // keyboard (RS7_QUIT_KEY, set by the corpus
                     // runner): event loops see a quit key at EOF.
-                    if matches!(f.borrow().path.as_str(), "GRAPH_KEYBOARD" | "KEYBOARD" | "STD_IN") {
+                    if matches!(f.borrow().path.as_str(), "GRAPH_KEYBOARD" | "KEYBOARD") {
                         io::quit_key_char().unwrap_or(io::EOF_CHAR)
                     } else {
                         io::EOF_CHAR
