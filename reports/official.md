@@ -1,25 +1,24 @@
 # rs7c corpus report: official
 
-Generated: 2026-12-28T05:20:04+00:00  
+Generated: 2026-12-28T05:46:11+00:00  
 Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 180 --no-cache`
 
-- Selected: **129**, passed: **101** (78.29% of attempted), failed: **28**, skipped: **0**, from cache: 0
-- Time: compile 1084.29s, run 1069.43s (summed over workers)
+- Selected: **129**, passed: **102** (79.07% of attempted), failed: **27**, skipped: **0**, from cache: 0
+- Time: compile 1104.08s, run 1204.25s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 101 |
+| pass | 102 |
 | compile_error | 3 |
-| runtime_error | 4 |
-| timeout | 21 |
+| timeout | 24 |
 
 ## By category
 
 | category | total | pass | fail | skipped | pass % |
 |---|---:|---:|---:|---:|---:|
-| prg | 129 | 101 | 28 | 0 | 78.3 |
+| prg | 129 | 102 | 27 | 0 | 79.1 |
 
 ## Failures
 
@@ -31,24 +30,17 @@ Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 18
 | s7c.sd7 | 1 | rs7c exit 1: /work/references/seed7/lib/comp/act_act.s7i:27:38: error: expected ';' (found str literal '"ACE_CMP"') |
 | syntaxhl.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;) |
 
-### runtime_error (4)
-
-| program | exit | message |
-|---|---:|---|
-| db7.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
-| ide7.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
-| klondike.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
-| sokoban.sd7 | 1 | exit code 1: *** Uncaught exception INDEX_ERROR |
-
-### timeout (21)
+### timeout (24)
 
 | program | exit | message |
 |---|---:|---|
 | addup.sd7 |  | exceeded 45s |
 | calc7.sd7 |  | exceeded 45s |
 | chk_all.sd7 |  | exceeded 45s |
+| db7.sd7 |  | exceeded 45s |
 | gkbd.sd7 |  | exceeded 45s |
 | hamu.sd7 |  | exceeded 45s |
+| ide7.sd7 |  | exceeded 45s |
 | kbd.sd7 |  | exceeded 45s |
 | mind.sd7 |  | exceeded 45s |
 | nicoma.sd7 |  | exceeded 45s |
@@ -58,6 +50,7 @@ Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 18
 | raytrace.sd7 |  | exceeded 45s |
 | rever.sd7 |  | exceeded 45s |
 | snake.sd7 |  | exceeded 45s |
+| sokoban.sd7 |  | exceeded 45s |
 | spigotpi.sd7 |  | exceeded 45s |
 | startrek.sd7 |  | exceeded 45s |
 | sudoku7.sd7 |  | exceeded 45s |
