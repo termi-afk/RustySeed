@@ -3904,6 +3904,51 @@ fn make_array_str(items: Vec<String>, hint: &str) -> Value {
 
 // ------------------------------------------------------------ builtin dispatch
 
+/// Convert read/readln input text to the target cell's current
+/// type (Seed7 read(var) parses according to the variable type;
+/// failures raise RANGE_ERROR).
+fn convert_read_value(cell: &Cell, text: &str) -> RtResult<Value> {
+    let cur = cell.borrow().clone();
+    let t = text.trim();
+    match cur {
+        Value::Int(_) => {
+            let cleaned: String = t.chars().filter(|c| *c != '_').collect();
+            cleaned
+                .parse::<i64>()
+                .map(Value::Int)
+                .map_err(|_| Signal::exn("RANGE_ERROR"))
+        }
+        Value::BigInt(_) => {
+            let cleaned: String = t.chars().filter(|c| *c != '_').collect();
+            cleaned
+                .parse::<num_bigint::BigInt>()
+                .map(Value::BigInt)
+                .map_err(|_| Signal::exn("RANGE_ERROR"))
+        }
+        Value::Float(_) => {
+            let cleaned: String = t.chars().filter(|c| *c != '_').collect();
+            cleaned
+                .parse::<f64>()
+                .map(Value::Float)
+                .map_err(|_| Signal::exn("RANGE_ERROR"))
+        }
+        Value::Bool(_) => {
+            if t.eq_ignore_ascii_case("TRUE") {
+                Ok(Value::Bool(true))
+            } else if t.eq_ignore_ascii_case("FALSE") {
+                Ok(Value::Bool(false))
+            } else {
+                Err(Signal::exn("RANGE_ERROR"))
+            }
+        }
+        Value::Char(_) => match t.chars().next() {
+            Some(c) => Ok(Value::Char(c)),
+            None => Err(Signal::exn("RANGE_ERROR")),
+        },
+        _ => Ok(Value::Str(text.to_string())),
+    }
+}
+
 pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> {
     // vector3d.s7i entry points (skipped library).
     if name == "vector3d" {
@@ -5289,7 +5334,8 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                     } else {
                         word
                     };
-                    set(c, v_string(&final_v));
+                    let cv = convert_read_value(&c, &final_v)?;
+                    set(c, cv);
                     return Ok(Value::Void);
                 }
             }
@@ -5299,7 +5345,8 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                         Value::File(f) => f.borrow_mut().getwd(),
                         _ => String::new(),
                     };
-                    set(c, v_string(&word));
+                    let cv = convert_read_value(&c, &word)?;
+                    set(c, cv);
                 } else if args.len() >= 2 {
                     if let (Some(Arg::Cell(c)), Some(dv)) = (args.get(1), args.get(2)) {
                         set(c, v_string(&as_str(&dv.read())?));
@@ -5327,7 +5374,8 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                         if line.is_empty() && args.len() >= 3 {
                             line = as_str(&val(&args, 2)?)?;
                         }
-                        set(c, v_string(&line));
+                        let cv = convert_read_value(&c, &line)?;
+                        set(c, cv);
                         did = true;
                     }
                 } else {
@@ -5351,7 +5399,8 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                     if line.is_empty() && args.len() >= 2 {
                         line = as_str(&val(&args, 1)?)?;
                     }
-                    set(c, v_string(&line));
+                    let cv = convert_read_value(&c, &line)?;
+                    set(c, cv);
                 }
             }
             Ok(Value::Void)
