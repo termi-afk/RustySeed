@@ -10,7 +10,8 @@ Current verified state (2026-12-24, latest official run):
 - Official `references/seed7/prg`: **108 passed** (latest `--no-cache`
   local run, with simulated quit-key `RS7_QUIT_KEY=q`), 2 compile
   errors (the intentionally invalid `err`/`syntaxhl` inputs),
-  0 compile timeouts, 0 runtime errors, 19 timeouts (of 129).
+  0 compile timeouts, 2 runtime errors (`nicoma`/`queen`:
+  RANGE_ERROR on numeric input at EOF), 17 timeouts (of 129).
   Earlier runs scored 103, 102, 101, 100, 99, 97, 95, 94, 93, 85, 83, 77, 70, 69
   (final35/final37), 63 under load (final36, 8 compile timeouts) and 59
   in a three-host sharded Docker run (9 compile timeouts) —

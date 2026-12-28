@@ -63,7 +63,7 @@ hence `--timeout 120`; all pass.
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
 Result (`reports/official.json`, `reports/official.md`): **108 passed, 2 compile_error,
-0 compile_timeout, 0 runtime_error, 19 timeout** (2026-12-28 `--no-cache`
+0 compile_timeout, 2 runtime_error, 17 timeout** (2026-12-28 `--no-cache`
 run, after the completed `parseStri` diagnostics engine, headless draw
 stubs, struct-field vivification, simulated quit-key keyboard input
 (`RS7_QUIT_KEY=q` in the runner) and compile-time improvements; out of
