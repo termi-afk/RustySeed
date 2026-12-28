@@ -1874,6 +1874,10 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             }
         }
         "&" => match (&a, &b) {
+            // Dialog element composition (dialog.s7i `&`): keep the
+            // left element headlessly.
+            (Value::Struct(_), _) => Ok(a.clone()),
+            (_, Value::Struct(_)) => Ok(b.clone()),
             (Value::Set(_), Value::Set(_)) => set_op(&a, &b, "&"),
             (Value::Str(_), _) | (_, Value::Str(_)) => {
                 let sa = match &a {

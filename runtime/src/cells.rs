@@ -512,6 +512,8 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
         "file" | "text" | "listener" | "inetListener" | "socket" | "process" => {
             Ok(io::std_null())
         }
+        "cardSuit" => Ok(Value::Enum("cardSuit".to_string(), 0)),
+        "cardRank" => Ok(Value::Enum("cardRank".to_string(), 0)),
         "time" => Ok(default_time_value()),
         "duration" => Ok(make_duration(0)),
         "program" => Ok(make_program_empty()),
@@ -1148,6 +1150,18 @@ pub fn assign_op(cell: &Cell, op: &str, rhs: Value) -> RtResult<()> {
             *cell.borrow_mut() = Value::Int(nv);
             return Ok(());
         }
+    }
+    // Vivified placeholder fields (Int 0) used as arrays: treat as
+    // empty array start for `&:=` appends (e.g. cardDeck.cards from
+    // the skipped cards.s7i, whose factory only carries part of the
+    // field set).
+    if op == "&:=" && old_int == Some(0) && !matches!(rhs, Value::Int(_) | Value::Str(_) | Value::Char(_)) {
+        let arr = match &rhs {
+            Value::Array(a) => new_array_val(1, a.borrow().elems.iter().map(|c| deep_clone(&c.borrow())).collect(), &a.borrow().hint),
+            v => new_array_val(1, vec![deep_clone(v)], ""),
+        };
+        *cell.borrow_mut() = arr;
+        return Ok(());
     }
     // Bitstream output extension: outStream &:= extension (bitdata.s7i).
     if op == "&:=" {

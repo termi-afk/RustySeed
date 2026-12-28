@@ -72,6 +72,10 @@ fn rs7_matches(v: &Value, ty: &str) -> bool {
     }
     false
 }
+
+fn rs7_enum_is(v: &Value, ty: &str, ord: i64) -> bool {
+    matches!(v, Value::Enum(t, o) if t == ty && *o == ord)
+}
 '''
 
 
@@ -2576,22 +2580,43 @@ class Codegen:
             self.ret_ty = Ty("unknown", "?")
             self.result_cell = None
         # DYNAMIC interface declarations dispatch at runtime to the
-        # implementing struct's function of the same name/arity.
+        # implementing function of the same name/arity: struct-typed
+        # first parameters match on the runtime struct type, and
+        # enum-literal marker parameters (e.g. PATTERN(SQUARE_BLOCK,
+        # ROT_1)) match on the enum ordinal.
         if _g(decl, "dynamic", False) and param_infos and param_infos[0].mode != "thunk":
             for cand in self.funcs_by_name.get(fi.name, []):
                 if cand is fi or _g(cand.decl, "dynamic", False):
                     continue
                 if len(cand.params) != len(fi.params) or not cand.params:
                     continue
-                pty = self.resolve_tr(_g(cand.params[0], "type"))
-                if pty.kind != "struct":
+                conds: list[str] = []
+                usable = True
+                for j, cp in enumerate(cand.params):
+                    if _g(cp, "mode", "") == "marker":
+                        ev = self.types.enum_values.get(_g(cp, "name", ""))
+                        if ev is None:
+                            usable = False
+                            break
+                        conds.append(
+                            f"rs7_enum_is(&read(&{param_infos[j].cell}), "
+                            f"{names.rs_str(ev[0])}, {ev[1]})")
+                    elif j == 0:
+                        pty = self.resolve_tr(_g(cp, "type"))
+                        if pty.kind == "struct":
+                            conds.append(
+                                f"rs7_matches(&read(&{param_infos[j].cell}), "
+                                f"{names.rs_str(pty.name)})")
+                        elif pty.kind == "enum":
+                            conds.append(
+                                f"rs7_matches(&read(&{param_infos[j].cell}), "
+                                f"{names.rs_str(pty.name)})")
+                if not usable or not conds:
                     continue
                 cname = names.func_name(cand.name, cand.index)
-                first_cell = param_infos[0].cell
                 call_args = ", ".join(
                     ["vm", "g"] + [vi.cell + ".clone()" for vi in param_infos])
-                lines.append(
-                    f"    if rs7_matches(&read(&{first_cell}), {names.rs_str(pty.name)}) {{")
+                lines.append(f"    if {' && '.join(conds)} {{")
                 lines.append(f"        return {cname}({call_args});")
                 lines.append("    }")
         action_name = _g(decl, "action", "") or ""

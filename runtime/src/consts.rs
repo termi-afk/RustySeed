@@ -293,10 +293,26 @@ pub fn const_value(name: &str) -> RtResult<Value> {
                 vec![("value", cell_new(Value::Void))],
             ))
         }
-        // Card picture constants from the skipped cards.s7i.
-        "spades" | "clubs" | "hearts" | "diamonds" | "ace" | "king"
-        | "queen" | "jack" | "ten" | "cardBackside" | "two" | "three"
-        | "four" | "five" | "six" | "seven" | "eight" | "nine" => {
+        // Card suit/rank enum literals from the skipped cards.s7i
+        // (ordinals as declared there).
+        "clubs" => return Ok(enum_val("cardSuit", 0)),
+        "diamonds" => return Ok(enum_val("cardSuit", 1)),
+        "hearts" => return Ok(enum_val("cardSuit", 2)),
+        "spades" => return Ok(enum_val("cardSuit", 3)),
+        "two" => return Ok(enum_val("cardRank", 0)),
+        "three" => return Ok(enum_val("cardRank", 1)),
+        "four" => return Ok(enum_val("cardRank", 2)),
+        "five" => return Ok(enum_val("cardRank", 3)),
+        "six" => return Ok(enum_val("cardRank", 4)),
+        "seven" => return Ok(enum_val("cardRank", 5)),
+        "eight" => return Ok(enum_val("cardRank", 6)),
+        "nine" => return Ok(enum_val("cardRank", 7)),
+        "ten" => return Ok(enum_val("cardRank", 8)),
+        "jack" => return Ok(enum_val("cardRank", 9)),
+        "queen" => return Ok(enum_val("cardRank", 10)),
+        "king" => return Ok(enum_val("cardRank", 11)),
+        "ace" => return Ok(enum_val("cardRank", 12)),
+        "cardBackside" => {
             return Ok(make_struct("PRIMITIVE_WINDOW", Vec::new()))
         }
         "stdFont8" | "stdFont9" | "stdFont10" | "stdFont12" | "stdFont14"
