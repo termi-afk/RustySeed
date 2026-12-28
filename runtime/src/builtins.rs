@@ -4502,6 +4502,24 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                 _ => Err(type_error()),
             }
         }
+        "noEmptyStrings" => {
+            need_args(name, &args, 1)?;
+            match val(&args, 0)? {
+                Value::Array(a) => {
+                    let parts: Vec<String> = a
+                        .borrow()
+                        .elems
+                        .iter()
+                        .filter_map(|c| match &*c.borrow() {
+                            Value::Str(s) if !s.is_empty() => Some(s.clone()),
+                            _ => None,
+                        })
+                        .collect();
+                    Ok(make_array_str(parts, "string"))
+                }
+                _ => Err(type_error()),
+            }
+        }
         "reverse" => builtin_reverse(&args),
         "head" | "tail" => builtin_head_tail(name, &args),
         "isLetter" | "isDigit" | "isUpper" | "isLower" | "isWhiteSpace" | "isSpace"
@@ -5681,6 +5699,62 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             need_args(name, &args, 1)?;
             let n = as_str(&val(&args, 0)?)?;
             Ok(Value::Str(std::env::var(&n).unwrap_or_default()))
+        }
+        // CMD_CONFIG_VALUE action (cc_conf.s7i configValue): compile-time
+        // configuration of the reference Linux/gcc build, mirroring
+        // cmd_rtl.c's table over config.h/vers_linux.h values.
+        "configValue" => {
+            need_args(name, &args, 1)?;
+            let n = as_str(&val(&args, 0)?)?;
+            let v: &str = match n.as_str() {
+                "INTTYPE_SIZE" | "POINTER_SIZE" | "LONG_SIZE"
+                | "FLOATTYPE_SIZE" | "POINT_LIST_INT_SIZE" => {
+                    if n == "POINT_LIST_INT_SIZE" { "16" } else { "64" }
+                }
+                "INT_SIZE" => "32",
+                "FLOATTYPE_MANTISSA_BITS" => "52",
+                "FLOATTYPE_EXPONENT_OFFSET" => "1023",
+                "INT_RANGE_IN_FLOATTYPE_MAX" => "9007199254740992",
+                "MINIMUM_TRUNC_ARGUMENT" => "-9223372036854775808",
+                "MAXIMUM_TRUNC_ARGUMENT" => "9223372036854774784",
+                "DEFAULT_STACK_SIZE" => "16777216",
+                "VERSION_REVISION_LEVEL" => "12",
+                "CC_ERROR_FILEDES" => "2",
+                "CC_VERSION_INFO_FILEDES" => "1",
+                "INT_DIV_OVERFLOW" | "INT_REM_OVERFLOW" => "5",
+                "RAND_MULTIPLIER" => "6364136223846793005",
+                "RAND_INCREMENT" => "1442695040888963407",
+                "PIXEL_ALPHA_MASK" | "PIXEL_RED_MASK" | "PIXEL_GREEN_MASK"
+                | "PIXEL_BLUE_MASK" => "0",
+                "WITH_RTL_ARRAY_CAPACITY" | "WITH_ARRAY_CAPACITY"
+                | "USE_WMAIN" | "USE_WINMAIN" | "USE_START_MAIN"
+                | "USE_DO_EXIT" | "HAS_VECTORED_EXCEPTION_HANDLER" => "FALSE",
+                // String-valued keys default to empty (ccConf fields
+                // also vivify empty); capability keys default TRUE.
+                _ if n.ends_with("_SIZE") || n.contains("FILEDES")
+                    || n.contains("MASK") || n.contains("OVERFLOW") => "0",
+                _ => "TRUE",
+            };
+            Ok(Value::Str(v.to_string()))
+        }
+        // osfiles.s7i convDosPath: normalize DOS/Windows paths.
+        "convDosPath" => {
+            need_args(name, &args, 1)?;
+            let p = as_str(&val(&args, 0)?)?.replace('\\', "/");
+            let b = p.as_bytes();
+            let mut s = if b.len() >= 2 && b[1] == b':' && b[0].is_ascii_alphabetic() {
+                let rest = p[2..].trim_start_matches('/');
+                format!("/{}/{}", (b[0] as char).to_ascii_lowercase(), rest)
+            } else {
+                p.clone()
+            };
+            while s.contains("//") {
+                s = s.replace("//", "/");
+            }
+            if s.len() > 1 && s.ends_with('/') {
+                s.pop();
+            }
+            Ok(Value::Str(s))
         }
         "exit" => {
             need_args(name, &args, 0)?;

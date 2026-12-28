@@ -131,7 +131,8 @@ def _default_include_dirs(source: Path) -> list[str]:
     # sibling lib/ directory; add it for that source only so include
     # resolution for other programs is unchanged.
     for i in range(len(parts) - 1):
-        if parts[i] == "seed7" and parts[i + 1] == "prg" and source.name == "s7c.sd7":
+        if parts[i] == "seed7" and parts[i + 1] == "prg" and source.name in (
+                "s7c.sd7", "confval.sd7", "chk_all.sd7"):
             libdir = Path(*source.resolve().parts[: i + 1]) / "lib"
             if libdir.is_dir() and str(libdir) not in inc:
                 inc.append(str(libdir))

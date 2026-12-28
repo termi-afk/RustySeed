@@ -9,6 +9,7 @@ from __future__ import annotations
 import dataclasses
 import math
 import sys
+import zlib
 from typing import Any, Optional
 
 from . import names
@@ -1064,6 +1065,10 @@ class Codegen:
             cell = self.compile_cell(target)
             key = self.compile_expr(_g(st, "index"))
             val = self.compile_expr(_g(st, "value"))
+            # Nested `@:= [k1] [k2] v`: descend through index_cell.
+            for extra in _g(st, "extra_indexes", []) or []:
+                cell = f"index_cell(&({cell}), {key})?"
+                key = self.compile_expr(extra)
             return f"{pad}at_assign(&({cell}), {key}, {val})?;\n"
         if cls == "IfStmt":
             return self._compile_if(st, ind)
@@ -1495,6 +1500,9 @@ class Codegen:
             cell = self.compile_cell(_g(expr, "target"))
             key = self.compile_expr(_g(expr, "index"))
             val = self.compile_expr(_g(expr, "value"))
+            for extra in _g(expr, "extra_indexes", []) or []:
+                cell = f"index_cell(&({cell}), {key})?"
+                key = self.compile_expr(extra)
             return ("(|| -> RtResult<Value> { let rs7_tgt: Cell = " + cell +
                     "; at_assign(&(rs7_tgt.clone()), " + key + ", " + val +
                     ")?; Ok(read(&rs7_tgt)) })()?")
@@ -1535,6 +1543,10 @@ class Codegen:
         if self.strict:
             self.fail(expr, f"unsupported expression: {cls}")
         return f'call_builtin(vm, {names.rs_str("UNSUPPORTED:" + cls)}, Vec::new())?'
+
+    @staticmethod
+    def _action_ord(action_name: str) -> int:
+        return zlib.crc32(action_name.encode("utf-8")) & 0x7FFFFFFF
 
     def _compile_literal(self, expr: Any) -> str:
         kind = _g(expr, "kind", "")
@@ -1581,6 +1593,9 @@ class Codegen:
             return f"v_string({names.rs_str(s)})"
         if kind == "null":
             return "v_void()"
+        if kind == "action":
+            return (f"Value::Enum({names.rs_str('action')}.to_string(), "
+                    f"{self._action_ord(str(val))})")
         if isinstance(val, bool):
             return "v_bool(true)" if val else "v_bool(false)"
         if isinstance(val, int):
@@ -1975,10 +1990,11 @@ class Codegen:
                     # Require the type name to match for overload selection.
                     if _cls(args[i]) == "Name":
                         pty = self.resolve_tr(_g(p, "type"))
-                        if _g(args[i], "name", "") != pty.canon:
+                        anm = _g(args[i], "name", "")
+                        if anm != pty.canon and anm != _g(p, "name", ""):
                             ok = False
                             break
-                        exact += 1
+                        exact += 2
                     compats.append("yes")
                     continue
                 aty = self.infer_type(args[i])
@@ -2304,6 +2320,10 @@ class Codegen:
                         out.append(f"rs7_c{j}.clone()")
                     elif mode == "out":
                         out.append("cell_empty()")
+                    elif mode == "ref":
+                        # Read-only reference: wrap the evaluated value
+                        # (mirrors the direct-call path).
+                        out.append(f"cell_ro(rs7_a{j}.clone())")
                     else:
                         if self.strict:
                             self.fail(args[j], f"argument {j + 1} of '{fi.name}' must be an lvalue for '{mode}' parameter")
@@ -2354,6 +2374,27 @@ class Codegen:
                 continue
             p = fi.params[j]
             pty = self.resolve_tr(_g(p, "type"))
+            if _g(p, "mode", "") == "marker":
+                mname = _g(p, "name", "")
+                alts = [f"rs7_enum_is(&rs7_a{j}, \"action\", {self._action_ord(mname)})"]
+                ev = self.types.enum_values.get(mname)
+                if ev is not None:
+                    alts.append(f"rs7_enum_is(&rs7_a{j}, {names.rs_str(ev[0])}, {ev[1]})")
+                marker_ord = getattr(self, "_marker_ord", None)
+                if marker_ord is None:
+                    marker_ord = {}
+                    for _fis in self.funcs_by_name.values():
+                        for _fi in _fis:
+                            for _pp in _fi.params:
+                                if _g(_pp, "mode", "") == "marker":
+                                    marker_ord.setdefault(_g(_pp, "name", ""), len(marker_ord))
+                    self._marker_ord = marker_ord
+                if mname in marker_ord:
+                    alts.append(f"rs7_enum_is(&rs7_a{j}, \"symbol\", {marker_ord[mname]})")
+                if pty.kind != "unknown" and not pty.wildcard:
+                    alts.append(f"rs7_matches(&rs7_a{j}, {names.rs_str(self._match_name(pty))})")
+                conds.append("(" + " || ".join(alts) + ")")
+                continue
             if pty.kind == "unknown" or pty.wildcard:
                 continue
             if pty.kind == "struct":
@@ -2656,6 +2697,14 @@ class Codegen:
             if dest_vi is not None and ext_vi is not None:
                 lines.append(
                     f"    assign_op(&({dest_vi.cell}), \"&:=\", read(&{ext_vi.cell}))?;")
+        if action_name == "CMD_CONFIG_VALUE" and len(fi.params) == 1:
+            # s7c's compile-time configuration lookup (cc_conf.s7i):
+            # served by the runtime builtin table.
+            p_vi = self.lookup(_g(fi.params[0], "name", ""))
+            if p_vi is not None:
+                lines.append(
+                    f"    return call_builtin(vm, \"configValue\", "
+                    f"vec![Arg::Cell({p_vi.cell}.clone())]);")
         local_cells: list[str] = []
         for loc in _g(decl, "locals", []) or []:
             if _g(loc, "is_forward", False):

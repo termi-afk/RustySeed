@@ -31,6 +31,7 @@ pub fn const_value(name: &str) -> RtResult<Value> {
                 return default_value(prefix);
             }
             "first" | "last" => return typed_attr(prefix, attr),
+            "EMPTY" => return default_value(prefix),
             "EMPTY_SET" => return Ok(make_set_empty()),
             "EMPTY_HASH" => return Ok(make_hash("", "")),
             "EMPTY_ARRAY" => return Ok(new_array_val(1, Vec::new(), "")),
@@ -66,6 +67,26 @@ pub fn const_value(name: &str) -> RtResult<Value> {
     ];
     if let Some(ord) = ERROR_TYPE_NAMES.iter().position(|x| *x == n) {
         return Ok(enum_val("errorType", ord as i64));
+    }
+    // category.s7i symbolic object categories (used by s7c), in
+    // declaration order. Ordinals only need internal consistency.
+    const CATEGORY_NAMES: &[&str] = &[
+        "ILLEGALOBJECT", "SYMBOLOBJECT", "DECLAREDOBJECT", "FORWARDOBJECT",
+        "FWDREFOBJECT", "BLOCKOBJECT", "CALLOBJECT", "MATCHOBJECT",
+        "TYPEOBJECT", "FORMPARAMOBJECT", "INTOBJECT", "BIGINTOBJECT",
+        "CHAROBJECT", "STRIOBJECT", "BSTRIOBJECT", "ARRAYOBJECT",
+        "HASHOBJECT", "HASHELEMOBJECT", "STRUCTOBJECT", "STRUCTELEMOBJECT",
+        "CLASSOBJECT", "INTERFACEOBJECT", "SETOBJECT", "FILEOBJECT",
+        "SOCKETOBJECT", "POLLOBJECT", "LISTOBJECT", "FLOATOBJECT",
+        "WINOBJECT", "POINTLISTOBJECT", "PROCESSOBJECT", "ENUMLITERALOBJECT",
+        "CONSTENUMOBJECT", "VARENUMOBJECT", "REFOBJECT", "REFLISTOBJECT",
+        "EXPROBJECT", "ACTENTRYOBJECT", "ACTOBJECT", "VALUEPARAMOBJECT",
+        "REFPARAMOBJECT", "RESULTOBJECT", "LOCALVOBJECT", "DATABASEOBJECT",
+        "SQLSTMTOBJECT", "PROGOBJECT", "BOOLOBJECT", "ENUMOBJECT",
+        "VOIDOBJECT",
+    ];
+    if let Some(ord) = CATEGORY_NAMES.iter().position(|x| *x == n) {
+        return Ok(enum_val("category", ord as i64));
     }
     match n {
         "TRUE" => return Ok(Value::Bool(true)),

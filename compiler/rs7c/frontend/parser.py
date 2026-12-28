@@ -186,7 +186,9 @@ class _Context:
         base = os.path.basename(name)
         if name not in top.includes:
             top.includes.append(name)
-        if base in self.stdlib:
+        # cc_conf.s7i is parsed (not skipped): s7c.sd7 needs its real
+        # ccConf global and config functions.
+        if base in self.stdlib and base != "cc_conf.s7i":
             if name not in top.stdlib_includes:
                 top.stdlib_includes.append(name)
             return []
@@ -999,12 +1001,7 @@ class Parser:
                 val = self.parse_expr()
                 return AssignStmt(target=e, op=nt.value, value=val, line=line, col=col)
             if nt.value == "@:=":
-                self.advance()
-                self.expect_op("[")
-                idx = self.parse_expr()
-                self.expect_op("]")
-                val = self.parse_expr()
-                return AtAssignStmt(target=e, index=idx, value=val, line=line, col=col)
+                return self._parse_at_assign(e, line, col)
         return self._expr_to_stmt(e)
 
     def _expr_to_stmt(self, e):
@@ -1123,17 +1120,27 @@ class Parser:
         return BlockStmt(body=body, catches=catches, otherwise=otherwise, line=t.line, col=t.col)
 
     # ---- expressions
+    def _parse_at_assign(self, e, line, col):
+        """Parse `@:= [idx]... value` (one or more index groups)."""
+        self.advance()  # @:=
+        indexes = []
+        while self.at_op("[") and not (
+                self.peek().kind == "op" and self.peek().value == "]"):
+            self.advance()
+            indexes.append(self.parse_expr())
+            self.expect_op("]")
+        val = self.parse_expr()
+        stmt = AtAssignStmt(target=e, index=indexes[0], value=val,
+                            line=line, col=col)
+        stmt.extra_indexes = indexes[1:]
+        return stmt
+
     def parse_expr_assign(self):
         """Expression optionally followed by an assignment operator (Seed7 allows
         assignments inside parentheses/call arguments, e.g. succeeds(x := f()))."""
         e = self.parse_expr()
         if self.tok.kind == "op" and self.tok.value == "@:=":
-            self.advance()
-            self.expect_op("[")
-            idx = self.parse_expr()
-            self.expect_op("]")
-            val = self.parse_expr()
-            return AtAssignStmt(target=e, index=idx, value=val, line=e.line, col=e.col)
+            return self._parse_at_assign(e, e.line, e.col)
         if self.tok.kind == "op" and self.tok.value in _ASSIGN_OPS:
             op = self.advance()
             val = self.parse_expr()
@@ -1382,6 +1389,12 @@ class Parser:
             if v == "NULL":
                 self.advance()
                 return Literal(value=None, kind="null", line=line, col=col)
+            # Seed7-compiler dialect: action "ACE_CMP" literal.
+            if v == "action" and self.peek().kind == "str":
+                self.advance()
+                t2 = self.tok
+                self.advance()
+                return Literal(value=t2.value, kind="action", line=line, col=col)
             if v in _RESERVED:
                 self.error("expected expression")
             self.advance()

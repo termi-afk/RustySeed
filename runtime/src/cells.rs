@@ -517,6 +517,7 @@ pub fn default_value(type_name: &str) -> RtResult<Value> {
         "time" => Ok(default_time_value()),
         "duration" => Ok(make_duration(0)),
         "program" => Ok(make_program_empty()),
+        "ref_list" => Ok(new_array_val(1, Vec::new(), "ref_list")),
         "jsonValue" | "jsonNull" => Ok(Value::Struct(Rc::new(RefCell::new(StructVal {
             type_name: "jsonNull".to_string(),
             fields: Vec::new(),
