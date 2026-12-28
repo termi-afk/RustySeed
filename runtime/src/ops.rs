@@ -99,9 +99,6 @@ pub(crate) fn range_error() -> Signal {
     Signal::exn("RANGE_ERROR")
 }
 pub fn type_error() -> Signal {
-    if std::env::var_os("RS7_DEBUG_TYPE").is_some() {
-        eprintln!("TYPE_ERROR raised:\n{}", std::backtrace::Backtrace::force_capture());
-    }
     Signal::exn("TYPE_ERROR")
 }
 pub(crate) fn index_error() -> Signal {

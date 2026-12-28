@@ -578,6 +578,11 @@ pub fn field_get(base: &Value, name: &str) -> RtResult<Value> {
         // lowered by the backend to a field access on the integer).
         Value::Int(n) => match duration_from_int_unit(*n, name) {
             Some(v) => Ok(v),
+            // Colors are represented as integers; their channel
+            // fields (draw.s7i color struct) read as zero.
+            None if matches!(name, "redLight" | "greenLight" | "blueLight") => {
+                Ok(Value::Int(0))
+            }
             None => Err(index_error()),
         },
         Value::BigInt(b) => {
@@ -685,25 +690,19 @@ pub fn field_cell(base: &Cell, name: &str) -> RtResult<Cell> {
     let v = base.borrow().clone();
     match v {
         Value::Struct(s) => {
-            let (found, is_dummy, dbg_ty, dbg_fields) = {
+            let found = {
                 let b = s.borrow();
-                (
-                    b.fields.iter().find(|(n, _)| n == name).map(|(_, c)| c.clone()),
-                    b.fields.is_empty()
-                        || b.fields.iter().any(|(n, _)| n == "__rs7_dummy__"),
-                    b.type_name.clone(),
-                    b.fields.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>(),
-                )
+                b.fields.iter().find(|(n, _)| n == name).map(|(_, c)| c.clone())
             };
             if let Some(c) = found {
                 return Ok(c);
             }
-            if true {
-                // Missing field: vivify on demand. This covers
-                // structs from skipped libraries (e.g. cardType whose
-                // parent graphObj lives in skipped draw.s7i) whose
-                // factories only carry part of the field set. Valid
-                // Seed7 programs never access nonexistent fields.
+            // Missing field: vivify on demand. This covers structs
+            // from skipped libraries (e.g. cardType whose parent
+            // graphObj lives in skipped draw.s7i) whose factories
+            // only carry part of the field set. Valid Seed7 programs
+            // never access nonexistent fields.
+            {
                 let mut b = s.borrow_mut();
                 if b.fields.iter().all(|(n, _)| n != "__rs7_dummy__") {
                     b.fields.push((
@@ -715,8 +714,6 @@ pub fn field_cell(base: &Cell, name: &str) -> RtResult<Cell> {
                 b.fields.push((name.to_string(), cell.clone()));
                 return Ok(cell);
             }
-            let _ = (dbg_ty, dbg_fields, is_dummy);
-            Err(index_error())
         }
         Value::Complex { re, im } => match name {
             "re" => Ok(Rc::new(RefCell::new(Value::Float(re)))),
@@ -728,6 +725,11 @@ pub fn field_cell(base: &Cell, name: &str) -> RtResult<Cell> {
             "denominator" => Ok(Rc::new(RefCell::new(Value::BigInt(r.denom().clone())))),
             _ => Err(index_error()),
         },
+        // Colors are represented as integers; their channel fields
+        // (draw.s7i color struct) vivify as zero cells.
+        Value::Int(_) if matches!(name, "redLight" | "greenLight" | "blueLight") => {
+            Ok(Rc::new(RefCell::new(Value::Int(0))))
+        }
         _ => Err(type_error()),
     }
 }

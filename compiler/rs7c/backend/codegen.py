@@ -887,6 +887,18 @@ class Codegen:
             return self.infer_type(_g(expr, "left"))
         if op in ("=", "<>", "<", ">", "<=", ">=", "in", "not in", "and", "or", "xor", "contains"):
             return BOOLEAN
+        # User-defined operator overloads (e.g. color * float) take
+        # precedence over the built-in numeric result rules.
+        if op in ("+", "-", "*", "/", "<<", ">>", "div", "rem", "mdiv", "ceilDiv", "mod", "**"):
+            lt0 = self.infer_type(_g(expr, "left"))
+            rt0 = self.infer_type(_g(expr, "right"))
+            for cand in self.operators.get(op, []):
+                if len(cand.params) != 2:
+                    continue
+                p0 = self.resolve_tr(_g(cand.params[0], "type"))
+                p1 = self.resolve_tr(_g(cand.params[1], "type"))
+                if self.types.compat(lt0, p0) != "no" and self.types.compat(rt0, p1) != "no":
+                    return self.resolve_tr(cand.ret_type)
         if op in ("<<", ">>", "div", "rem", "mdiv", "ceilDiv", "mod", "**"):
             return self.infer_type(_g(expr, "left"))
         if op == "times":
