@@ -7,10 +7,11 @@ Current verified state (2026-12-24, latest official run):
   rerun including network programs at `-j 4`/`--timeout 45`: 1,292
   pass, failures = 4 network programs + quine `no_pass_line` +
   `problem_068` load timeout, which passes standalone in 47 s).
-- Official `references/seed7/prg`: **102 passed** (latest `--no-cache`
-  local run, with simulated quit-key `RS7_QUIT_KEY=q`), 3 compile
-  errors, 0 compile timeouts, 0 runtime errors, 24 timeouts (of 129).
-  Earlier runs scored 101, 100, 99, 97, 95, 94, 93, 85, 83, 77, 70, 69
+- Official `references/seed7/prg`: **103 passed** (latest `--no-cache`
+  local run, with simulated quit-key `RS7_QUIT_KEY=q`), 2 compile
+  errors (the intentionally invalid `err`/`syntaxhl` inputs),
+  0 compile timeouts, 0 runtime errors, 24 timeouts (of 129).
+  Earlier runs scored 102, 101, 100, 99, 97, 95, 94, 93, 85, 83, 77, 70, 69
   (final35/final37), 63 under load (final36, 8 compile timeouts) and 59
   in a three-host sharded Docker run (9 compile timeouts) —
   pass/compile-timeout for the large `chk*` suites and near-limit

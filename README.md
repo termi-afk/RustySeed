@@ -54,8 +54,8 @@ Verification status at the time of writing (see `reports/`):
   standalone). Includes the COW interpreter (`PASS cow (23 checks)`).
   The corpus itself is not shipped in this repository; clone
   it separately (see "Test corpora" below) to reproduce.
-- **Official Seed7 `prg` examples:** 59–102 of 129 examples pass in the
-  headless corpus runner depending on host load (102 in the latest
+- **Official Seed7 `prg` examples:** 59–103 of 129 examples pass in the
+  headless corpus runner depending on host load (103 in the latest
   `--no-cache` local run with 0 compile_timeouts, including a simulated
   quit key for keyboard programs; a three-host sharded run scored 59
   with 9 compile_timeouts — the large `chk*` compiles flip between pass
@@ -65,9 +65,10 @@ Verification status at the time of writing (see `reports/`):
   `chkerr` whose Rust `parseStri` diagnostics engine covers all error
   groups; a few still print diagnostics for known approximations
   (native signed 32-bit `char` storage).
-  Remaining gaps: `chkbig`'s ~47 s runtime vs the 45 s runner limit,
-  interactive GUI
-  programs that loop headlessly, and the self-hosting `s7c`;
+  Remaining gaps: `chkbig`'s ~47 s runtime vs the 45 s runner limit
+  and interactive GUI programs that loop headlessly. (`s7c` itself
+  now compiles and runs; using it to actually compile further
+  programs still needs its `parseFile` action.)
   see `reports/REMAINING_WORK.md`.
 - GUI/window, database-engine, and interactive programs cannot meaningfully
   run in a headless CI/container environment and are stubbed or excluded.

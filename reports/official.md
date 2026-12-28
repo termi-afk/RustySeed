@@ -1,33 +1,32 @@
 # rs7c corpus report: official
 
-Generated: 2026-12-28T05:46:11+00:00  
+Generated: 2026-12-28T06:24:23+00:00  
 Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 180 --no-cache`
 
-- Selected: **129**, passed: **102** (79.07% of attempted), failed: **27**, skipped: **0**, from cache: 0
-- Time: compile 1104.08s, run 1204.25s (summed over workers)
+- Selected: **129**, passed: **103** (79.84% of attempted), failed: **26**, skipped: **0**, from cache: 0
+- Time: compile 1122.13s, run 1204.53s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 102 |
-| compile_error | 3 |
+| pass | 103 |
+| compile_error | 2 |
 | timeout | 24 |
 
 ## By category
 
 | category | total | pass | fail | skipped | pass % |
 |---|---:|---:|---:|---:|---:|
-| prg | 129 | 102 | 27 | 0 | 79.1 |
+| prg | 129 | 103 | 26 | 0 | 79.8 |
 
 ## Failures
 
-### compile_error (3)
+### compile_error (2)
 
 | program | exit | message |
 |---|---:|---|
 | err.sd7 | 1 | rs7c exit 1: error: 'utf-8' codec can't decode byte 0xc0 in position 5672: invalid start byte |
-| s7c.sd7 | 1 | rs7c exit 1: /work/references/seed7/lib/comp/act_act.s7i:27:38: error: expected ';' (found str literal '"ACE_CMP"') |
 | syntaxhl.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;) |
 
 ### timeout (24)
