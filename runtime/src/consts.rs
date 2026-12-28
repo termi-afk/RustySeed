@@ -77,6 +77,15 @@ pub fn const_value(name: &str) -> RtResult<Value> {
         "STD_NULL" | "NULL" => return Ok(io::std_null()),
         "CLIB_NULL_FILE" => return Ok(io::clib_null()),
         "getHostname" => return Ok(Value::Str("localhost".to_string())),
+        "KEY_PAD_CENTER" => return Ok(Value::Char('\u{E1AA}')),
+        // sokoban1.s7i levels (skipped): one empty level headlessly.
+        "levels" => {
+            return Ok(new_array_val(
+                1,
+                vec![new_array_val(1, Vec::new(), "string")],
+                "",
+            ))
+        }
         "screenWidth" => return Ok(Value::Int(800)),
         "screenHeight" => return Ok(Value::Int(600)),
         "CLIB_INPUT" => return Ok(io::std_in()),

@@ -6236,6 +6236,14 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         return Some(Ok(Value::Void));
     }
     Some(match name {
+        // Dialog element constructors (dialog.s7i, skipped): keep the
+        // first element argument headlessly.
+        "dialogColumn" | "dialogRow" | "dialogSequence" | "dialogTable"
+        | "submitButton" | "resetButton" | "radioButton" | "passwordField"
+        | "textField" | "vspace" | "space" | "header" | "script" => match val(args, 0) {
+            Ok(v) => Ok(v),
+            Err(e) => Err(e),
+        },
         "line" => Ok(Value::Int(0)),
         "width" => Ok(Value::Int(800)),
         "height" => Ok(Value::Int(600)),
@@ -6249,7 +6257,7 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         "keyDescription" => Ok(Value::Str(String::new())),
         "newPixmap" | "getPixmap" | "openSubWindow" | "capturePixmap"
         | "createPixmap" | "image" | "cardBackside" | "cardPixmap"
-        | "window" => {
+        | "readBmp" | "window" => {
             Ok(make_struct("PRIMITIVE_WINDOW", Vec::new()))
         }
         "getPixel" | "hashCode" | "compare" => Ok(Value::Int(0)),

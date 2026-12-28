@@ -197,6 +197,16 @@ class TypeTable:
         # A file interface value may hold a sub-struct implementation.
         if param.kind == "struct" and arg.kind == "named" and arg.name == "file":
             return "maybe"
+        # A sub-struct value may bind to a parent-struct parameter
+        # (e.g. apple_object passed where screen_object is expected).
+        if arg.kind == "struct" and param.kind == "struct":
+            seen = set()
+            cur = arg.name
+            while cur is not None and cur not in seen:
+                if cur == param.name:
+                    return "maybe"
+                seen.add(cur)
+                cur = self.struct_parent.get(cur)
         if arg.kind != param.kind:
             return "no"
         if arg.kind == "array":

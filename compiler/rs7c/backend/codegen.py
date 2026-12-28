@@ -1604,6 +1604,20 @@ class Codegen:
         ev = self.types.enum_values.get(name)
         if ev is not None:
             return f"Value::Enum({names.rs_str(ev[0])}.to_string(), {ev[1]})"
+        # Marker symbols (e.g. play(ROUND) is func ... play(ROUND)):
+        # undeclared symbolic names used only for overload dispatch.
+        marker_ord = getattr(self, "_marker_ord", None)
+        if marker_ord is None:
+            marker_ord = {}
+            for _fis in self.funcs_by_name.values():
+                for _fi in _fis:
+                    for _p in _fi.params:
+                        if _g(_p, "mode", "") == "marker":
+                            marker_ord.setdefault(_g(_p, "name", ""), len(marker_ord))
+            self._marker_ord = marker_ord
+        if name in marker_ord:
+            return (f"Value::Enum({names.rs_str('symbol')}.to_string(), "
+                    f"{marker_ord[name]})")
         cands = [fi for fi in self.funcs_by_name.get(name, []) if len(fi.params) == 0 and not fi.is_proc]
         if cands:
             return self._compile_call_value(name, [], expr)
@@ -2341,6 +2355,22 @@ class Codegen:
             p = fi.params[j]
             pty = self.resolve_tr(_g(p, "type"))
             if pty.kind == "unknown" or pty.wildcard:
+                continue
+            if pty.kind == "struct":
+                # Accept values of descendant (sub) structs as well.
+                alts = [pty.name]
+                for sname in self.types.structs:
+                    seen: set[str] = set()
+                    cur = sname
+                    while cur is not None and cur not in seen:
+                        if cur == pty.name:
+                            alts.append(sname)
+                            break
+                        seen.add(cur)
+                        cur = self.types.struct_parent.get(cur)
+                cond = " || ".join(
+                    f"rs7_matches(&rs7_a{j}, {names.rs_str(a)})" for a in alts)
+                conds.append(f"({cond})")
                 continue
             conds.append(f"rs7_matches(&rs7_a{j}, {names.rs_str(self._match_name(pty))})")
         if not conds:
