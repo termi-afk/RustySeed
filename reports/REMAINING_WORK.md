@@ -3,14 +3,15 @@
 Current verified state (2026-12-24, latest official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **97 passed** (latest `--no-cache`
+- Official `references/seed7/prg`: **99 passed** (latest `--no-cache`
   local run, with simulated quit-key `RS7_QUIT_KEY=q`), 3 compile
-  errors, 0 compile timeouts, 9 runtime errors, 20 timeouts (of 129).
-  Earlier runs scored 95, 94, 93, 85, 83, 77, 70, 69 (final35/final37),
-  63 under load (final36, 8 compile timeouts) and 59 in a three-host
-  sharded Docker run (9 compile timeouts) — pass/compile-timeout for
-  the large `chk*` suites and near-limit runtimes (`chkbig` ~47 s,
-  `fannkuch`, `calc7`, `raytrace` ~260 s standalone) are load-dependent.
+  errors, 0 compile timeouts, 7 runtime errors, 20 timeouts (of 129).
+  Earlier runs scored 97, 95, 94, 93, 85, 83, 77, 70, 69
+  (final35/final37), 63 under load (final36, 8 compile timeouts) and 59
+  in a three-host sharded Docker run (9 compile timeouts) —
+  pass/compile-timeout for the large `chk*` suites and near-limit
+  runtimes (`chkbig` ~47 s, `fannkuch`, `calc7`, `raytrace` ~260 s
+  standalone) are load-dependent.
 - `chk*` suites: 27/28 pass in the latest runner run. `chk_all` times
   out by design (passes standalone through the reference toolchain;
   reference `s7`/`s7c` built from the bundled C sources, all 24 suites

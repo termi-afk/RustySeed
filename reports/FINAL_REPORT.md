@@ -53,24 +53,24 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **97 passed, 3 compile_error,
-0 compile_timeout, 9 runtime_error, 20 timeout** (2026-12-28 `--no-cache`
+Result (`reports/official.json`, `reports/official.md`): **99 passed, 3 compile_error,
+0 compile_timeout, 7 runtime_error, 20 timeout** (2026-12-28 `--no-cache`
 run, after the completed `parseStri` diagnostics engine, headless draw
 stubs, struct-field vivification, simulated quit-key keyboard input
 (`RS7_QUIT_KEY=q` in the runner) and compile-time improvements; out of
-129; wall 547 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
+129; wall 538 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
 this run `chkint` compiles within the limit (154 s) and passes,
 `chkbig` passes (44 s runtime), `percolation` passes via the runtime
-union-find, and `dirtst`/`mirror` pass via directory/dialog stubs;
-`chkint` exits 0 standalone with one diagnostic group mismatching
-from the 32-bit `char` sentinel limitation, `dnafight` compiles and
-runs after `varfunc` accessor parsing, `chkerr` passes with all
-diagnostic groups reported correctly (verified standalone with
-0 `***` lines), and the quit-key simulation lets `clock`, `clock2`,
-`clock3`, `hal`, `ms`, `sl` and `planets` terminate headlessly.
-`raytrace` now computes correctly but needs ~260 s standalone, so it
-times out in the runner.
-Earlier runs scored 95, 94, 93, 85, 83, 77, 70, 69 (final35/final37),
+union-find, and `dirtst`/`mirror`/`ftpserv`/`mahjong` pass via
+directory/dialog/server stubs; `chkint` exits 0 standalone with one
+diagnostic group mismatching from the 32-bit `char` sentinel
+limitation, `dnafight` compiles and runs after `varfunc` accessor
+parsing, `chkerr` passes with all diagnostic groups reported correctly
+(verified standalone with 0 `***` lines), and the quit-key simulation
+lets `clock`, `clock2`, `clock3`, `hal`, `ms`, `sl` and `planets`
+terminate headlessly. `raytrace` now computes correctly but needs
+~260 s standalone, so it times out in the runner.
+Earlier runs scored 97, 95, 94, 93, 85, 83, 77, 70, 69 (final35/final37),
 63 under load (final36, 8 compile_timeouts) and 59 in a three-host
 sharded Docker run (9 compile_timeouts): the eight large `chk*`
 compiles (`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`,
@@ -78,7 +78,7 @@ compiles (`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`,
 loaded, so those suites flip between pass and compile-timeout
 depending on machine load. Standalone, `chkbig` compiles in ~80 s and
 runs to completion with 0 diagnostics in ~47 s (just over the
-runner's 45 s runtime limit). Treat 59–97 as the observed pass range
+runner's 45 s runtime limit). Treat 59–99 as the observed pass range
 depending on host load and code version.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
