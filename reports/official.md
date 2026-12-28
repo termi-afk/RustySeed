@@ -1,26 +1,25 @@
 # rs7c corpus report: official
 
-Generated: 2026-12-28T01:21:33+00:00  
+Generated: 2026-12-28T04:11:43+00:00  
 Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 180 --no-cache`
 
-- Selected: **129**, passed: **94** (72.87% of attempted), failed: **35**, skipped: **0**, from cache: 0
-- Time: compile 1192.94s, run 938.06s (summed over workers)
+- Selected: **129**, passed: **95** (73.64% of attempted), failed: **34**, skipped: **0**, from cache: 0
+- Time: compile 1110.0s, run 983.0s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 94 |
+| pass | 95 |
 | compile_error | 3 |
-| compile_timeout | 1 |
-| runtime_error | 13 |
-| timeout | 18 |
+| runtime_error | 12 |
+| timeout | 19 |
 
 ## By category
 
 | category | total | pass | fail | skipped | pass % |
 |---|---:|---:|---:|---:|---:|
-| prg | 129 | 94 | 35 | 0 | 72.9 |
+| prg | 129 | 95 | 34 | 0 | 73.6 |
 
 ## Failures
 
@@ -32,13 +31,7 @@ Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 18
 | s7c.sd7 | 1 | rs7c exit 1: /work/references/seed7/lib/comp/act_act.s7i:27:38: error: expected ';' (found str literal '"ACE_CMP"') |
 | syntaxhl.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;) |
 
-### compile_timeout (1)
-
-| program | exit | message |
-|---|---:|---|
-| chkint.sd7 |  | rs7c exceeded 180s |
-
-### runtime_error (13)
+### runtime_error (12)
 
 | program | exit | message |
 |---|---:|---|
@@ -47,16 +40,15 @@ Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 18
 | ftpserv.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:getHostname |
 | ide7.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:textArea |
 | klondike.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
-| mahjong.sd7 | 1 | exit code 1: *** Uncaught exception INDEX_ERROR |
+| mahjong.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:genPointList |
 | mirror.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:isOkay |
 | pv7.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:capHeight |
-| raytrace.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
 | snake.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:set_position |
 | sokoban.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:levels |
 | tet.sd7 | 1 | exit code 1: *** Uncaught exception INDEX_ERROR |
 | tetg.sd7 | 1 | exit code 1: *** Uncaught exception INDEX_ERROR |
 
-### timeout (18)
+### timeout (19)
 
 | program | exit | message |
 |---|---:|---|
@@ -70,6 +62,7 @@ Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 18
 | nicoma.sd7 |  | exceeded 45s |
 | pac.sd7 |  | exceeded 45s |
 | queen.sd7 |  | exceeded 45s |
+| raytrace.sd7 |  | exceeded 45s |
 | rever.sd7 |  | exceeded 45s |
 | spigotpi.sd7 |  | exceeded 45s |
 | startrek.sd7 |  | exceeded 45s |

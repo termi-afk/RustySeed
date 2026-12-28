@@ -53,30 +53,32 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **94 passed, 3 compile_error,
-1 compile_timeout, 13 runtime_error, 18 timeout** (2026-12-28 `--no-cache`
+Result (`reports/official.json`, `reports/official.md`): **95 passed, 3 compile_error,
+0 compile_timeout, 12 runtime_error, 19 timeout** (2026-12-28 `--no-cache`
 run, after the completed `parseStri` diagnostics engine, headless draw
 stubs, struct-field vivification, simulated quit-key keyboard input
 (`RS7_QUIT_KEY=q` in the runner) and compile-time improvements; out of
-129; wall 551 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
-this run `chkbig` passes (44 s runtime) and `percolation` passes via
-the runtime union-find; `chkint` compile-times-out under parallel load
-(standalone compile ~100 s, exits 0 with one diagnostic group
-mismatching from the 32-bit `char` sentinel limitation), `dnafight`
-compiles and runs after `varfunc` accessor parsing, `chkerr` passes
-with all diagnostic groups reported correctly (verified standalone
-with 0 `***` lines), and the quit-key simulation lets `clock`,
-`clock2`, `clock3`, `hal`, `ms`, `sl` and `planets` terminate headlessly.
-Earlier runs scored 93, 85, 83, 77, 70, 69 (final35/final37), 63 under
-load (final36, 8 compile_timeouts) and 59 in a three-host sharded Docker
-run (9 compile_timeouts): the eight large `chk*` compiles (`chkarr`,
-`chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`, `chkset`, `chkstr`)
-starve each other at `-j 4` when the host is loaded, so those suites
-flip between pass and compile-timeout depending on machine load.
-Standalone, `chkbig` compiles in ~80 s and runs to completion with
-0 diagnostics in ~47 s (just over the runner's 45 s runtime limit).
-Treat 59–94 as the observed pass range depending on host load and code
-version.
+129; wall 541 s at `-j 4`, `--timeout 45`, `--compile-timeout 180`). In
+this run `chkint` compiles within the limit (154 s) and passes,
+`chkbig` passes (44 s runtime), and `percolation` passes via the
+runtime union-find; `chkint` exits 0 standalone with one diagnostic
+group mismatching from the 32-bit `char` sentinel limitation,
+`dnafight` compiles and runs after `varfunc` accessor parsing,
+`chkerr` passes with all diagnostic groups reported correctly
+(verified standalone with 0 `***` lines), and the quit-key simulation
+lets `clock`, `clock2`, `clock3`, `hal`, `ms`, `sl` and `planets`
+terminate headlessly. `raytrace` now computes correctly but needs
+~260 s standalone, so it times out in the runner.
+Earlier runs scored 94, 93, 85, 83, 77, 70, 69 (final35/final37), 63
+under load (final36, 8 compile_timeouts) and 59 in a three-host
+sharded Docker run (9 compile_timeouts): the eight large `chk*`
+compiles (`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`,
+`chkset`, `chkstr`) starve each other at `-j 4` when the host is
+loaded, so those suites flip between pass and compile-timeout
+depending on machine load. Standalone, `chkbig` compiles in ~80 s and
+runs to completion with 0 diagnostics in ~47 s (just over the
+runner's 45 s runtime limit). Treat 59–95 as the observed pass range
+depending on host load and code version.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
 `comp/config.s7i`). `mahjong`/`mirror`/`ms` now compile (they stop at
@@ -150,14 +152,15 @@ Reference comparison (`tools/compare_reference.py`) on deterministic official ex
 `printpi3`).
 
 Honest limitations for official examples (not hidden):
-* 26 of 28 `chk*.sd7` suites pass in the latest runner run (`chk_all`
-  times out by design; `chkint` compile-times-out under parallel load
-  but compiles in ~100 s standalone and exits 0, with one `ord(char)`
-  group mismatching from the 32-bit `char` sentinel limitation).
-  `chk_all` passes standalone through the reference toolchain (all 24
-  suites okay). `chkbig` is load-dependent (~47 s standalone runtime
-  vs the 45 s limit; passed in the latest run). `chkerr` passes with
-  all diagnostic groups correct (see above).
+* 27 of 28 `chk*.sd7` suites pass in the latest runner run; the only
+  remaining failure is `chk_all`, which times out by design (it runs
+  every suite interpreted + compiled through the reference toolchain;
+  verified passing standalone with all 24 suites okay). `chkbig` is
+  load-dependent (~47 s standalone runtime vs the 45 s limit; passed
+  in the latest run). `chkint` compiles within the limit and exits 0
+  (one `ord(char)` group still mismatches from the 32-bit `char`
+  sentinel limitation). `chkerr` passes with all diagnostic groups
+  correct (see above).
 * ~30 graphical/game programs call `draw.s7i`/`window.s7i` (`screen`, `openWindow`,
   `PRIMITIVE_WINDOW`, `black`, ...) and cannot run headless; those platform libs are not
   implemented.

@@ -3,23 +3,22 @@
 Current verified state (2026-12-24, latest official run):
 
 - TheAlgorithms-Seed7: 1,298/1,298 verified.
-- Official `references/seed7/prg`: **94 passed** (latest `--no-cache`
+- Official `references/seed7/prg`: **95 passed** (latest `--no-cache`
   local run, with simulated quit-key `RS7_QUIT_KEY=q`), 3 compile
-  errors, 1 compile timeout, 13 runtime errors, 18 timeouts (of 129).
-  Earlier runs scored 93, 85, 83, 77, 70, 69 (final35/final37), 63 under
-  load (final36, 8 compile timeouts) and 59 in a three-host sharded
-  Docker run (9 compile timeouts) — pass/compile-timeout for the large
-  `chk*` suites and near-limit runtimes (`chkbig` ~47 s, `fannkuch`,
-  `calc7`) are load-dependent.
-- `chk*` suites: 26/28 pass in the latest runner run (`chk_all` times
-  out by design; `chkint` compile-times-out under parallel load).
-  `chk_all` passes standalone through the reference toolchain
-  (reference `s7`/`s7c` built from the bundled C sources; all 24
-  suites okay). `chkbig` passed in the latest run (~47 s standalone vs
-  the 45 s limit under load). `chkint` compiles within the limit
-  standalone (statement chunking + parallel frontend; ~100 s) and
-  exits 0, with one `ord(char)` diagnostic group mismatching from the
-  32-bit `char` sentinel limitation. `chkerr`
+  errors, 0 compile timeouts, 12 runtime errors, 19 timeouts (of 129).
+  Earlier runs scored 94, 93, 85, 83, 77, 70, 69 (final35/final37), 63
+  under load (final36, 8 compile timeouts) and 59 in a three-host
+  sharded Docker run (9 compile timeouts) — pass/compile-timeout for
+  the large `chk*` suites and near-limit runtimes (`chkbig` ~47 s,
+  `fannkuch`, `calc7`, `raytrace` ~260 s standalone) are load-dependent.
+- `chk*` suites: 27/28 pass in the latest runner run. `chk_all` times
+  out by design (passes standalone through the reference toolchain;
+  reference `s7`/`s7c` built from the bundled C sources, all 24 suites
+  okay). `chkbig` passed in the latest run (~47 s standalone vs the
+  45 s limit under load). `chkint` compiles within the limit
+  (statement chunking + parallel frontend; ~100 s standalone, 154 s
+  in-runner) and exits 0, with one `ord(char)` diagnostic group
+  mismatching from the 32-bit `char` sentinel limitation. `chkerr`
   passes with its Rust `parseStri` diagnostics engine now covering
   all groups (scanner, include, declarations, literals,
   expected-errors, declaration, syntax, semantic and Unicode;
