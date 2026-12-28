@@ -1,25 +1,25 @@
 # rs7c corpus report: official
 
-Generated: 2026-12-28T04:55:25+00:00  
+Generated: 2026-12-28T05:07:59+00:00  
 Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 180 --no-cache`
 
-- Selected: **129**, passed: **99** (76.74% of attempted), failed: **30**, skipped: **0**, from cache: 0
-- Time: compile 1087.28s, run 1025.12s (summed over workers)
+- Selected: **129**, passed: **100** (77.52% of attempted), failed: **29**, skipped: **0**, from cache: 0
+- Time: compile 1090.18s, run 1024.72s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 99 |
+| pass | 100 |
 | compile_error | 3 |
-| runtime_error | 7 |
+| runtime_error | 6 |
 | timeout | 20 |
 
 ## By category
 
 | category | total | pass | fail | skipped | pass % |
 |---|---:|---:|---:|---:|---:|
-| prg | 129 | 99 | 30 | 0 | 76.7 |
+| prg | 129 | 100 | 29 | 0 | 77.5 |
 
 ## Failures
 
@@ -31,17 +31,16 @@ Command: `run_corpus.py --corpus official -j 4 --timeout 45 --compile-timeout 18
 | s7c.sd7 | 1 | rs7c exit 1: /work/references/seed7/lib/comp/act_act.s7i:27:38: error: expected ';' (found str literal '"ACE_CMP"') |
 | syntaxhl.sd7 | 1 | rs7c exit 1: /work/references/seed7/prg/syntaxhl.sd7:80:41: error: malformed numeric escape (expected \<digits>;) |
 
-### runtime_error (7)
+### runtime_error (6)
 
 | program | exit | message |
 |---|---:|---|
-| db7.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
-| ide7.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
+| db7.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:dialogColumn |
+| ide7.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:dialogColumn |
 | klondike.sd7 | 1 | exit code 1: *** Uncaught exception TYPE_ERROR |
 | snake.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_BUILTIN:set_position |
 | sokoban.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:levels |
-| tet.sd7 | 1 | exit code 1: *** Uncaught exception INDEX_ERROR |
-| tetg.sd7 | 1 | exit code 1: *** Uncaught exception INDEX_ERROR |
+| tetg.sd7 | 1 | exit code 1: *** Uncaught exception UNKNOWN_CONSTANT:KEY_PAD_CENTER |
 
 ### timeout (20)
 
