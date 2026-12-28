@@ -62,8 +62,8 @@ hence `--timeout 120`; all pass.
 
 Command: `python3 tools/run_corpus.py --corpus official -j 8 --timeout 45`.
 
-Result (`reports/official.json`, `reports/official.md`): **103 passed, 2 compile_error,
-0 compile_timeout, 0 runtime_error, 24 timeout** (2026-12-28 `--no-cache`
+Result (`reports/official.json`, `reports/official.md`): **108 passed, 2 compile_error,
+0 compile_timeout, 0 runtime_error, 19 timeout** (2026-12-28 `--no-cache`
 run, after the completed `parseStri` diagnostics engine, headless draw
 stubs, struct-field vivification, simulated quit-key keyboard input
 (`RS7_QUIT_KEY=q` in the runner) and compile-time improvements; out of
@@ -83,7 +83,7 @@ parsing, `chkerr` passes with all diagnostic groups reported correctly
 lets `clock`, `clock2`, `clock3`, `hal`, `ms`, `sl` and `planets`
 terminate headlessly. `raytrace` now computes correctly but needs
 ~260 s standalone, so it times out in the runner.
-Earlier runs scored 102, 101, 100, 99, 97, 95, 94, 93, 85, 83, 77, 70, 69 (final35/final37),
+Earlier runs scored 103, 102, 101, 100, 99, 97, 95, 94, 93, 85, 83, 77, 70, 69 (final35/final37),
 63 under load (final36, 8 compile_timeouts) and 59 in a three-host
 sharded Docker run (9 compile_timeouts): the eight large `chk*`
 compiles (`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`,
@@ -91,7 +91,7 @@ compiles (`chkarr`, `chkbig`, `chkdb`, `chkflt`, `chkidx`, `chkint`,
 loaded, so those suites flip between pass and compile-timeout
 depending on machine load. Standalone, `chkbig` compiles in ~80 s and
 runs to completion with 0 diagnostics in ~47 s (just over the
-runner's 45 s runtime limit). Treat 59–103 as the observed pass range
+runner's 45 s runtime limit). Treat 59–108 as the observed pass range
 depending on host load and code version.
 The 4 compile errors are `dnafight` (missing `white.dna` data file), `err` and
 `syntaxhl` (intentionally invalid inputs), and `s7c` (missing
