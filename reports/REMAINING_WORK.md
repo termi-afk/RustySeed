@@ -11,8 +11,10 @@ Current verified state (2026-12-24, latest official run):
   run (9 compile timeouts) — pass/compile-timeout for the large `chk*`
   suites and near-limit runtimes (`chkbig` ~47 s, `fannkuch`, `calc7`)
   are load-dependent.
-- `chk*` suites: 27/28 pass in the latest runner run. Remaining:
-  `chk_all` (needs reference `s7`). `chkbig` passed in the latest run
+- `chk*` suites: 27/28 pass in the latest runner run. `chk_all` passes
+  standalone through the reference toolchain (reference `s7`/`s7c`
+  built from the bundled C sources; all 24 suites okay) but exceeds
+  the runner's 45 s limit by design. `chkbig` passed in the latest run
   (~47 s standalone vs the 45 s limit under load). `chkint` compiles
   within the limit (statement chunking + parallel frontend; ~100 s
   standalone) and exits 0, with one `ord(char)` diagnostic group

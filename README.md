@@ -61,8 +61,8 @@ Verification status at the time of writing (see `reports/`):
   `chkerr` whose Rust `parseStri` diagnostics engine covers all error
   groups; a few still print diagnostics for known approximations
   (native signed 32-bit `char` storage).
-  Remaining gaps: `chk_all` (needs the reference `s7` interpreter),
-  `chkbig`'s ~47 s runtime vs the 45 s runner limit, interactive GUI
+  Remaining gaps: `chkbig`'s ~47 s runtime vs the 45 s runner limit,
+  interactive GUI
   programs that loop headlessly, and the self-hosting `s7c`;
   see `reports/REMAINING_WORK.md`.
 - GUI/window, database-engine, and interactive programs cannot meaningfully

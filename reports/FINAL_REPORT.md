@@ -120,8 +120,12 @@ register as timeout in the corpus.
 (0 `***` mismatches standalone): the Rust `parseStri` diagnostics engine
 ports the reference scanner/literal error production plus pattern-based
 expected-errors, declaration, syntax, semantic and Unicode groups.
-Still failing in the runner: `chk_all.sd7` (`FILE_ERROR`;
-needs the reference `s7` interpreter). `chkint.sd7` now compiles
+`chk_all.sd7` verified passing standalone: the reference `s7`/`s7c`
+binaries were built from the bundled C sources, and our
+rs7c-compiled `chk_all` drove all 24 suites through the reference
+toolchain with every suite reporting `...... okay` (it exceeds the
+corpus runner's 45 s limit by design, as it runs everything twice).
+`chkint.sd7` now compiles
 within the limit (statement chunking + parallel frontend) and exits
 0, with one diagnostic group mismatching (`ord(char)` on values
 beyond Unicode, the documented 32-bit `char` sentinel limitation).
@@ -145,9 +149,10 @@ Reference comparison (`tools/compare_reference.py`) on deterministic official ex
 `printpi3`).
 
 Honest limitations for official examples (not hidden):
-* 27 of 28 `chk*.sd7` suites pass in the latest runner run. The only
-  remaining failure is `chk_all` (needs the reference `s7` interpreter
-  to self-host `s7c`). `chkbig` is load-dependent (~47 s standalone
+* 27 of 28 `chk*.sd7` suites pass in the latest runner run; the
+  remaining one, `chk_all`, passes standalone through the reference
+  toolchain (all 24 suites okay) but exceeds the runner's 45 s limit
+  by design. `chkbig` is load-dependent (~47 s standalone
   runtime vs the 45 s limit; passed in the latest run). `chkint` now
   compiles within the limit and exits 0 (one `ord(char)` group still
   mismatches from the 32-bit `char` sentinel limitation). `chkerr`

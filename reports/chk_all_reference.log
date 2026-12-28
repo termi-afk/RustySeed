@@ -1,0 +1,25 @@
+compiling the compiler - okay
+chkint ...... okay
+chkovf ...... okay
+chkflt ...... okay
+chkbin ...... okay
+chkchr ...... okay
+chkstr ...... okay
+chkidx ...... okay
+chkbst ...... okay
+chkarr ...... okay
+chkprc ...... okay
+chkbig ...... okay
+chkbool ...... okay
+chkenum ...... okay
+chktime ...... okay
+chkdecl ...... okay
+chkscan ...... okay
+chkjson ...... okay
+chktoml ...... okay
+chkbitdata ...... okay
+chkset ...... okay
+chkhsh ...... okay
+chkfil ...... okay
+chkerr ...... okay
+chkexc ...... okay
