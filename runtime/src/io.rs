@@ -523,6 +523,21 @@ pub fn quit_key_char() -> Option<char> {
         Some(base)
     }
 }
+/// Simulated line input at EOF for STDIN readln when RS7_QUIT_KEY
+/// is set: cycles q / n / quit / n so that line-oriented prompts
+/// (single-char answers as well as word commands) terminate.
+pub fn quit_line_text() -> Option<String> {
+    static CALLS: std::sync::atomic::AtomicUsize =
+        std::sync::atomic::AtomicUsize::new(0);
+    std::env::var("RS7_QUIT_KEY").ok()?;
+    let n = CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    Some(match n % 4 {
+        0 => "q",
+        2 => "quit",
+        _ => "n",
+    }
+    .to_string())
+}
 pub fn std_out() -> Value {
     Value::File(STD_OUT.with(|f| f.clone()))
 }

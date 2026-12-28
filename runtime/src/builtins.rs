@@ -5226,7 +5226,7 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                     // Headless simulated keypress on the graph
                     // keyboard (RS7_QUIT_KEY, set by the corpus
                     // runner): event loops see a quit key at EOF.
-                    if matches!(f.borrow().path.as_str(), "GRAPH_KEYBOARD" | "KEYBOARD") {
+                    if matches!(f.borrow().path.as_str(), "GRAPH_KEYBOARD" | "KEYBOARD" | "STD_IN") {
                         io::quit_key_char().unwrap_or(io::EOF_CHAR)
                     } else {
                         io::EOF_CHAR
@@ -5318,6 +5318,12 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                 if args.len() >= 2 {
                     if let Arg::Cell(c) = &args[1] {
                         let mut line = f.borrow_mut().getln_consuming();
+                        if line.is_empty() && f.borrow().path == "STD_IN"
+                            && f.borrow_mut().at_eof() {
+                            if let Some(q) = io::quit_line_text() {
+                                line = q;
+                            }
+                        }
                         if line.is_empty() && args.len() >= 3 {
                             line = as_str(&val(&args, 2)?)?;
                         }
@@ -5332,7 +5338,14 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             if !did {
                 if let Arg::Cell(c) = &args[0] {
                     let mut line = match io::std_in() {
-                        Value::File(f) => f.borrow_mut().getln_consuming(),
+                        Value::File(f) => {
+                            let l = f.borrow_mut().getln_consuming();
+                            if l.is_empty() && f.borrow_mut().at_eof() {
+                                io::quit_line_text().unwrap_or(l)
+                            } else {
+                                l
+                            }
+                        }
                         _ => String::new(),
                     };
                     if line.is_empty() && args.len() >= 2 {
