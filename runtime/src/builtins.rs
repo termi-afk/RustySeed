@@ -4675,6 +4675,27 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
             Ok(Value::Void)
         }
         // -------------------------------------------------------------- I/O
+        "openDirPath" => {
+            need_args(name, &args, 1)?;
+            let path = as_str(&val(&args, 0)?)?;
+            match std::fs::read_dir(&path) {
+                Ok(rd) => {
+                    let mut names: Vec<String> = rd
+                        .filter_map(|e| {
+                            e.ok().map(|e| e.file_name().to_string_lossy().into_owned())
+                        })
+                        .collect();
+                    names.sort();
+                    let content = if names.is_empty() {
+                        String::new()
+                    } else {
+                        names.join("\n") + "\n"
+                    };
+                    Ok(io::open_stri_file(&content))
+                }
+                Err(_) => Ok(io::std_null()),
+            }
+        }
         "openClibFile" => {
             need_args(name, &args, 2)?;
             let path = as_str(&val(&args, 0)?)?;
@@ -6202,6 +6223,7 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         "arc", "chord", "pieslice", "fellipse", "clear", "polyLine",
         "fpolyLine", "paint", "put", "setTransparentColor", "palette",
         "sound", "cursor", "cursorOn", "cursorOff", "setPos", "setLine",
+        "wait",
         "setColumn", "moveLeft", "erase", "backSpace", "v_scroll",
         "h_scroll", "clear_box", "flushGraphic", "setWindowName",
         "selectInput", "setFont", "setPosXY", "drawPattern", "label",
@@ -6219,7 +6241,10 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         "height" => Ok(Value::Int(600)),
         "column" => Ok(Value::Int(0)),
         "pixel" | "colorPixel" | "pixelToColor" | "getPixelColor" | "gray"
-        | "colorScale" => Ok(Value::Int(0)),
+        | "colorScale" | "capHeight" => Ok(Value::Int(0)),
+        "isOkay" | "inputReady" => Ok(Value::Bool(true)),
+        "buttonPressed" => Ok(Value::Bool(false)),
+        "pointerXPos" | "pointerYPos" => Ok(Value::Int(0)),
         "hasImageExtension" => Ok(Value::Bool(false)),
         "keyDescription" => Ok(Value::Str(String::new())),
         "newPixmap" | "getPixmap" | "openSubWindow" | "capturePixmap"
@@ -6230,7 +6255,9 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         "getPixel" | "hashCode" | "compare" => Ok(Value::Int(0)),
         "getPixelData" => Ok(Value::Str(String::new())),
         "getPixelArray" => Ok(new_array_val(1, Vec::new(), "pixel")),
-        "openWindow" | "openPixmapFontFile" | "openTee" => Ok(crate::io::std_out()),
+        "openWindow" | "openPixmapFontFile" | "openTee" | "textArea" => {
+            Ok(crate::io::std_out())
+        }
         _ => return None,
     })
 }
