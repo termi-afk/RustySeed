@@ -1121,19 +1121,14 @@ class Parser:
 
     # ---- expressions
     def _parse_at_assign(self, e, line, col):
-        """Parse `@:= [idx]... value` (one or more index groups)."""
+        """Parse `@:= [idx] value` (exactly one index group)."""
         self.advance()  # @:=
-        indexes = []
-        while self.at_op("[") and not (
-                self.peek().kind == "op" and self.peek().value == "]"):
-            self.advance()
-            indexes.append(self.parse_expr())
-            self.expect_op("]")
+        self.expect_op("[")
+        idx = self.parse_expr()
+        self.expect_op("]")
         val = self.parse_expr()
-        stmt = AtAssignStmt(target=e, index=indexes[0], value=val,
+        return AtAssignStmt(target=e, index=idx, value=val,
                             line=line, col=col)
-        stmt.extra_indexes = indexes[1:]
-        return stmt
 
     def parse_expr_assign(self):
         """Expression optionally followed by an assignment operator (Seed7 allows
@@ -1475,7 +1470,10 @@ class Parser:
             val = self.parse_binary(8)
             return ArrayGen(start=first, length=n, value=val, mode="len", line=line, col=col)
         self.expect_op("]")
-        return ArrayLit(elements=self._paren_elems(), start=first, line=line, col=col)
+        if self.at_op("("):
+            return ArrayLit(elements=self._paren_elems(), start=first, line=line, col=col)
+        # Single-element form: `[start] expr` (e.g. `[0] elemType`).
+        return ArrayLit(elements=[self.parse_expr()], start=first, line=line, col=col)
 
     def _paren_elems(self) -> list:
         self.expect_op("(")

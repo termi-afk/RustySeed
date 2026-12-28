@@ -5729,11 +5729,31 @@ pub fn call_builtin(vm: &mut Vm, name: &str, args: Vec<Arg>) -> RtResult<Value> 
                 "WITH_RTL_ARRAY_CAPACITY" | "WITH_ARRAY_CAPACITY"
                 | "USE_WMAIN" | "USE_WINMAIN" | "USE_START_MAIN"
                 | "USE_DO_EXIT" | "HAS_VECTORED_EXCEPTION_HANDLER" => "FALSE",
-                // String-valued keys default to empty (ccConf fields
-                // also vivify empty); capability keys default TRUE.
-                _ if n.ends_with("_SIZE") || n.contains("FILEDES")
-                    || n.contains("MASK") || n.contains("OVERFLOW") => "0",
-                _ => "TRUE",
+                // Boolean capability keys (boolean(configValue(...)) in
+                // cc_conf.s7i getBuiltInConfig).
+                "ALLOW_BSTRITYPE_SLICES" | "ALLOW_RTL_ARRAY_SLICES"
+                | "ALLOW_STRITYPE_SLICES" | "CALL_C_COMPILER_FROM_SHELL"
+                | "CASTING_GETS_A_UNION_ELEMENT" | "CC_SOURCE_UTF8"
+                | "CHECK_FLOAT_DIV_BY_ZERO" | "CHECK_INT_DIV_BY_ZERO"
+                | "CHECK_INT_DIV_ZERO_BY_ZERO" | "CHECK_INT_REM_BY_ZERO"
+                | "CHECK_INT_REM_ZERO_BY_ZERO" | "EXP_FUNCTION_OKAY"
+                | "FLOATTYPE_DOUBLE" | "FLOAT_COMPARISON_OKAY"
+                | "FLOAT_ZERO_DIV_ERROR" | "FMOD_FUNCTION_OKAY"
+                | "FREXP_FUNCTION_OKAY" | "HAS_CBRT" | "HAS_EXP10"
+                | "HAS_EXP2" | "HAS_EXPM1" | "HAS_PRCTL" | "HAS_SIGSETJMP"
+                | "LDEXP_FUNCTION_OKAY" | "LIMITED_CSTRI_LITERAL_LEN"
+                | "LINKER_OPT_LTO_MANDATORY" | "LITTLE_ENDIAN_INTTYPE"
+                | "LOG10_FUNCTION_OKAY" | "LOG1P_FUNCTION_OKAY"
+                | "LOG2_FUNCTION_OKAY" | "LOG_FUNCTION_OKAY"
+                | "POINT_LIST_ABSOLUTE" | "POW_FUNCTION_OKAY"
+                | "RSHIFT_DOES_SIGN_EXTEND" | "SQRT_FUNCTION_OKAY"
+                | "STMT_BLOCK_IN_PARENTHESES_OK"
+                | "SWITCH_WORKS_FOR_INT64TYPE" | "TWOS_COMPLEMENT_INTTYPE"
+                | "UNIONS_CAN_CONVERT_TO_GENERIC" | "WITH_STRI_CAPACITY" => {
+                    "TRUE"
+                }
+                // String-valued keys (paths, compiler names, flags).
+                _ => "",
             };
             Ok(Value::Str(v.to_string()))
         }
