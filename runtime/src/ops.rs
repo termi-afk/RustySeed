@@ -1222,6 +1222,16 @@ fn num_add(a: Value, b: Value) -> RtResult<Value> {
     if let (Value::Int(x), Value::Int(y)) = (&a, &b) {
         return Ok(Value::Int(checked_i64_add(*x, *y)?));
     }
+    // Enum range steps: enumValue + integer advances the ordinal.
+    match (&a, &b) {
+        (Value::Enum(t, o), Value::Int(n)) => {
+            return Ok(Value::Enum(t.clone(), o + *n));
+        }
+        (Value::Int(n), Value::Enum(t, o)) => {
+            return Ok(Value::Enum(t.clone(), o + *n));
+        }
+        _ => {}
+    }
     if matches!(a, Value::Complex { .. }) || matches!(b, Value::Complex { .. }) {
         let (ar, ai) = complex_parts(&a).ok_or_else(|| type_error())?;
         let (br, bi) = complex_parts(&b).ok_or_else(|| type_error())?;
@@ -1248,6 +1258,9 @@ fn num_add(a: Value, b: Value) -> RtResult<Value> {
 fn num_sub(a: Value, b: Value) -> RtResult<Value> {
     if let (Value::Int(x), Value::Int(y)) = (&a, &b) {
         return Ok(Value::Int(checked_i64_sub(*x, *y)?));
+    }
+    if let (Value::Enum(t, o), Value::Int(n)) = (&a, &b) {
+        return Ok(Value::Enum(t.clone(), o - *n));
     }
     if matches!(a, Value::Complex { .. }) || matches!(b, Value::Complex { .. }) {
         let (ar, ai) = complex_parts(&a).ok_or_else(|| type_error())?;
@@ -1878,6 +1891,12 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             // left element headlessly.
             (Value::Struct(_), _) => Ok(a.clone()),
             (_, Value::Struct(_)) => Ok(b.clone()),
+            // Dialog stubs returning Void / numeric sizes compose away.
+            (Value::Void, _) => Ok(b.clone()),
+            (_, Value::Void) => Ok(a.clone()),
+            (Value::Int(x), Value::Int(y)) => Ok(Value::Int(x & y)),
+            (Value::Int(_), _) => Ok(b.clone()),
+            (_, Value::Int(_)) => Ok(a.clone()),
             (Value::Set(_), Value::Set(_)) => set_op(&a, &b, "&"),
             (Value::Str(_), _) | (_, Value::Str(_)) => {
                 let sa = match &a {
@@ -1896,7 +1915,6 @@ pub fn op_bin(op: &str, a: Value, b: Value) -> RtResult<Value> {
             (Value::Bool(x), Value::Bool(y)) => Ok(Value::Bool(*x && *y)),
             (Value::Bin64(x), Value::Bin64(y)) => Ok(Value::Bin64(x & y)),
             (Value::Bin32(x), Value::Bin32(y)) => Ok(Value::Bin32(((*x as u32) & (*y as u32)) as i64)),
-            (Value::Int(x), Value::Int(y)) => Ok(Value::Int(x & y)),
             _ => Err(type_error()),
         },
         "|" => match (&a, &b) {

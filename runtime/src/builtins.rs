@@ -6236,11 +6236,13 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         return Some(Ok(Value::Void));
     }
     Some(match name {
+        // Dialog elements without a payload element argument.
+        "header" | "space" | "vspace" => Ok(make_struct("dialogElement", Vec::new())),
         // Dialog element constructors (dialog.s7i, skipped): keep the
         // first element argument headlessly.
         "dialogColumn" | "dialogRow" | "dialogSequence" | "dialogTable"
         | "submitButton" | "resetButton" | "radioButton" | "passwordField"
-        | "textField" | "vspace" | "space" | "header" | "script" => match val(args, 0) {
+        | "textField" | "script" | "webPage" | "webForm" | "display" => match val(args, 0) {
             Ok(v) => Ok(v),
             Err(e) => Err(e),
         },

@@ -627,11 +627,15 @@ pub fn field_get(base: &Value, name: &str) -> RtResult<Value> {
                         Rc::new(RefCell::new(Value::Void)),
                     ));
                 }
-                b.fields.push((
-                    name.to_string(),
-                    Rc::new(RefCell::new(Value::Int(0))),
-                ));
-                return Ok(Value::Int(0));
+                // dialog.s7i button state reads as not-activated
+                // headlessly; everything else defaults to Int 0.
+                let def = if name == "activated" {
+                    Value::Bool(false)
+                } else {
+                    Value::Int(0)
+                };
+                b.fields.push((name.to_string(), Rc::new(RefCell::new(def.clone()))));
+                return Ok(def);
             }
             Err(index_error())
         }
@@ -712,7 +716,12 @@ pub fn field_cell(base: &Cell, name: &str) -> RtResult<Cell> {
                         Rc::new(RefCell::new(Value::Void)),
                     ));
                 }
-                let cell = Rc::new(RefCell::new(Value::Int(0)));
+                let def = if name == "activated" {
+                    Value::Bool(false)
+                } else {
+                    Value::Int(0)
+                };
+                let cell = Rc::new(RefCell::new(def));
                 b.fields.push((name.to_string(), cell.clone()));
                 return Ok(cell);
             }
