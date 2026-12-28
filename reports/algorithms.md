@@ -1,18 +1,19 @@
 # rs7c corpus report: algorithms
 
-Generated: 2026-12-28T00:04:53+00:00  
-Command: `run_corpus.py --corpus algorithms --exclude-network --rs7c /work/rs7c -j 16 --timeout 120 --no-cache`
+Generated: 2026-12-28T05:30:36+00:00  
+Command: `run_corpus.py --corpus algorithms -j 4 --timeout 45 --compile-timeout 180 --no-cache`
 
-- Selected: **1298**, passed: **1293** (99.92% of attempted), failed: **1**, skipped: **4**, from cache: 0
-- Time: compile 4966.98s, run 879.88s (summed over workers)
+- Selected: **1298**, passed: **1292** (99.54% of attempted), failed: **6**, skipped: **0**, from cache: 0
+- Time: compile 1901.29s, run 479.71s (summed over workers)
 
 ## Status counts
 
 | status | count |
 |---|---:|
-| pass | 1293 |
-| no_pass_line | 1 |
-| skipped | 4 |
+| pass | 1292 |
+| runtime_error | 2 |
+| timeout | 2 |
+| no_pass_line | 2 |
 
 ## By category
 
@@ -33,7 +34,7 @@ Command: `run_corpus.py --corpus algorithms --exclude-network --rs7c /work/rs7c 
 | divide_and_conquer | 13 | 13 | 0 | 0 | 100.0 |
 | dynamic_programming | 54 | 54 | 0 | 0 | 100.0 |
 | electronics | 23 | 23 | 0 | 0 | 100.0 |
-| file_transfer | 2 | 0 | 0 | 2 | 0.0 |
+| file_transfer | 2 | 0 | 2 | 0 | 0.0 |
 | financial | 17 | 17 | 0 | 0 | 100.0 |
 | fractals | 8 | 8 | 0 | 0 | 100.0 |
 | fuzzy_logic | 2 | 2 | 0 | 0 | 100.0 |
@@ -55,29 +56,34 @@ Command: `run_corpus.py --corpus algorithms --exclude-network --rs7c /work/rs7c 
 | neural_network | 24 | 24 | 0 | 0 | 100.0 |
 | other | 31 | 30 | 1 | 0 | 96.8 |
 | physics | 50 | 50 | 0 | 0 | 100.0 |
-| project_euler | 100 | 100 | 0 | 0 | 100.0 |
+| project_euler | 100 | 99 | 1 | 0 | 99.0 |
 | quantum | 1 | 1 | 0 | 0 | 100.0 |
 | scheduling | 10 | 10 | 0 | 0 | 100.0 |
 | searches | 17 | 17 | 0 | 0 | 100.0 |
 | sorts | 58 | 58 | 0 | 0 | 100.0 |
 | strings | 72 | 72 | 0 | 0 | 100.0 |
-| web_programming | 35 | 33 | 0 | 2 | 100.0 |
-
-## Skipped (network programs, --exclude-network)
-
-| program | message |
-|---|---|
-| file_transfer/receive_file.sd7 | skipped (--exclude-network): network program |
-| file_transfer/send_file.sd7 | skipped (--exclude-network): network program |
-| web_programming/crawl_google_results.sd7 | skipped (--exclude-network): network program |
-| web_programming/instagram_video.sd7 | skipped (--exclude-network): network program |
-
+| web_programming | 35 | 33 | 2 | 0 | 94.3 |
 
 ## Failures
 
-### no_pass_line (1)
+### runtime_error (2)
+
+| program | exit | message |
+|---|---:|---|
+| file_transfer/receive_file.sd7 | 1 | exit code 1: *** Uncaught exception FILE_ERROR |
+| web_programming/instagram_video.sd7 | 1 | exit code 1 |
+
+### timeout (2)
+
+| program | exit | message |
+|---|---:|---|
+| file_transfer/send_file.sd7 |  | exceeded 45s |
+| project_euler/problem_068.sd7 |  | exceeded 45s |
+
+### no_pass_line (2)
 
 | program | exit | message |
 |---|---:|---|
 | other/quine.sd7 | 0 | exit 0 but no stdout line starts with 'PASS ' |
+| web_programming/crawl_google_results.sd7 | 0 | exit 0 but no stdout line starts with 'PASS ' |
 

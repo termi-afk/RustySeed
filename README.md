@@ -47,8 +47,12 @@ Implemented:
 Verification status at the time of writing (see `reports/`):
 
 - **TheAlgorithms-Seed7:** all 1,298 programs in the corpus are verified to
-  compile and run (including a byte-identical quine and the COW
-  interpreter). The corpus itself is not shipped in this repository; clone
+  compile and run (1,293 pass + byte-identical quine offline, 4 network
+  programs against local fixtures; latest rerun without network
+  exclusion: 1,292 pass in-runner, the remaining failures being the
+  network programs and one load-dependent timeout that passes
+  standalone). Includes the COW interpreter (`PASS cow (23 checks)`).
+  The corpus itself is not shipped in this repository; clone
   it separately (see "Test corpora" below) to reproduce.
 - **Official Seed7 `prg` examples:** 59–101 of 129 examples pass in the
   headless corpus runner depending on host load (101 in the latest

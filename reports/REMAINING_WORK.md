@@ -2,7 +2,11 @@
 
 Current verified state (2026-12-24, latest official run):
 
-- TheAlgorithms-Seed7: 1,298/1,298 verified.
+- TheAlgorithms-Seed7: 1,298/1,298 verified (1,293 pass + quine
+  byte-identical offline, 4 network programs via fixtures; latest
+  rerun including network programs at `-j 4`/`--timeout 45`: 1,292
+  pass, failures = 4 network programs + quine `no_pass_line` +
+  `problem_068` load timeout, which passes standalone in 47 s).
 - Official `references/seed7/prg`: **101 passed** (latest `--no-cache`
   local run, with simulated quit-key `RS7_QUIT_KEY=q`), 3 compile
   errors, 0 compile timeouts, 4 runtime errors, 21 timeouts (of 129).
