@@ -6254,7 +6254,8 @@ fn headless_draw_builtin(name: &str, args: &[Arg]) -> Option<RtResult<Value>> {
         }
         "getPixel" | "hashCode" | "compare" => Ok(Value::Int(0)),
         "getPixelData" => Ok(Value::Str(String::new())),
-        "getPixelArray" => Ok(new_array_val(1, Vec::new(), "pixel")),
+        "getPixelArray" | "genPointList" => Ok(new_array_val(1, Vec::new(), "point")),
+        "runServer" => Ok(Value::Void),
         "openWindow" | "openPixmapFontFile" | "openTee" | "textArea" => {
             Ok(crate::io::std_out())
         }
