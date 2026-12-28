@@ -46,11 +46,11 @@ Result (`reports/algorithms.json`, `reports/algorithms.md`):
   1,298/1,298**.
 * Latest rerun (`reports/algorithms.json`, 2026-12-28, without
   `--exclude-network`, `-j 4`, `--timeout 45`): 1,292 passed,
-  2 runtime_error (`file_transfer/receive_file`,
-  `web_programming/instagram_video` — need live network), 2 timeout
-  (`file_transfer/send_file`, `project_euler/problem_068`), 2
-  no_pass_line (quine, byte-identical 1,783 bytes standalone;
-  `web_programming/crawl_google_results` — needs live network).
+  2 runtime_error (`file_transfer/send_file`,
+  `web_programming/instagram_video` — need live network), 1 timeout
+  (`project_euler/problem_068`), 3 no_pass_line (quine, byte-identical
+  1,783 bytes standalone; `file_transfer/receive_file` and
+  `web_programming/crawl_google_results` — need live network).
   `problem_068` passes standalone in 47 s (load-dependent corpus
   timeout, not a regression).
 

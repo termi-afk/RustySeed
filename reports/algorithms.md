@@ -1,10 +1,10 @@
 # rs7c corpus report: algorithms
 
-Generated: 2026-12-28T05:30:36+00:00  
+Generated: 2026-12-28T06:34:40+00:00  
 Command: `run_corpus.py --corpus algorithms -j 4 --timeout 45 --compile-timeout 180 --no-cache`
 
 - Selected: **1298**, passed: **1292** (99.54% of attempted), failed: **6**, skipped: **0**, from cache: 0
-- Time: compile 1901.29s, run 479.71s (summed over workers)
+- Time: compile 1874.23s, run 426.14s (summed over workers)
 
 ## Status counts
 
@@ -12,8 +12,8 @@ Command: `run_corpus.py --corpus algorithms -j 4 --timeout 45 --compile-timeout 
 |---|---:|
 | pass | 1292 |
 | runtime_error | 2 |
-| timeout | 2 |
-| no_pass_line | 2 |
+| timeout | 1 |
+| no_pass_line | 3 |
 
 ## By category
 
@@ -70,20 +70,20 @@ Command: `run_corpus.py --corpus algorithms -j 4 --timeout 45 --compile-timeout 
 
 | program | exit | message |
 |---|---:|---|
-| file_transfer/receive_file.sd7 | 1 | exit code 1: *** Uncaught exception FILE_ERROR |
+| file_transfer/send_file.sd7 | 1 | exit code 1: *** Uncaught exception FILE_ERROR |
 | web_programming/instagram_video.sd7 | 1 | exit code 1 |
 
-### timeout (2)
+### timeout (1)
 
 | program | exit | message |
 |---|---:|---|
-| file_transfer/send_file.sd7 |  | exceeded 45s |
 | project_euler/problem_068.sd7 |  | exceeded 45s |
 
-### no_pass_line (2)
+### no_pass_line (3)
 
 | program | exit | message |
 |---|---:|---|
+| file_transfer/receive_file.sd7 | 0 | exit 0 but no stdout line starts with 'PASS ' |
 | other/quine.sd7 | 0 | exit 0 but no stdout line starts with 'PASS ' |
 | web_programming/crawl_google_results.sd7 | 0 | exit 0 but no stdout line starts with 'PASS ' |
 
